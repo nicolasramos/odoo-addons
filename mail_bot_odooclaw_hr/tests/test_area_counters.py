@@ -16,20 +16,21 @@ class TestHrAreaCounters(TestAreaCounters):
     def setUp(self):
         super().setUp()
         # A leave needs an employee and a leave type. On 19
-        # "requires_allocation" is a BOOLEAN, not the old "yes"/"no" string,
-        # and a type with validation_type="no_validation" auto-approves the
-        # leave straight to "validate", so the counter never sees "confirm".
+        # "requires_allocation" is a BOOLEAN (not the old "yes"/"no" string)
+        # and the validation switch is named "leave_validation_type": a type
+        # with "no_validation" auto-approves the leave straight to
+        # "validate", so the counter never sees "confirm".
         self.employee = self.env["hr.employee"].search([], limit=1)
         self.leave_type = self.env["hr.leave.type"].search([]).filtered(
             lambda t: not t.requires_allocation
-            and t.validation_type != "no_validation"
+            and t.leave_validation_type != "no_validation"
         )[:1]
         if not self.leave_type:
             self.leave_type = self.env["hr.leave.type"].create(
                 {
                     "name": "Counter leave",
                     "requires_allocation": False,
-                    "validation_type": "both",
+                    "leave_validation_type": "both",
                 }
             )
 
