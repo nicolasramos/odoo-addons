@@ -108,9 +108,9 @@ class MailOdooclawAudience(models.Model):
         if not self.include_inactive:
             domain.append(("active", "=", True))
         if self.group_ids:
-            domain.append(("groups_id", "in", self.group_ids.ids))
+            domain.append(("group_ids", "in", self.group_ids.ids))
         if self.excluded_group_ids:
-            domain.append(("groups_id", "not in", self.excluded_group_ids.ids))
+            domain.append(("group_ids", "not in", self.excluded_group_ids.ids))
         if self.company_ids:
             domain.append(("company_ids", "in", self.company_ids.ids))
         return domain

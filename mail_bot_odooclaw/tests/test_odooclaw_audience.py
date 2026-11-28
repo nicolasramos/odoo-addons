@@ -27,14 +27,14 @@ class TestOdooclawAudience(TransactionCase):
             {
                 "name": "Audience Internal",
                 "login": "audience_internal@example.test",
-                "groups_id": [(6, 0, [cls.env.ref("base.group_user").id])],
+                "group_ids": [(6, 0, [cls.env.ref("base.group_user").id])],
             }
         )
         cls.portal = cls.Users.create(
             {
                 "name": "Audience Portal",
                 "login": "audience_portal@example.test",
-                "groups_id": [(6, 0, [cls.env.ref("base.group_portal").id])],
+                "group_ids": [(6, 0, [cls.env.ref("base.group_portal").id])],
             }
         )
 
