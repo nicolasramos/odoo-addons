@@ -15,13 +15,16 @@ class TestHrAreaCounters(TestAreaCounters):
 
     def setUp(self):
         super().setUp()
-        # A leave needs an employee and a leave type. "requires_allocation" is a
-        # STRING ("yes"/"no"), not a boolean: filtering by False returns nothing
-        # and the create then fails for the wrong reason.
+        # A leave needs an employee and a leave type. On 19
+        # "requires_allocation" is a BOOLEAN, not the old "yes"/"no" string.
         self.employee = self.env["hr.employee"].search([], limit=1)
         self.leave_type = self.env["hr.leave.type"].search([]).filtered(
-            lambda t: t.requires_allocation == "no"
+            lambda t: not t.requires_allocation
         )[:1]
+        if not self.leave_type:
+            self.leave_type = self.env["hr.leave.type"].create(
+                {"name": "Counter leave", "requires_allocation": False}
+            )
 
     def _make_leave(self, state, day):
         return self.env["hr.leave"].create(

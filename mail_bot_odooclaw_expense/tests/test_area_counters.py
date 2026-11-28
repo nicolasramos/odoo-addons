@@ -11,7 +11,7 @@ class TestExpenseAreaCounters(TestAreaCounters):
     AREA_XMLID = "mail_bot_odooclaw_expense.area_expenses"
     SIGNAL_KEY = "draft_expenses"
     MODEL = "hr.expense"
-    DOMAIN = [("state", "in", ["draft", "reported"])]
+    DOMAIN = [("state", "in", ["draft"])]
 
     def _employee(self):
         # hr_employee_user_uniq allows only ONE employee per user, so reuse it
@@ -35,16 +35,17 @@ class TestExpenseAreaCounters(TestAreaCounters):
         )
 
     def _create_non_matching(self):
-        # Done is no longer waiting for the employee to report it.
+        # On 19 `state` is computed from `approval_state`; a submitted expense
+        # is no longer waiting for the employee to report it.
         expense = self.env["hr.expense"].create(
             {
-                "name": "Done expense",
+                "name": "Submitted expense",
                 "employee_id": self._employee().id,
                 "total_amount": 100.0,
                 "payment_mode": "own_account",
             }
         )
-        expense.write({"state": "done"})
+        expense.write({"approval_state": "submitted"})
 
 
 @tagged("post_install", "-at_install")
@@ -73,7 +74,9 @@ class TestExpenseApprovalCounters(TestAreaCounters):
         )
 
     def _create_matching(self):
-        self._new_expense().write({"state": "submitted"})
+        # On 19 the approval state drives the visible state.
+        self._new_expense().write({"approval_state": "submitted"})
 
     def _create_non_matching(self):
-        self._new_expense().write({"state": "done"})
+        # A draft expense has not reached approval yet.
+        self._new_expense()

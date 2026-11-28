@@ -127,13 +127,10 @@ class MailOdooClawPipeline(models.Model):
         help="How many runs this pipeline has recorded.",
     )
 
-    _sql_constraints = [
-        (
-            "area_unique",
-            "unique(area_id)",
-            "One pipeline per area. Use the stage rules for finer behaviour.",
-        ),
-    ]
+    _area_unique = models.Constraint(
+        "unique(area_id)",
+        "One pipeline per area. Use the stage rules for finer behaviour.",
+    )
 
     @api.depends("area_id.name")
     def _compute_name(self):
@@ -248,13 +245,10 @@ class MailOdooClawPipelineStage(models.Model):
         help="Uncheck to disable this rule without deleting it.",
     )
 
-    _sql_constraints = [
-        (
-            "pipeline_stage_unique",
-            "unique(pipeline_id, stage_id)",
-            "This stage already has a rule in this pipeline.",
-        ),
-    ]
+    _pipeline_stage_unique = models.Constraint(
+        "unique(pipeline_id, stage_id)",
+        "This stage already has a rule in this pipeline.",
+    )
 
     @api.constrains("stage_id")
     def _check_stage_id(self):

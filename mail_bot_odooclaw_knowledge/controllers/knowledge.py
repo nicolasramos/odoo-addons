@@ -19,7 +19,7 @@ import re
 
 from odoo import http
 from odoo.http import request
-from odoo.osv import expression
+from odoo.fields import Domain
 from odoo.tools import html2plaintext
 from werkzeug.exceptions import HTTPException
 
@@ -112,9 +112,11 @@ def search_pages(env, query, limit=5):
         env["document.page"]
         .sudo()
         .search(
-            expression.OR(
-                ["|", ("name", "ilike", word), ("content", "ilike", word)]
-                for word in words
+            Domain.OR(
+                [
+                    Domain(["|", ("name", "ilike", word), ("content", "ilike", word)])
+                    for word in words
+                ]
             ),
             limit=limit * 4,
             order="write_date desc, id desc",
