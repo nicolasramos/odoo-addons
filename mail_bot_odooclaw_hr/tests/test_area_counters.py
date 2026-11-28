@@ -41,4 +41,7 @@ class TestHrAreaCounters(TestAreaCounters):
         self._make_leave("confirm", "2027-03-01")
 
     def _create_non_matching(self):
-        self._make_leave("refuse", "2027-04-01")
+        # Odoo 17 refuses a request through the refusal flow; creating one
+        # already in 'refuse' trips _check_date_state on the computed dates.
+        leave = self._make_leave("confirm", "2027-04-01")
+        leave.action_refuse()
