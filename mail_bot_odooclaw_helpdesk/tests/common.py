@@ -28,6 +28,14 @@ class TestAreaCounters(TransactionCase):
     allow_inherited_tests_method = True
 
     AREA_XMLID = None            # set by the subclass
+    def setUp(self):
+        super().setUp()
+        # Odoo 17's loader collects every TestCase in a test module's
+        # namespace, imported bases included. The abstract base has no
+        # xmlid, so it must skip instead of erroring.
+        if self.AREA_XMLID is None:
+            self.skipTest("abstract counter base: AREA_XMLID not set")
+
     SIGNAL_KEY = None            # set by the subclass
     MODEL = None                 # set by the subclass
     DOMAIN = None                # set by the subclass
