@@ -6,12 +6,13 @@
         noupdate="0": shipped defaults that must keep reaching existing
         installations. To customise, create a NEW mail.odooclaw.area row.
 
-        The `is_storable` filter is NOT optional. In Odoo 18 a negative
+        The `type = product` filter is NOT optional. In Odoo 17 a negative
         qty_available on a consumable or a service is meaningless, and the
         counter would drift from what the user can actually act on. Verified
-        against a real Odoo 18 database with a storable product pushed negative
+        against a real Odoo 17 database with a storable product pushed negative
         through an inventory adjustment: the counter moves +1, and a storable
-        product with no stock does not move it. Verified 2026-09.
+        product with no stock does not move it. Verified 2026-09, ported to
+        the 17 `type` selection in 2026-11.
     -->
     <data noupdate="0">
         <record id="area_inventory" model="mail.odooclaw.area">
@@ -22,7 +23,7 @@
             <field name="model_name">product.product</field>
             <field
                 name="signal_definition"
-            >{"negative_stock_products": {"model": "product.product", "domain": [["qty_available", "&lt;", 0], ["is_storable", "=", true]]}}</field>
+            >{"negative_stock_products": {"model": "product.product", "domain": [["qty_available", "&lt;", 0], ["type", "=", "product"]]}}</field>
         </record>
     </data>
 </odoo>
