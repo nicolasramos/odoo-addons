@@ -74,10 +74,8 @@
                 <separator />
                 <filter string="My artifacts" name="mine" domain="[('user_id', '=', uid)]" />
                 <filter string="Archived" name="archived" domain="[('active', '=', False)]" />
-                <group expand="0" string="Group by">
                     <filter string="Type" name="group_type" context="{'group_by': 'artifact_type'}" />
                     <filter string="Owner" name="group_user" context="{'group_by': 'user_id'}" />
-                </group>
             </search>
         </field>
     </record>
