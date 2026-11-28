@@ -3,7 +3,7 @@ import logging
 import requests
 import json
 import threading
-from odoo import models, api, tools, _
+from odoo import models, tools, _
 
 # What the engine can read on its own. Anything else is left out on purpose:
 # a spreadsheet is not a document the model can look at.
