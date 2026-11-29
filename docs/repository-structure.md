@@ -14,7 +14,7 @@ odoo-addons/
 ├── .github/
 │   └── scripts/
 │       └── validate_addon.py
-└── odoo_agent/
+└── mail_bot_odooclaw/
     ├── __manifest__.py
     ├── models/
     ├── controllers/

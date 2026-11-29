@@ -3,15 +3,17 @@ name: Odoo 17 Tests
 on:
   pull_request:
     paths:
-      - 'mail_bot_odooclaw/**'
+      - 'mail_bot_odooclaw*/**'
       - 'odooclaw_mcp/**'
+      - 'account_dynamic_rules/**'
       - '.github/workflows/odoo-tests.yml'
   push:
     branches:
       - '17.0'
     paths:
-      - 'mail_bot_odooclaw/**'
+      - 'mail_bot_odooclaw*/**'
       - 'odooclaw_mcp/**'
+      - 'account_dynamic_rules/**'
       - '.github/workflows/odoo-tests.yml'
   workflow_dispatch:
 
@@ -46,16 +48,25 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Cache Odoo source
+      - name: Cache Odoo source and the OCA dependencies
         uses: actions/cache@v4
         with:
-          path: odoo-src
+          path: |
+            odoo-src
+            oca-helpdesk
+            oca-knowledge
           key: odoo-17-${{ runner.os }}-${{ hashFiles('.github/workflows/odoo-tests.yml') }}
 
-      - name: Fetch Odoo 17
+      - name: Fetch Odoo 17 and the OCA dependencies
         run: |
           if [ ! -d odoo-src/.git ]; then
             git clone --depth 1 -b 17.0 https://github.com/odoo/odoo.git odoo-src
+          fi
+          if [ ! -d oca-helpdesk/.git ]; then
+            git clone --depth 1 -b 17.0 https://github.com/OCA/helpdesk.git oca-helpdesk
+          fi
+          if [ ! -d oca-knowledge/.git ]; then
+            git clone --depth 1 -b 17.0 https://github.com/OCA/knowledge.git oca-knowledge
           fi
 
       - name: Install system dependencies
@@ -73,15 +84,15 @@ jobs:
       - name: Install addons and run tests
         run: |
           python odoo-src/odoo-bin \
-            --addons-path=odoo-src/addons,"$GITHUB_WORKSPACE" \
+            --addons-path=odoo-src/addons,oca-helpdesk,oca-knowledge,"$GITHUB_WORKSPACE" \
             --db_host=127.0.0.1 \
             --db_port=5432 \
             --db_user=odoo \
             --db_password=odoo \
             -d odooclaw_ci \
-            -i odooclaw_mcp,mail_bot_odooclaw \
+            -i odooclaw_mcp,mail_bot_odooclaw,mail_bot_odooclaw_account,mail_bot_odooclaw_crm,mail_bot_odooclaw_expense,mail_bot_odooclaw_fleet,mail_bot_odooclaw_helpdesk,mail_bot_odooclaw_hr,mail_bot_odooclaw_knowledge,mail_bot_odooclaw_project,mail_bot_odooclaw_purchase,mail_bot_odooclaw_sale,mail_bot_odooclaw_stock \
             --test-enable \
-            --test-tags=/odooclaw_mcp,/mail_bot_odooclaw \
+            --test-tags=/odooclaw_mcp,/mail_bot_odooclaw,/mail_bot_odooclaw_account,/mail_bot_odooclaw_crm,/mail_bot_odooclaw_expense,/mail_bot_odooclaw_fleet,/mail_bot_odooclaw_helpdesk,/mail_bot_odooclaw_hr,/mail_bot_odooclaw_knowledge,/mail_bot_odooclaw_project,/mail_bot_odooclaw_purchase,/mail_bot_odooclaw_sale,/mail_bot_odooclaw_stock \
             --stop-after-init \
-            --without-demo=all \
+            --without-demo \
             --log-level=test
