@@ -47,11 +47,11 @@ Each Odoo major version has its own branch:
 | Branch | Contains |
 | --- | --- |
 | `16.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
-| `17.0` | `mail_bot_odooclaw` family |
-| `18.0` | `odoo_agent`, `mail_bot_odooclaw` family, `odooclaw_mcp` |
-| `19.0` | `odoo_agent`, `mail_bot_odooclaw` family |
+| `17.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
+| `18.0` | `odoo_agent`, `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
+| `19.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
 
-The default branch (`main`) tracks the latest Odoo version (18.0).
+Each branch is self-contained: install the modules from the branch that matches your Odoo version.
 
 ## Installation pattern
 
@@ -72,8 +72,8 @@ odoo-bin -d <database> -i mail_bot_odooclaw --stop-after-init
 
 The helpdesk and knowledge area modules need the OCA addons on the addons path:
 
-- `helpdesk_mgmt` from `https://github.com/OCA/helpdesk` (branch 16.0)
-- `document_page` from `https://github.com/OCA/knowledge` (branch 16.0)
+- `helpdesk_mgmt` from `https://github.com/OCA/helpdesk` (branch 19.0)
+- `document_page` from `https://github.com/OCA/knowledge` (branch 19.0)
 
 ## Documentation
 

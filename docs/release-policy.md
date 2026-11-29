@@ -7,10 +7,10 @@ The Odoo addon repository and the runtime repository have separate release rhyth
 Odoo addons use Odoo-style versions in each `__manifest__.py`:
 
 ```text
-18.0.<major>.<minor>.<patch>
+19.0.<major>.<minor>.<patch>
 ```
 
-Use this when the change depends on Odoo 18 APIs, Odoo data migrations, XML views, model fields, security, or addon behavior.
+Use this when the change depends on Odoo 19 APIs, Odoo data migrations, XML views, model fields, security, or addon behavior.
 
 ## Runtime
 
