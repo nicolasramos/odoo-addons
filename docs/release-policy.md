@@ -30,14 +30,14 @@ Example:
 
 | Addon version | Runtime version | Notes |
 | --- | --- | --- |
-| `18.0.1.4.x` | `>=0.1.0 <0.2.0` | First public execution API. |
+| `17.0.1.4.x` | `>=0.1.0 <0.2.0` | First public execution API. |
 
 ## Release checklist
 
 Before publishing an addon release:
 
 - [ ] Static validation passes.
-- [ ] Odoo 18 install/upgrade passes.
+- [ ] Odoo 17 install/upgrade passes.
 - [ ] Odoo tests pass.
 - [ ] Runtime compatibility is documented.
 - [ ] README and docs are updated.
