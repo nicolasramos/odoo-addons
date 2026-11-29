@@ -8,6 +8,7 @@
 
 | Version | Odoo | Channel Model | Member Field |
 |---------|------|---------------|--------------|
+| 19.0 | Odoo 19 | `discuss.channel` | `channel_member_ids` |
 | 18.0 | Odoo 18 | `discuss.channel` | `channel_member_ids` |
 | 17.0 | Odoo 17 | `mail.channel` | `channel_partner_ids` |
 | 16.0 | Odoo 16 | `mail.channel` | `channel_partner_ids` |
