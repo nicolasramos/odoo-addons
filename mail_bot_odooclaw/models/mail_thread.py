@@ -14,6 +14,40 @@ _ODOOCLAW_ATTACHMENT_MAX_TOTAL = 12 * 1024 * 1024
 
 _logger = logging.getLogger(__name__)
 
+# The gateway only needs the recent run of messages since the bot's last reply.
+# An unbounded read of a long-lived channel builds a multi-megabyte payload for
+# an HTTP call with a short timeout.
+CHATTER_CONTEXT_LIMIT = 50
+CHATTER_BODY_LIMIT = 4000
+
+
+def _send_webhook(url, payload, token):
+    """POST the payload to the gateway. Failures are logged, never raised."""
+    try:
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["X-OdooClaw-Token"] = token
+        response = requests.post(url, json=payload, headers=headers, timeout=10)
+        if response.status_code == 401:
+            _logger.error("OdooClaw rejected webhook: invalid token for %s", url)
+    except Exception as exc:  # noqa: BLE001 - a lost webhook must not break the caller
+        _logger.error("Failed to send webhook to OdooClaw: %s", exc)
+
+
+def _queue_webhook(cr, url, payload, token):
+    """Queue the webhook so it leaves only after the transaction commits.
+
+    Firing it from a thread inside the transaction races the commit: the gateway
+    answers with the reply token minted here, so an answer that arrives before
+    the commit gets a 403 for a token that is not visible yet, and a rollback
+    would leave it holding a message id that was never stored.
+    """
+    cr.postcommit.add(
+        lambda: threading.Thread(
+            target=_send_webhook, args=(url, payload, token), daemon=True
+        ).start()
+    )
+
 
 class MailThread(models.AbstractModel):
     _inherit = "mail.thread"
@@ -156,19 +190,19 @@ class MailThread(models.AbstractModel):
             # stopping at the last OdooClaw intervention. This gives OdooClaw
             # visibility into what happened between its last reply and now.
             chatter_context = []
-            if not is_dm and payload["reply_model"] != "discuss.channel":
+            if not is_dm:
                 for ctx_msg in self.env["mail.message"].sudo().search([
                     ("model", "=", payload["reply_model"]),
                     ("res_id", "=", payload["reply_res_id"]),
                     ("message_type", "in", ["comment", "email"]),
                     ("id", "!=", message.id),
-                ], order="date desc"):
+                ], order="date desc", limit=CHATTER_CONTEXT_LIMIT):
                     if ctx_msg.author_id == odooclaw_user.partner_id:
                         break
                     chatter_context.append({
                         "date": ctx_msg.date.isoformat(),
                         "author": ctx_msg.author_id.name,
-                        "body": tools.html2plaintext(ctx_msg.body),
+                        "body": tools.html2plaintext(ctx_msg.body)[:CHATTER_BODY_LIMIT],
                     })
                 chatter_context.reverse()
             payload["chatter_context"] = chatter_context
@@ -195,22 +229,7 @@ class MailThread(models.AbstractModel):
                 .get_param("odooclaw.webhook_token", "")
             )
 
-            def send_webhook(url, data, token):
-                try:
-                    headers = {"Content-Type": "application/json"}
-                    if token:
-                        headers["X-OdooClaw-Token"] = token
-                    response = requests.post(url, json=data, headers=headers, timeout=5)
-                    if response.status_code == 401:
-                        _logger.error("OdooClaw rejected webhook: invalid token for %s", url)
-
-                except Exception as e:
-                    _logger.error("Failed to send webhook to OdooClaw: %s", str(e))
-
-            threaded_call = threading.Thread(
-                target=send_webhook, args=(webhook_url, payload, webhook_token)
-            )
-            threaded_call.start()
+            _queue_webhook(self.env.cr, webhook_url, payload, webhook_token)
 
             # Trigger "typing..." indicator if it's a discuss channel
             if message.model == "discuss.channel":
