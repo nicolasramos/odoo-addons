@@ -13,7 +13,7 @@
 | 17.0 | Odoo 17 | `discuss.channel` | `channel_member_ids` |
 | 16.0 | Odoo 16 | `mail.channel` | `channel_partner_ids` |
 
-> **Important**: Odoo 18 renamed `mail.channel` to `discuss.channel` and changed the member relationship from `channel_partner_ids` (many2many) to `channel_member_ids` (one2many). The module handles these differences automatically per version.
+> **Important**: Odoo 17 renamed `mail.channel` to `discuss.channel` and replaced the `channel_partner_ids` many2many with the `channel_member_ids` one2many. Odoo 16 still uses `mail.channel` and `channel_partner_ids`. The module handles the difference per version.
 
 ## Odoo Module
 
