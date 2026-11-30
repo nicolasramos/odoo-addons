@@ -127,21 +127,29 @@ jobs:
             fail "no Odoo test summary line in '$LOG': odoo never finished its test phase (crash, bad addons path or timeout). A green here would prove nothing."
           fi
           echo "Test summary line: $SUMMARY"
-          FAILED=$(printf '%s\n' "$SUMMARY" | sed -nE 's/.*([0-9]+) failed,.*/\1/p')
-          ERRORS=$(printf '%s\n' "$SUMMARY" | sed -nE 's/.*, ([0-9]+) error\(s\) of.*/\1/p')
-          TOTAL=$(printf '%s\n' "$SUMMARY" | sed -nE 's/.*of ([0-9]+) tests.*/\1/p')
-          if [ -z "$TOTAL" ]; then
-            fail "could not read a test total out of the summary line: $SUMMARY"
+          # Anchor every count by the literal word AFTER it. The obvious
+          # 's/.*([0-9]+) failed,.*/\1/p' is wrong: greedy .* backtracks to the
+          # rightmost split, so '10 failed' parses as '0' and a whole test file
+          # failing reads as green. Measured in NRA-5856 review.
+          FAILED=$(printf '%s\n' "$SUMMARY" | grep -oE '[0-9]+ failed' | head -1 | cut -d' ' -f1 || true)
+          ERRORS=$(printf '%s\n' "$SUMMARY" | grep -oE '[0-9]+ error\(s\)' | head -1 | cut -d' ' -f1 || true)
+          TOTAL=$(printf '%s\n' "$SUMMARY" | grep -oE 'of [0-9]+ tests' | head -1 | cut -d' ' -f2 || true)
+          if [ -z "$FAILED" ] || [ -z "$ERRORS" ] || [ -z "$TOTAL" ]; then
+            fail "could not read the failure, error and total counts out of the summary line: $SUMMARY"
           fi
           if [ "$TOTAL" -eq 0 ]; then
             fail "zero tests executed — refusing a vacuous green"
           fi
-          if [ "${FAILED:-0}" != "0" ] || [ "${ERRORS:-0}" != "0" ]; then
+          if [ "$FAILED" != "0" ] || [ "$ERRORS" != "0" ]; then
             # Odoo logs each failed test as '... <module>: FAIL: <Class>.<method>'
             # (and 'ERROR: <Class>.<method>' for errors). Pull those identifiers out
             # so the annotation names the test instead of just counting it; collapse
             # to one line because a ::error:: annotation cannot span lines.
-            DETAILS=$(grep -oE '(FAIL|ERROR): [A-Za-z0-9_.]+' "$LOG" | sort -u | head -20 | tr '\n' ' ')
+            # The '|| true' guards are load-bearing: this step runs under
+            # 'bash -eo pipefail', so a grep with no match (exit 1) or a SIGPIPE from
+            # head would abort the step before any ::error:: is printed, leaving a
+            # red run with no explanation at all.
+            DETAILS=$( (grep -oE '(FAIL|ERROR): [A-Za-z0-9_.]+' "$LOG" || true) | sort -u | head -20 | tr '\n' ' ' || true)
             if [ -n "$DETAILS" ]; then
               fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo -- failing: ${DETAILS}"
             fi
