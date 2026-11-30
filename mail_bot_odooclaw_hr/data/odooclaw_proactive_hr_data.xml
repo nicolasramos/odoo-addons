@@ -7,7 +7,7 @@
         installations. To customise, create a NEW mail.odooclaw.area row.
 
         The states are `confirm` and `validate1`. hr.leave has NO `draft` state:
-        its real selection is confirm / refuse / validate1 / validate / cancel.
+        its real selection on 17 is draft / confirm / refuse / validate1 / validate.
         A domain written with a state that does not exist returns 0 forever and
         the user is simply never told — which is why this was verified by
         creating a leave in each state against a real Odoo 18 database rather
@@ -20,7 +20,9 @@
             <field name="sequence">50</field>
             <field name="enabled" eval="True" />
             <field name="model_name">hr.leave</field>
-            <field name="signal_definition">{"pending_leave_requests": {"model": "hr.leave", "domain": [["state", "in", ["confirm", "validate1"]]]}}</field>
+            <field
+                name="signal_definition"
+            >{"pending_leave_requests": {"model": "hr.leave", "domain": [["state", "in", ["confirm", "validate1"]]]}}</field>
         </record>
     </data>
 </odoo>

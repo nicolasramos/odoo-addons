@@ -11,6 +11,9 @@ odoo-addons/
 ├── docs/
 │   ├── repository-structure.md
 │   └── release-policy.md
+├── .github/
+│   └── scripts/
+│       └── validate_addon.py
 └── mail_bot_odooclaw/
     ├── __manifest__.py
     ├── models/
@@ -18,7 +21,7 @@ odoo-addons/
     ├── views/
     ├── security/
     ├── tests/
-    └── utils/
+    └── docs/
 ```
 
 ## What belongs here
