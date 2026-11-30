@@ -33,13 +33,13 @@ on:
   pull_request:
     paths:
       - 'mail_bot_odooclaw/**'
-      - '.github/workflows/odoo-tests.yml'
+      - '.github/workflows/odoo-tests-14.yml'
   push:
     branches:
       - '14.0'
     paths:
       - 'mail_bot_odooclaw/**'
-      - '.github/workflows/odoo-tests.yml'
+      - '.github/workflows/odoo-tests-14.yml'
   workflow_dispatch:
 
 concurrency:
@@ -48,6 +48,12 @@ concurrency:
 
 jobs:
   test:
+    # The check name shown in the PR Checks tab comes from the job, not from the
+    # workflow registry. GitHub indexes a workflow file by path and takes its
+    # display name from the default branch (18.0), so a file at odoo-tests.yml
+    # is published as "Odoo 18 Tests" even on 14.0. The explicit job name keeps
+    # the gate unambiguous about the version and module regardless of that.
+    name: mail_bot_odooclaw tests (Odoo 14)
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -131,7 +137,15 @@ jobs:
             fail "zero tests executed — refusing a vacuous green"
           fi
           if [ "${FAILED:-0}" != "0" ] || [ "${ERRORS:-0}" != "0" ]; then
-            fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo"
+            # Odoo logs each failed test as '... <module>: FAIL: <Class>.<method>'
+            # (and 'ERROR: <Class>.<method>' for errors). Pull those identifiers out
+            # so the annotation names the test instead of just counting it; collapse
+            # to one line because a ::error:: annotation cannot span lines.
+            DETAILS=$(grep -oE '(FAIL|ERROR): [A-Za-z0-9_.]+' "$LOG" | sort -u | head -20 | tr '\n' ' ')
+            if [ -n "$DETAILS" ]; then
+              fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo -- failing: ${DETAILS}"
+            fi
+            fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo (no FAIL:/ERROR: line found in $LOG)"
           fi
           echo "Tests executed: $TOTAL"
           if ! grep -q 'odoo.addons.mail_bot_odooclaw.tests' "$LOG"; then
