@@ -80,7 +80,7 @@ class TestProactive(HttpCase):
             },
         )
         body = resp.json()
-        self.assertIn("error", body)
+        self.assertEqual(body["status"], "error")
 
     def test_notify_missing_auth(self):
         """/odooclaw/notify without auth must default-deny."""
@@ -120,4 +120,4 @@ class TestProactive(HttpCase):
         )
         body = resp.json()
         self.assertEqual(body["status"], "error")
-        self.assertIn("reply_token", body["reason"].lower())
+        self.assertIn("missing", body["reason"].lower())

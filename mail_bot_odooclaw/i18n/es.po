@@ -7,8 +7,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-27 09:01+0000\n"
-"PO-Revision-Date: 2026-09-27 09:01+0000\n"
-"Last-Translator: \n"
+"PO-Revision-Date: 2026-11-30 20:00+0000\n"
+"Last-Translator: Nicolás Ramos\n"
 "Language-Team: Español\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -19,13 +19,13 @@ msgstr ""
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__action_ids
 msgid "Actions"
-msgstr ""
+msgstr "Acciones"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__active
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__active
 msgid "Active"
-msgstr ""
+msgstr "Activo"
 
 #. module: mail_bot_odooclaw
 #: model:res.groups,comment:mail_bot_odooclaw.group_odooclaw_delegator
@@ -33,18 +33,12 @@ msgid ""
 "Allows the OdooClaw technical user to execute ORM calls under the "
 "permissions of the requesting Odoo user."
 msgstr ""
+"Permite al usuario técnico de OdooClaw ejecutar llamadas ORM con los "
+"permisos del usuario de Odoo que las solicita."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__name
-msgid "Audience"
-msgstr "Audiencia"
-
-#. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_mail_odooclaw_audience
-msgid "Audience"
-msgstr "Audiencia"
-
-#. module: mail_bot_odooclaw
 #: model:ir.actions.act_window,name:mail_bot_odooclaw.action_mail_odooclaw_audience
 #: model:ir.ui.menu,name:mail_bot_odooclaw.menu_mail_odooclaw_audience
 msgid "Audience"
@@ -53,7 +47,7 @@ msgstr "Audiencia"
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__note
 msgid "Note"
-msgstr ""
+msgstr "Nota"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
@@ -110,16 +104,6 @@ msgid "Excluded groups"
 msgstr "Grupos excluidos"
 
 #. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__active
-msgid "Active"
-msgstr "Activo"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__active
-msgid "Active"
-msgstr "Activo"
-
-#. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_mail_odooclaw_area
 msgid "OdooClaw proactive area"
 msgstr "Área proactiva de OdooClaw"
@@ -133,11 +117,6 @@ msgstr "Contador proactivo de área de OdooClaw"
 #: model:ir.model,name:mail_bot_odooclaw.model_mail_odooclaw_audience
 msgid "OdooClaw proactive audience"
 msgstr "Audiencia proactiva de OdooClaw"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__area
-msgid "Area"
-msgstr "Área"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area_counter__trigger

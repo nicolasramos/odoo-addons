@@ -6,12 +6,58 @@ from odoo import models, api, tools, _
 
 _logger = logging.getLogger(__name__)
 
+# The gateway only needs the recent run of messages since the bot's last reply.
+# An unbounded read of a long-lived channel builds a multi-megabyte payload for
+# an HTTP call with a short timeout.
+CHATTER_CONTEXT_LIMIT = 50
+CHATTER_BODY_LIMIT = 4000
+
+
+def _send_webhook(url, payload, token):
+    """POST the payload to the gateway. Failures are logged, never raised."""
+    try:
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["X-OdooClaw-Token"] = token
+        response = requests.post(url, json=payload, headers=headers, timeout=10)
+        if response.status_code == 401:
+            _logger.error("OdooClaw rejected webhook: invalid token for %s", url)
+    except Exception as exc:  # noqa: BLE001 - a lost webhook must not break the caller
+        _logger.error("Failed to send webhook to OdooClaw: %s", exc)
+
+
+def _queue_webhook(cr, url, payload, token):
+    """Queue the webhook so it leaves only after the transaction commits.
+
+    Firing it from a thread inside the transaction races the commit: the gateway
+    answers with the reply token minted here, so an answer that arrives before
+    the commit gets a 403 for a token that is not visible yet, and a rollback
+    would leave it holding a message id that was never stored.
+    """
+    cr.postcommit.add(
+        lambda: threading.Thread(
+            target=_send_webhook, args=(url, payload, token), daemon=True
+        ).start()
+    )
+
 
 class MailThread(models.AbstractModel):
     _inherit = "mail.thread"
 
     def _resolve_private_reply_channel(self, author_partner, bot_partner):
-        Channel = self.env["mail.channel"].sudo()
+        # Odoo 16's mail.channel.create always adds the *current* user to the
+        # channel, and a chat channel refuses more than two members. Building the
+        # channel as the bot makes that implicit member the bot itself instead of
+        # whoever happened to trigger the request (the public user on the
+        # proactive routes), which used to end in "cannot have more than two
+        # users" and no chat at all.
+        Channel = self.env["mail.channel"]
+        bot_user = self.env["res.users"].sudo().search(
+            [("partner_id", "=", bot_partner.id)], limit=1
+        )
+        if bot_user:
+            Channel = Channel.with_user(bot_user)
+        Channel = Channel.sudo()
         existing = Channel.search(
             [
                 ("channel_type", "=", "chat"),
@@ -27,7 +73,7 @@ class MailThread(models.AbstractModel):
             {
                 "name": _("Chat with OdooClaw"),
                 "channel_type": "chat",
-                "channel_partner_ids": [(6, 0, [author_partner.id, bot_partner.id])],
+                "channel_partner_ids": [(4, author_partner.id), (4, bot_partner.id)],
             }
         )
 
@@ -132,19 +178,19 @@ class MailThread(models.AbstractModel):
             # stopping at the last OdooClaw intervention. This gives OdooClaw
             # visibility into what happened between its last reply and now.
             chatter_context = []
-            if not is_dm and payload["reply_model"] != "mail.channel":
+            if not is_dm:
                 for ctx_msg in self.env["mail.message"].sudo().search([
                     ("model", "=", payload["reply_model"]),
                     ("res_id", "=", payload["reply_res_id"]),
                     ("message_type", "in", ["comment", "email"]),
                     ("id", "!=", message.id),
-                ], order="date desc"):
+                ], order="date desc", limit=CHATTER_CONTEXT_LIMIT):
                     if ctx_msg.author_id == odooclaw_user.partner_id:
                         break
                     chatter_context.append({
                         "date": ctx_msg.date.isoformat(),
                         "author": ctx_msg.author_id.name,
-                        "body": tools.html2plaintext(ctx_msg.body),
+                        "body": tools.html2plaintext(ctx_msg.body)[:CHATTER_BODY_LIMIT],
                     })
                 chatter_context.reverse()
             payload["chatter_context"] = chatter_context
@@ -165,15 +211,13 @@ class MailThread(models.AbstractModel):
                 .get_param("odooclaw.webhook_url", "http://odooclaw:18790/webhook/odoo")
             )
 
-            def send_webhook():
-                try:
-                    _logger.info("Sending webhook to OdooClaw: %s", webhook_url)
-                    res = requests.post(webhook_url, json=payload, timeout=10)
-                    _logger.info("OdooClaw response: %s", res.text)
-                except Exception:
-                    _logger.exception("Failed to send webhook to OdooClaw")
+            webhook_token = (
+                self.env["ir.config_parameter"]
+                .sudo()
+                .get_param("odooclaw.webhook_token", "")
+            )
 
-            threading.Thread(target=send_webhook).start()
+            _queue_webhook(self.env.cr, webhook_url, payload, webhook_token)
 
             # Trigger "typing..." indicator if it's a mail channel
             if message.model == "mail.channel":

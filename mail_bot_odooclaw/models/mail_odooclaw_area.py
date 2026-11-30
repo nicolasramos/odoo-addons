@@ -212,17 +212,21 @@ class MailOdooclawArea(models.Model):
                 }
         return counters
 
-    def write(self, vals):
-        if "area" in vals and vals["area"]:
-            # Check for duplicates
-            existing = self.search(
-                [("area", "=", vals["area"]), ("id", "!=", self.id)]
+    @api.constrains("area")
+    def _check_area_unique(self):
+        """The area identifier is the contract with the Go engine.
+
+        Two rows with the same identifier would make the resolver pick one at
+        random, and a check in ``write`` alone left ``create`` unguarded.
+        """
+        for record in self:
+            if not record.area:
+                continue
+            duplicate = self.search(
+                [("area", "=", record.area), ("id", "!=", record.id)], limit=1
             )
-            if existing:
-                raise ValidationError(
-                    _("Area '%s' already exists.") % vals["area"]
-                )
-        return super().write(vals)
+            if duplicate:
+                raise ValidationError(_("Area '%s' already exists.", record.area))
 
     def name_search(self, name, args=None, operator="ilike", limit=100):
         if not args:
@@ -235,7 +239,7 @@ class MailOdooclawArea(models.Model):
                 records = self.search(
                     [("name", operator, name)] + args, limit=limit
                 )
-            return records.name_get()
+            return [(record.id, record.display_name) for record in records]
         return super().name_search(name, args=args, operator=operator, limit=limit)
 
 
@@ -321,5 +325,5 @@ class MailOdooclawAreaCounter(models.Model):
                 records = self.search(
                     [("name", operator, name)] + args, limit=limit
                 )
-            return records.name_get()
+            return [(record.id, record.display_name) for record in records]
         return super().name_search(name, args=args, operator=operator, limit=limit)
