@@ -1,27 +1,40 @@
-import json
+# Copyright 2026 Nicolás Ramos
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+import ipaddress
 import logging
 import secrets
-import ipaddress
 
-from odoo import http
 from odoo.http import request
+from werkzeug.exceptions import HTTPException
 
 _logger = logging.getLogger(__name__)
 
+# Every internal route accepts the same header with either configured secret:
+# ``reply_token`` is the credential the gateway uses for replies and delegated
+# RPC, ``service_secret`` is the one the proactive routes use. Reading both here
+# keeps a single authorization path for the whole module instead of one
+# implementation per controller.
+TOKEN_PARAMS = ("odooclaw.reply_token", "odooclaw.service_secret")
+
 
 def authorize():
-    """
-    Authorize an incoming request to internal OdooClaw endpoints.
+    """Authorize a request to an internal OdooClaw endpoint.
 
-    Checks, in order:
-    1. IP allowlist (from ir.config_parameter 'odooclaw.allowed_ips')
-    2. Shared secret token (from ir.config_parameter 'odooclaw.reply_token',
-       expected in the X-OdooClaw-Token header)
+    Two independent gates, checked in this order:
 
-    Default-deny: at least one of the two must be configured AND pass.
-    If neither is configured, the request is rejected.
-    The IP check runs first so that a trusted host can recover from a
-    misconfigured token.
+    1. IP allowlist (``odooclaw.allowed_ips``), CIDR-aware and matched only
+       against the peer address of the connection.
+    2. Shared secret in the ``X-OdooClaw-Token`` header, accepted against any
+       configured value in ``TOKEN_PARAMS``.
+
+    Default-deny: when neither gate is configured the request is rejected, and a
+    configured gate that does not match also rejects. An empty configuration is
+    never read as "allow everyone".
+
+    The peer address is never taken from ``X-Forwarded-For`` or any other
+    client-controlled header. Trusting it would let any caller claim an
+    allowlisted address; behind a reverse proxy, allowlist the proxy address or
+    use the shared secret instead.
     """
     ip_configured = _check_ip_allowlist()
     token_configured = _check_token()
@@ -29,7 +42,7 @@ def authorize():
         _abort(
             401,
             "Unauthorized: no security configuration. "
-            "Set odooclaw.reply_token or odooclaw.allowed_ips",
+            "Set odooclaw.reply_token, odooclaw.service_secret or odooclaw.allowed_ips",
         )
 
 
@@ -69,28 +82,28 @@ def _check_ip_allowlist():
 
 def _check_token():
     """
-    Check the shared secret token from the X-OdooClaw-Token header.
+    Check the shared secret from the X-OdooClaw-Token header.
 
-    Returns True if a token is configured (check was performed),
-    False if no token is configured (check was skipped).
-    Raises _abort if the token is invalid.
+    Any secret configured in ``TOKEN_PARAMS`` is accepted, so the reply path and
+    the proactive routes can share this check.
+
+    Returns True if at least one secret is configured (check was performed),
+    False if none is configured (check was skipped).
+    Raises _abort if the header does not match a configured secret.
     """
-    expected = (
-        request.env["ir.config_parameter"]
-        .sudo()
-        .get_param("odooclaw.reply_token", "")
-        .strip()
-    )
+    icp = request.env["ir.config_parameter"].sudo()
+    expected = []
+    for key in TOKEN_PARAMS:
+        value = (icp.get_param(key, "") or "").strip()
+        if value:
+            expected.append(value)
     if not expected:
         return False
 
     actual = request.httprequest.headers.get("X-OdooClaw-Token", "")
-    if not secrets.compare_digest(actual, expected):
+    if not any(secrets.compare_digest(actual, value) for value in expected):
         _abort(401, "Unauthorized: invalid token")
     return True
-
-
-from werkzeug.exceptions import HTTPException
 
 
 def _abort(status, reason):
