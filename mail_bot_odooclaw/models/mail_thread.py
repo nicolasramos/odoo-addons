@@ -2,9 +2,44 @@ import logging
 import requests
 import json
 import threading
-from odoo import models, api, tools, _
+from odoo import models, tools, _
 
 _logger = logging.getLogger(__name__)
+
+
+# The gateway only needs the recent run of messages since the bot's last reply.
+# An unbounded read of a long-lived channel builds a multi-megabyte payload for
+# an HTTP call with a short timeout.
+CHATTER_CONTEXT_LIMIT = 50
+CHATTER_BODY_LIMIT = 4000
+
+
+def _send_webhook(url, payload, token):
+    """POST the payload to the gateway. Failures are logged, never raised."""
+    try:
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["X-OdooClaw-Token"] = token
+        response = requests.post(url, json=payload, headers=headers, timeout=10)
+        if response.status_code == 401:
+            _logger.error("OdooClaw rejected webhook: invalid token for %s", url)
+    except Exception as exc:  # noqa: BLE001 - a lost webhook must not break the caller
+        _logger.error("Failed to send webhook to OdooClaw: %s", exc)
+
+
+def _queue_webhook(cr, url, payload, token):
+    """Queue the webhook so it leaves only after the transaction commits.
+
+    Firing it from a thread inside the transaction races the commit: the gateway
+    answers with the reply token minted here, so an answer that arrives before
+    the commit gets a 403 for a token that is not visible yet, and a rollback
+    would leave it holding a message id that was never stored.
+    """
+    cr.postcommit.add(
+        lambda: threading.Thread(
+            target=_send_webhook, args=(url, payload, token), daemon=True
+        ).start()
+    )
 
 
 class MailThread(models.AbstractModel):
@@ -34,7 +69,6 @@ class MailThread(models.AbstractModel):
             }
         )
 
-    @api.returns("mail.message", lambda value: value.id)
     def message_post(self, **kwargs):
         message = super(MailThread, self).message_post(**kwargs)
 
@@ -153,22 +187,7 @@ class MailThread(models.AbstractModel):
                 .get_param("odooclaw.webhook_token", "")
             )
 
-            def send_webhook(url, data, token):
-                try:
-                    headers = {"Content-Type": "application/json"}
-                    if token:
-                        headers["X-OdooClaw-Token"] = token
-                    response = requests.post(url, json=data, headers=headers, timeout=5)
-                    if response.status_code == 401:
-                        _logger.error("OdooClaw rejected webhook: invalid token for %s", url)
-
-                except Exception as e:
-                    _logger.error("Failed to send webhook to OdooClaw: %s", str(e))
-
-            threaded_call = threading.Thread(
-                target=send_webhook, args=(webhook_url, payload, webhook_token)
-            )
-            threaded_call.start()
+            _queue_webhook(self.env.cr, webhook_url, payload, webhook_token)
 
             # Trigger "typing..." indicator if it's a discuss channel
             if message.model == "discuss.channel":
