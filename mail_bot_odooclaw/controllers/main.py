@@ -254,8 +254,8 @@ class OdooClawController(http.Controller):
                     else:
                         result = result.ids
                 return request.make_json_response({"status": "ok", "result": result})
-            except Exception as orm_error:
-                return security.error_response("Odoo ORM error", status=500)
+            except Exception:
+                return security.log_exception(security._logger, "call_kw_as_user ORM error")
 
         except Exception as e:
             if isinstance(e, (http.Response, HTTPException)):

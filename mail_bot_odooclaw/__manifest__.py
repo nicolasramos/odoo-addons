@@ -1,6 +1,6 @@
 {
     "name": "OdooClaw AI Bot",
-    "version": "17.0.1.1.1",
+    "version": "17.0.1.1.2",
     "category": "Discuss",
     "summary": "Integrate OdooClaw AI agent via webhooks in Odoo Discuss",
     "author": "Nicolás Ramos",

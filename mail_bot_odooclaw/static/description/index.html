@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>OdooClaw AI Bot</title>
+</head>
+<body>
+  <section>
+    <h1>OdooClaw AI Bot</h1>
+    <p>
+      Two-way bridge between Odoo conversations and an external OdooClaw agent.
+      When the bot user is mentioned, or receives a direct message, the module
+      posts a webhook to the gateway; the gateway answers through
+      <code>/odooclaw/reply</code>, and the message lands in the same thread.
+    </p>
+    <p>
+      <strong>Security notice:</strong> the <code>/odooclaw/reply</code> and
+      <code>/odooclaw/call_kw_as_user</code> endpoints are not safe for public
+      exposure. They must be protected by network isolation and configured with
+      <code>odooclaw.reply_token</code> or <code>odooclaw.allowed_ips</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Features</h2>
+    <ul>
+      <li>Mentions and direct messages answered by the agent in the same thread.</li>
+      <li>Voice notes and attachments forwarded to the gateway with their metadata.</li>
+      <li>Single-use reply tokens: an answer can only be posted for a message a
+        human actually wrote.</li>
+      <li>Delegated RPC: the agent executes ORM calls with the permissions of the
+        requesting user, never as the bot.</li>
+      <li>Optional proactive suggestions, delivered only to the bot's private chat
+        with the target user.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Version compatibility</h2>
+    <table>
+      <thead>
+        <tr><th>Version</th><th>Odoo</th><th>Channel model</th><th>Member field</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>19.0</td><td>Odoo 19</td><td>discuss.channel</td><td>channel_member_ids</td></tr>
+        <tr><td>18.0</td><td>Odoo 18</td><td>discuss.channel</td><td>channel_member_ids</td></tr>
+        <tr><td>17.0</td><td>Odoo 17</td><td>discuss.channel</td><td>channel_member_ids</td></tr>
+        <tr><td>16.0</td><td>Odoo 16</td><td>mail.channel</td><td>channel_partner_ids</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Endpoints</h2>
+    <table>
+      <thead>
+        <tr><th>Route</th><th>Purpose</th><th>Credential</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>/odooclaw/reply</code></td>
+          <td>Post the agent's answer in the originating thread.</td>
+          <td>Single-use <code>reply_token</code> plus the service gate.</td>
+        </tr>
+        <tr>
+          <td><code>/odooclaw/call_kw_as_user</code></td>
+          <td>Execute an ORM method with the permissions of a given user.</td>
+          <td>Service gate plus a session of the bot or of a delegator.</td>
+        </tr>
+        <tr>
+          <td><code>/odooclaw/signal</code></td>
+          <td>Ask the engine whether a proactive suggestion applies to a screen.</td>
+          <td><code>odooclaw.service_secret</code> or the IP allowlist.</td>
+        </tr>
+        <tr>
+          <td><code>/odooclaw/notify</code></td>
+          <td>Post an unsolicited suggestion in the bot's private chat with a user.</td>
+          <td><code>odooclaw.service_secret</code> or the IP allowlist.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Configuration</h2>
+    <p>All settings are system parameters:</p>
+    <ul>
+      <li><code>odooclaw.webhook_url</code>: gateway webhook, for example
+        <code>http://odooclaw:18790/webhook/odoo</code>.</li>
+      <li><code>odooclaw.webhook_token</code>: token sent to the gateway in
+        <code>X-OdooClaw-Token</code>.</li>
+      <li><code>odooclaw.reply_token</code>: shared secret accepted on inbound
+        calls.</li>
+      <li><code>odooclaw.service_secret</code>: second shared secret, used by the
+        proactive routes.</li>
+      <li><code>odooclaw.allowed_ips</code>: comma separated networks in CIDR
+        notation, matched against the peer address.</li>
+      <li><code>odooclaw.reply_token_ttl</code>: lifetime of a reply token in
+        seconds (default 300).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Security model</h2>
+    <ul>
+      <li>Inbound routes deny by default: with no secret and no allowlist
+        configured, every request is rejected.</li>
+      <li>The allowlist is CIDR-aware and only reads the peer address. Forwarding
+        headers are deliberately ignored, because any client can forge them.</li>
+      <li>The bot user is pinned to <em>Internal User</em> and
+        <em>OdooClaw Delegated RPC</em> on every module update. It acts through
+        <code>sudo()</code> or by delegating to the requesting user, so it needs no
+        business permissions of its own.</li>
+      <li>Errors return a sanitized reason and never a traceback.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Installation</h2>
+    <ol>
+      <li>Install the module.</li>
+      <li>Set <code>odooclaw.webhook_url</code> to the reachable gateway.</li>
+      <li>Set <code>odooclaw.reply_token</code> or <code>odooclaw.allowed_ips</code>,
+        and the same token in the gateway.</li>
+      <li>Mention the bot in a channel, or open a direct chat with it.</li>
+    </ol>
+    <p>
+      Translations ship as PO files and are loaded by the
+      <em>Update translations</em> action of the Settings app, not by installing
+      the module.
+    </p>
+  </section>
+</body>
+</html>

@@ -25,7 +25,8 @@ import logging
 
 from odoo import _, http
 from odoo.http import request
-from werkzeug.exceptions import Unauthorized
+
+from . import security
 
 from ..utils.markdown_html import markdown_to_safe_html
 
@@ -49,19 +50,6 @@ def _get_bot_user():
     return request.env.ref(
         "mail_bot_odooclaw.odooclaw_bot", raise_if_not_found=False
     ).sudo()
-
-
-def _get_service_secret():
-    """Return the configured service secret."""
-    icp = request.env["ir.config_parameter"].sudo()
-    return icp.get_param("odooclaw.service_secret", "")
-
-
-def _get_allowed_ips():
-    """Return the configured allowed IP list."""
-    icp = request.env["ir.config_parameter"].sudo()
-    ips = icp.get_param("odooclaw.allowed_ips", "")
-    return [ip.strip() for ip in ips.split(",") if ip.strip()] if ips else []
 
 
 def _json_body():
@@ -88,32 +76,14 @@ def _error_response(reason, status=400):
 
 
 def _authorize():
-    """Authorize the request via service secret or IP allowlist.
+    """Authorize the request with the module-wide gate.
 
-    Raises ``Unauthorized`` (with a JSON body) on failure.
+    Delegates to ``controllers.security.authorize`` so the proactive routes
+    accept exactly the same credentials as the reply path: the reply token, the
+    service secret, or a CIDR-matched peer address. Forwarding headers are not
+    trusted there, and an empty configuration denies instead of allowing.
     """
-    secret = _get_service_secret()
-    if secret:
-        token = request.httprequest.headers.get("X-OdooClaw-Token", "")
-        if token == secret:
-            return
-    # Fallback to IP allowlist
-    allowed_ips = _get_allowed_ips()
-    if allowed_ips:
-        client_ip = request.httprequest.remote_addr
-        if client_ip in allowed_ips:
-            return
-    # Check X-Forwarded-For for proxied requests
-    forwarded = request.httprequest.headers.get("X-Forwarded-For", "")
-    if forwarded:
-        client_ip = forwarded.split(",")[0].strip()
-        if client_ip in allowed_ips:
-            return
-    raise Unauthorized(
-        response=_error_response(
-            "Invalid or missing authentication token", status=401
-        )
-    )
+    security.authorize()
 
 
 class Proactive(http.Controller):
@@ -254,7 +224,7 @@ class Proactive(http.Controller):
         return _json_response(
             {
                 "status": "ok",
-                "speak": True,
+                "speak": bool(decision.get("speak")),
                 "reason": decision.get("reason", ""),
                 "playbook_id": decision.get("playbook_id", ""),
                 "area": area_rec.area,
