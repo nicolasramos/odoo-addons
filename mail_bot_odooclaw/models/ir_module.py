@@ -53,6 +53,10 @@ class Module(models.Model):
                 _logger.error("OdooClaw: failed to send webhook: %s", e)
 
         system_url = webhook_url.rstrip("/") + "/system"
-        threading.Thread(
-            target=send_webhook, args=(system_url, payload, webhook_token)
-        ).start()
+        self.env.cr.postcommit.add(
+            lambda: threading.Thread(
+                target=send_webhook,
+                args=(system_url, payload, webhook_token),
+                daemon=True,
+            ).start()
+        )
