@@ -16,4 +16,14 @@
             <field name="value">http://odooclaw:18790/webhook/odoo</field>
         </record>
     </data>
+
+    <!-- Least privilege, re-applied on every module update: the bot needs only
+         its two service groups. It acts through sudo() or by delegating to the
+         requesting user's own environment, so business groups on the bot add no
+         capability and would widen every endpoint it serves. -->
+    <data>
+        <record id="odooclaw_bot" model="res.users">
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('mail_bot_odooclaw.group_odooclaw_delegator')])]"/>
+        </record>
+    </data>
 </odoo>

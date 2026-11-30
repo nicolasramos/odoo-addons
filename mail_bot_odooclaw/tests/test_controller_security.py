@@ -25,6 +25,7 @@ class TestSecurityHelpers(TransactionCase):
     def _set_params(self, token=None, allowed_ips=None):
         ICP = self.env["ir.config_parameter"].sudo()
         ICP.set_param("odooclaw.reply_token", token or "")
+        ICP.set_param("odooclaw.service_secret", "")
         ICP.set_param("odooclaw.allowed_ips", allowed_ips or "")
 
     def _assert_401(self, exception):
