@@ -41,7 +41,7 @@ class TestSecurityHelpers(TransactionCase):
             self.assertTrue(hasattr(exc, "response") and exc.response is not None,
                             "authorize() must raise HTTPException with a response")
             body = json.loads(exc.response.data)
-            self.assertEqual(body.get("reason"), "Unauthorized: no security configuration. Set odooclaw.reply_token or odooclaw.allowed_ips")
+            self.assertEqual(body.get("reason"), "Unauthorized: no security configuration. Set odooclaw.reply_token, odooclaw.service_secret or odooclaw.allowed_ips")
 
     def test_ip_allowed_cidr(self):
         """Test that IPs within allowed CIDR ranges pass."""
