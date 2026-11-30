@@ -7,10 +7,10 @@ The Odoo addon repository and the runtime repository have separate release rhyth
 Odoo addons use Odoo-style versions in each `__manifest__.py`:
 
 ```text
-18.0.<major>.<minor>.<patch>
+19.0.<major>.<minor>.<patch>
 ```
 
-Use this when the change depends on Odoo 18 APIs, Odoo data migrations, XML views, model fields, security, or addon behavior.
+Use this when the change depends on Odoo 19 APIs, Odoo data migrations, XML views, model fields, security, or addon behavior.
 
 ## Runtime
 
@@ -30,14 +30,14 @@ Example:
 
 | Addon version | Runtime version | Notes |
 | --- | --- | --- |
-| `18.0.1.4.x` | `>=0.1.0 <0.2.0` | First public execution API. |
+| `19.0.1.4.x` | `>=0.1.0 <0.2.0` | First public execution API. |
 
 ## Release checklist
 
 Before publishing an addon release:
 
 - [ ] Static validation passes.
-- [ ] Odoo 18 install/upgrade passes.
+- [ ] Odoo 19 install/upgrade passes.
 - [ ] Odoo tests pass.
 - [ ] Runtime compatibility is documented.
 - [ ] README and docs are updated.
