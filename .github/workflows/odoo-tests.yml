@@ -1,0 +1,98 @@
+name: Odoo 16 Tests
+
+on:
+  pull_request:
+    paths:
+      - 'mail_bot_odooclaw*/**'
+      - 'odooclaw_mcp/**'
+      - 'account_dynamic_rules/**'
+      - '.github/workflows/odoo-tests.yml'
+  push:
+    branches:
+      - '16.0'
+    paths:
+      - 'mail_bot_odooclaw*/**'
+      - 'odooclaw_mcp/**'
+      - 'account_dynamic_rules/**'
+      - '.github/workflows/odoo-tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: odoo-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache Odoo source and the OCA dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            odoo-src
+            oca-helpdesk
+            oca-knowledge
+          key: odoo-16-${{ runner.os }}-${{ hashFiles('.github/workflows/odoo-tests.yml') }}
+
+      - name: Fetch Odoo 16 and the OCA dependencies
+        run: |
+          if [ ! -d odoo-src/.git ]; then
+            git clone --depth 1 -b 16.0 https://github.com/odoo/odoo.git odoo-src
+          fi
+          if [ ! -d oca-helpdesk/.git ]; then
+            git clone --depth 1 -b 16.0 https://github.com/OCA/helpdesk.git oca-helpdesk
+          fi
+          if [ ! -d oca-knowledge/.git ]; then
+            git clone --depth 1 -b 16.0 https://github.com/OCA/knowledge.git oca-knowledge
+          fi
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libldap2-dev libsasl2-dev libpq-dev libxml2-dev libxslt1-dev \
+            libjpeg-dev zlib1g-dev libffi-dev libssl-dev
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip wheel
+          pip install -r odoo-src/requirements.txt
+
+      - name: Install addons and run tests
+        run: |
+          python odoo-src/odoo-bin \
+            --addons-path=odoo-src/addons,oca-helpdesk,oca-knowledge,"$GITHUB_WORKSPACE" \
+            --db_host=127.0.0.1 \
+            --db_port=5432 \
+            --db_user=odoo \
+            --db_password=odoo \
+            -d odooclaw_ci \
+            -i odooclaw_mcp,mail_bot_odooclaw,mail_bot_odooclaw_account,mail_bot_odooclaw_crm,mail_bot_odooclaw_expense,mail_bot_odooclaw_fleet,mail_bot_odooclaw_helpdesk,mail_bot_odooclaw_hr,mail_bot_odooclaw_knowledge,mail_bot_odooclaw_project,mail_bot_odooclaw_purchase,mail_bot_odooclaw_sale,mail_bot_odooclaw_stock \
+            --test-enable \
+            --test-tags=/odooclaw_mcp,/mail_bot_odooclaw,/mail_bot_odooclaw_account,/mail_bot_odooclaw_crm,/mail_bot_odooclaw_expense,/mail_bot_odooclaw_fleet,/mail_bot_odooclaw_helpdesk,/mail_bot_odooclaw_hr,/mail_bot_odooclaw_knowledge,/mail_bot_odooclaw_project,/mail_bot_odooclaw_purchase,/mail_bot_odooclaw_sale,/mail_bot_odooclaw_stock \
+            --stop-after-init \
+            --without-demo \
+            --log-level=test
