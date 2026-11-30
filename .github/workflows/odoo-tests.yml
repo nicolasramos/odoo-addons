@@ -1,0 +1,151 @@
+name: Odoo 14 Tests
+
+# Test gate for the 14.0 branch (GitHub #70 / Multica NRA-5856).
+#
+# Before this file existed, 14.0 only ran Quality (static validation), so a
+# regression in Odoo 14 could land with nothing objecting. This job installs
+# mail_bot_odooclaw on a clean database and runs its 41 test methods.
+#
+# Why this job does not look like the 18.0 one
+# -------------------------------------------
+# The 18.0 job uses setup-python 3.12, git-clones the Odoo tree and runs
+# `pip install -r requirements.txt`. That shape cannot work for Odoo 14: the
+# official odoo:14.0 image is Python 3.7.3 on Debian buster and already ships
+# Odoo installed under /usr/lib/python3/dist-packages/odoo, with no git binary.
+# So the checkout happens on the runner host and the tests run inside the image,
+# with --network host so the postgres service stays reachable on 127.0.0.1.
+#
+# Why postgres:13 and not postgres:16
+# ----------------------------------
+# Odoo 14 shipped against PostgreSQL <= 13 and that is the pairing the OCA CI
+# images use. The 18.0 job uses 16; nothing about this repo needs 16 here, and
+# NRA-5856 pre-approves the downgrade rather than spending a red run on it.
+#
+# Why odoo_agent is NOT part of this job
+# -------------------------------------
+# odoo_agent on the 14.0 branch declares version 18.0.1.8.0: it is a copy of the
+# 18.0 module sitting on a 14.0 branch, not a port, and it carries 36 test
+# methods written for 18.0. Installing it here would turn #70 into an odoo_agent
+# port, which is separate work (tracked as GitHub #36 for 19.0). Only
+# mail_bot_odooclaw is a real 14.0 module, so only its tests are gated.
+
+on:
+  pull_request:
+    paths:
+      - 'mail_bot_odooclaw/**'
+      - '.github/workflows/odoo-tests.yml'
+  push:
+    branches:
+      - '14.0'
+    paths:
+      - 'mail_bot_odooclaw/**'
+      - '.github/workflows/odoo-tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: odoo-tests-14-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    services:
+      postgres:
+        image: postgres:13
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      ODOO_IMAGE: odoo:14.0
+      ODOO_BUILTIN_ADDONS: /usr/lib/python3/dist-packages/odoo/addons
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fails here with a readable message if the image layout assumption breaks,
+      # instead of failing later inside odoo.
+      - name: Verify the Odoo 14 image layout
+        run: |
+          docker pull --quiet "$ODOO_IMAGE"
+          docker run --rm --entrypoint sh \
+            -e ADDONS="$ODOO_BUILTIN_ADDONS" \
+            "$ODOO_IMAGE" \
+            -c 'test -f "$ADDONS/mail/__manifest__.py" && echo "builtin addons: $(ls "$ADDONS" | wc -l)" && odoo --version'
+
+      # No '#' inside this continued command: a comment line in the middle of a
+      # backslash continuation swallows the rest of the flags and odoo starts as
+      # an eternal server instead (paid for in NRA-5552).
+      - name: Install mail_bot_odooclaw and run its tests
+        run: |
+          set -o pipefail
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE":/src:ro \
+            --entrypoint odoo \
+            "$ODOO_IMAGE" \
+            --addons-path="$ODOO_BUILTIN_ADDONS,/src" \
+            --db_host=127.0.0.1 \
+            --db_port=5432 \
+            --db_user=odoo \
+            --db_password=odoo \
+            -d odoo14_ci \
+            -i mail_bot_odooclaw \
+            --test-enable \
+            --test-tags=/mail_bot_odooclaw \
+            --stop-after-init \
+            --without-demo=all \
+            --log-level=test 2>&1 | tee odoo-ci-tests.log
+
+      # Mirrors scratch-nra5856/guard.sh from NRA-5856, unit-tested against
+      # fixture logs before it was inlined. The branch may only add this file, so
+      # the logic is inlined rather than shipped as a script.
+      - name: Guard against zero-test runs
+        if: always()
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          LOG=odoo-ci-tests.log
+          TESTS_DIR="$GITHUB_WORKSPACE/mail_bot_odooclaw/tests"
+          [ -f "$LOG" ] || fail "test log '$LOG' does not exist — the test step never wrote it"
+          SUMMARY=$(grep -E 'failed, [0-9]+ error\(s\) of [0-9]+ tests' "$LOG" | tail -1 || true)
+          if [ -z "$SUMMARY" ]; then
+            fail "no Odoo test summary line in '$LOG': odoo never finished its test phase (crash, bad addons path or timeout). A green here would prove nothing."
+          fi
+          echo "Test summary line: $SUMMARY"
+          FAILED=$(printf '%s\n' "$SUMMARY" | sed -nE 's/.*([0-9]+) failed,.*/\1/p')
+          ERRORS=$(printf '%s\n' "$SUMMARY" | sed -nE 's/.*, ([0-9]+) error\(s\) of.*/\1/p')
+          TOTAL=$(printf '%s\n' "$SUMMARY" | sed -nE 's/.*of ([0-9]+) tests.*/\1/p')
+          if [ -z "$TOTAL" ]; then
+            fail "could not read a test total out of the summary line: $SUMMARY"
+          fi
+          if [ "$TOTAL" -eq 0 ]; then
+            fail "zero tests executed — refusing a vacuous green"
+          fi
+          if [ "${FAILED:-0}" != "0" ] || [ "${ERRORS:-0}" != "0" ]; then
+            fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo"
+          fi
+          echo "Tests executed: $TOTAL"
+          if ! grep -q 'odoo.addons.mail_bot_odooclaw.tests' "$LOG"; then
+            fail "no mail_bot_odooclaw test appears in the log — the module's tests did not run"
+          fi
+          echo "mail_bot_odooclaw tests were executed."
+          if ! ls "$TESTS_DIR"/test_*.py >/dev/null 2>&1; then
+            fail "no test files found in '$TESTS_DIR'"
+          fi
+          DECLARED=$(cat "$TESTS_DIR"/test_*.py | grep -Ec '^[[:space:]]*def test_' || true)
+          if [ "$DECLARED" -eq 0 ]; then
+            fail "no test methods declared in '$TESTS_DIR'"
+          fi
+          if [ "$TOTAL" -ne "$DECLARED" ]; then
+            fail "$TOTAL test(s) executed but $DECLARED declared in $TESTS_DIR — a test file is not wired into tests/__init__.py, or a class is tagged out of the run"
+          fi
+          echo "Declared test methods: $DECLARED — matches the executed count."
