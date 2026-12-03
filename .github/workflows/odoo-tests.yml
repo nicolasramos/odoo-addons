@@ -81,8 +81,11 @@ jobs:
           python -m pip install --upgrade pip wheel
           pip install -r odoo-src/requirements.txt
 
+      # Tee'd so the guard step can prove what actually executed. pipefail keeps odoo's
+      # own exit status as the step's status.
       - name: Install addons and run tests
         run: |
+          set -o pipefail
           python odoo-src/odoo-bin \
             --addons-path=odoo-src/addons,oca-helpdesk,oca-knowledge,"$GITHUB_WORKSPACE" \
             --db_host=127.0.0.1 \
@@ -95,4 +98,96 @@ jobs:
             --test-tags=/odooclaw_mcp,/mail_bot_odooclaw,/mail_bot_odooclaw_account,/mail_bot_odooclaw_crm,/mail_bot_odooclaw_expense,/mail_bot_odooclaw_fleet,/mail_bot_odooclaw_helpdesk,/mail_bot_odooclaw_hr,/mail_bot_odooclaw_knowledge,/mail_bot_odooclaw_project,/mail_bot_odooclaw_purchase,/mail_bot_odooclaw_sale,/mail_bot_odooclaw_stock \
             --stop-after-init \
             --without-demo \
-            --log-level=test
+            --log-level=test 2>&1 | tee odoo-ci-main.log
+
+      # account_dynamic_rules needs a chart of accounts and journals: its suite
+      # assumes them and fails in a cascade without them (measured: 10 errors on a
+      # chartless install, 11/11 green with demo). Unlike 16.0, this suite looks for
+      # an existing 21% purchase tax instead of creating one, so demo data is what
+      # supplies it. The main run above stays --without-demo, so ADR gets its own
+      # database with demo enabled. Separate database on purpose: sharing odooclaw_ci
+      # would change the main run's total.
+      - name: Install account_dynamic_rules and run its tests
+        run: |
+          set -o pipefail
+          python odoo-src/odoo-bin \
+            --addons-path=odoo-src/addons,oca-helpdesk,oca-knowledge,"$GITHUB_WORKSPACE" \
+            --db_host=127.0.0.1 \
+            --db_port=5432 \
+            --db_user=odoo \
+            --db_password=odoo \
+            -d adr_ci \
+            -i account_dynamic_rules \
+            --test-enable \
+            --test-tags=/account_dynamic_rules \
+            --stop-after-init \
+            --log-level=test 2>&1 | tee odoo-ci-adr.log
+
+      # Two runs, two summary lines: any future guard must sum them, not assume one.
+      # Floors are a photo of 2026-12-02 (256 main + 11 ADR = 267). Raising a floor is
+      # a deliberate edit; dropping below one means a module left the install list.
+      - name: Guard against zero-test runs
+        if: always()
+        shell: bash
+        run: |
+          guard() {
+            local LOG="$1" LABEL="$2" MIN_TOTAL="$3" MODULE="${4:-}" DECLARED="${5:-}"
+            local SUMMARY FAILED ERRORS TOTAL EXECUTED DETAILS
+            fail() { echo "::error::[$LABEL] $1"; exit 1; }
+            [ -f "$LOG" ] || fail "test log '$LOG' does not exist — the test step never wrote it"
+            SUMMARY=$(grep -E 'failed, [0-9]+ error\(s\) of [0-9]+ tests' "$LOG" | tail -1 || true)
+            if [ -z "$SUMMARY" ]; then
+              fail "no Odoo test summary line in '$LOG': odoo never finished its test phase (crash, bad addons path or timeout) — the run never reached the tests"
+            fi
+            echo "[$LABEL] summary line: $SUMMARY"
+            # Anchor every count by the literal word AFTER it. 's/.*([0-9]+) failed,.*/\1/p'
+            # is wrong: greedy .* backtracks to the rightmost split, so '10 failed' parses
+            # as '0' and a whole failing file reads as green. Measured in NRA-5856 review.
+            FAILED=$(printf '%s\n' "$SUMMARY" | grep -oE '[0-9]+ failed' | head -1 | cut -d' ' -f1 || true)
+            ERRORS=$(printf '%s\n' "$SUMMARY" | grep -oE '[0-9]+ error\(s\)' | head -1 | cut -d' ' -f1 || true)
+            TOTAL=$(printf '%s\n' "$SUMMARY" | grep -oE 'of [0-9]+ tests' | head -1 | cut -d' ' -f2 || true)
+            if [ -z "$FAILED" ] || [ -z "$ERRORS" ] || [ -z "$TOTAL" ]; then
+              fail "could not read the failure, error and total counts out of the summary line: $SUMMARY"
+            fi
+            if [ "$FAILED" != "0" ] || [ "$ERRORS" != "0" ]; then
+              # Name the failing tests, not just the count. The '|| true' guards are
+              # load-bearing: this step runs under pipefail, so a grep with no match
+              # would abort before any ::error:: is printed, leaving a red run with no
+              # explanation at all.
+              DETAILS=$( (grep -oE '(FAIL|ERROR): [A-Za-z0-9_.]+' "$LOG" || true) | sort -u | head -20 | tr '\n' ' ' || true)
+              if [ -n "$DETAILS" ]; then
+                fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo -- failing: ${DETAILS}"
+              fi
+              fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo (no FAIL:/ERROR: line found in $LOG)"
+            fi
+            if [ -n "$MODULE" ]; then
+              if [ "$DECLARED" -eq 0 ]; then
+                fail "no test methods declared for '$MODULE' — its tests/ directory is empty or not wired into tests/__init__.py"
+              fi
+              if ! grep -q "$MODULE" "$LOG"; then
+                fail "no $MODULE test appears in the log — the module was never installed, so its tests could not run"
+              fi
+              EXECUTED=$(grep -c "odoo\.addons\.$MODULE\.tests.*: Starting " "$LOG" || true)
+              if [ "$EXECUTED" -ne "$DECLARED" ]; then
+                fail "$EXECUTED test(s) of $MODULE executed but $DECLARED declared — a test file is not wired into $MODULE/tests/__init__.py, or the module ran without --test-enable"
+              fi
+              if [ "$TOTAL" -ne "$DECLARED" ]; then
+                fail "$TOTAL test(s) executed but $DECLARED declared for $MODULE — the run did not execute exactly the module's suite"
+              fi
+              echo "[$LABEL] $MODULE: $EXECUTED/$DECLARED declared test methods executed."
+            else
+              if [ "$TOTAL" -lt "$MIN_TOTAL" ]; then
+                fail "$TOTAL test(s) executed, below the floor of $MIN_TOTAL — a module dropped out of the install list; raise the floor on purpose if this is intended"
+              fi
+              echo "[$LABEL] tests executed: $TOTAL (floor $MIN_TOTAL)"
+            fi
+          }
+
+          TESTS_DIR="$GITHUB_WORKSPACE/account_dynamic_rules/tests"
+          DECLARED=$(cat "$TESTS_DIR"/test_*.py | grep -Ec '^[[:space:]]*def test_' || true)
+          guard odoo-ci-main.log main-run 256
+          guard odoo-ci-adr.log adr-run 10 account_dynamic_rules "$DECLARED"
+
+          MAIN=$(grep -E 'failed, [0-9]+ error\(s\) of [0-9]+ tests' odoo-ci-main.log | tail -1 | grep -oE 'of [0-9]+ tests' | cut -d' ' -f2)
+          ADR=$(grep -E 'failed, [0-9]+ error\(s\) of [0-9]+ tests' odoo-ci-adr.log | tail -1 | grep -oE 'of [0-9]+ tests' | cut -d' ' -f2)
+          echo "Job total: $MAIN (main run) + $ADR (account_dynamic_rules run) = $((MAIN + ADR)) tests across 2 summary lines."
