@@ -102,9 +102,11 @@ jobs:
 
       # account_dynamic_rules needs a chart of accounts and journals: its suite
       # assumes them and fails in a cascade without them (measured: 10 errors on a
-      # chartless install, 10/10 green with demo). The main run above stays
-      # --without-demo, so ADR gets its own database with demo enabled. Separate
-      # database on purpose: sharing odooclaw_ci would change the main run's total.
+      # chartless install, 11/11 green with demo). Unlike 16.0, this suite looks for
+      # an existing 21% purchase tax instead of creating one, so demo data is what
+      # supplies it. The main run above stays --without-demo, so ADR gets its own
+      # database with demo enabled. Separate database on purpose: sharing odooclaw_ci
+      # would change the main run's total.
       - name: Install account_dynamic_rules and run its tests
         run: |
           set -o pipefail
@@ -122,7 +124,7 @@ jobs:
             --log-level=test 2>&1 | tee odoo-ci-adr.log
 
       # Two runs, two summary lines: any future guard must sum them, not assume one.
-      # Floors are a photo of 2026-12-02 (256 main + 10 ADR = 266). Raising a floor is
+      # Floors are a photo of 2026-12-02 (256 main + 11 ADR = 267). Raising a floor is
       # a deliberate edit; dropping below one means a module left the install list.
       - name: Guard against zero-test runs
         if: always()
