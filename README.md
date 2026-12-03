@@ -89,11 +89,20 @@ python3 .github/scripts/validate_addon.py
 python3 -m compileall -q mail_bot_odooclaw odooclaw_mcp
 ```
 
-Full validation requires Odoo:
+Full validation requires Odoo, and runs the two suites separately because they need
+different databases:
 
 ```bash
-odoo-bin -d <database> -i odooclaw_mcp,mail_bot_odooclaw --test-enable --stop-after-init
+# OdooClaw family — no demo data
+odoo-bin -d <database> -i odooclaw_mcp,mail_bot_odooclaw --test-enable --stop-after-init --without-demo
+
+# account_dynamic_rules — demo data required
+odoo-bin -d <other-database> -i account_dynamic_rules --test-enable --test-tags=/account_dynamic_rules --stop-after-init
 ```
+
+`account_dynamic_rules` needs demo data because its suite assumes an installed chart of
+accounts and journals: on a chartless company, `account.tax` falls back to a NULL country
+and `account.move` finds no journal, so the whole suite errors before testing anything.
 
 ## Author
 
