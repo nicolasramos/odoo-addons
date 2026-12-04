@@ -228,7 +228,7 @@ class OdooClawOverlay(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Plans',
+            'name': _('Plans'),
             'res_model': 'odooclaw.plan',
             'view_mode': 'tree,form',
             'domain': [('overlay_id', '=', self.id)],
