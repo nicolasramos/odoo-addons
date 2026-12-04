@@ -5,6 +5,7 @@ on:
     paths:
       - 'mail_bot_odooclaw*/**'
       - 'odooclaw_mcp/**'
+      - 'odooclaw_evolution/**'
       - 'account_dynamic_rules/**'
       - '.github/workflows/odoo-tests.yml'
   push:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'mail_bot_odooclaw*/**'
       - 'odooclaw_mcp/**'
+      - 'odooclaw_evolution/**'
       - 'account_dynamic_rules/**'
       - '.github/workflows/odoo-tests.yml'
   workflow_dispatch:
@@ -93,9 +95,9 @@ jobs:
             --db_user=odoo \
             --db_password=odoo \
             -d odooclaw_ci \
-            -i odooclaw_mcp,mail_bot_odooclaw,mail_bot_odooclaw_account,mail_bot_odooclaw_crm,mail_bot_odooclaw_expense,mail_bot_odooclaw_fleet,mail_bot_odooclaw_helpdesk,mail_bot_odooclaw_hr,mail_bot_odooclaw_knowledge,mail_bot_odooclaw_project,mail_bot_odooclaw_purchase,mail_bot_odooclaw_sale,mail_bot_odooclaw_stock \
+            -i odooclaw_evolution,odooclaw_mcp,mail_bot_odooclaw,mail_bot_odooclaw_account,mail_bot_odooclaw_crm,mail_bot_odooclaw_expense,mail_bot_odooclaw_fleet,mail_bot_odooclaw_helpdesk,mail_bot_odooclaw_hr,mail_bot_odooclaw_knowledge,mail_bot_odooclaw_project,mail_bot_odooclaw_purchase,mail_bot_odooclaw_sale,mail_bot_odooclaw_stock \
             --test-enable \
-            --test-tags=/odooclaw_mcp,/mail_bot_odooclaw,/mail_bot_odooclaw_account,/mail_bot_odooclaw_crm,/mail_bot_odooclaw_expense,/mail_bot_odooclaw_fleet,/mail_bot_odooclaw_helpdesk,/mail_bot_odooclaw_hr,/mail_bot_odooclaw_knowledge,/mail_bot_odooclaw_project,/mail_bot_odooclaw_purchase,/mail_bot_odooclaw_sale,/mail_bot_odooclaw_stock \
+            --test-tags=/odooclaw_evolution,/odooclaw_mcp,/mail_bot_odooclaw,/mail_bot_odooclaw_account,/mail_bot_odooclaw_crm,/mail_bot_odooclaw_expense,/mail_bot_odooclaw_fleet,/mail_bot_odooclaw_helpdesk,/mail_bot_odooclaw_hr,/mail_bot_odooclaw_knowledge,/mail_bot_odooclaw_project,/mail_bot_odooclaw_purchase,/mail_bot_odooclaw_sale,/mail_bot_odooclaw_stock \
             --stop-after-init \
             --without-demo \
             --log-level=test 2>&1 | tee odoo-ci-main.log
