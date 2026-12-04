@@ -4,7 +4,7 @@ Public Odoo addon repository.
 
 This repository contains installable Odoo addons intended to be consumed through a standard Odoo addons path, Git aggregator, submodule, deployment template, or any other Odoo-compatible source management flow.
 
-This is the **17.0** branch. The `mail_bot_odooclaw` family and `odooclaw_mcp` are ported from the 18.0 line; `odoo_agent` is not available on this branch.
+This is the **17.0** branch. The `mail_bot_odooclaw` family, `odooclaw_mcp` and `odooclaw_evolution` are ported from the 18.0 line; `odoo_agent` is not available on this branch.
 
 ## Available addons
 
@@ -24,6 +24,7 @@ This is the **17.0** branch. The `mail_bot_odooclaw` family and `odooclaw_mcp` a
 | `mail_bot_odooclaw_fleet` | 17.0 | Proactive assistance: Fleet areas. | ↑ |
 | `mail_bot_odooclaw_knowledge` | 17.0 | OdooClaw answers from the `document_page` knowledge base, citing the page it used. Requires `mail_bot_odooclaw` and `document_page`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#knowledge-answers-from-the-document-pages) |
 | `account_dynamic_rules` | 17.0 | Dynamic rules for account, product and payment terms mapping. | [`account_dynamic_rules/readme/DESCRIPTION.rst`](account_dynamic_rules/readme/DESCRIPTION.rst) |
+| `odooclaw_evolution` | 17.0 | Ledger of hot changes on fields, views, server actions and menus, with snapshot, apply and rollback, plus the `/api/fields`, `/api/context`, `/api/records` and `/api/change` endpoints the engine uses. | [`odooclaw_evolution/README.md`](odooclaw_evolution/README.md) |
 
 ## Repository strategy
 
@@ -47,8 +48,8 @@ Each Odoo major version has its own branch:
 | Branch | Contains |
 | --- | --- |
 | `16.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
-| `17.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
-| `18.0` | `odoo_agent`, `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
+| `17.0` | `mail_bot_odooclaw` family, `odooclaw_evolution`, `odooclaw_mcp`, `account_dynamic_rules` |
+| `18.0` | `odoo_agent`, `odooclaw_evolution`, `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
 | `19.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
 
 Each branch is self-contained: install the modules from the branch that matches your Odoo version.
@@ -86,7 +87,7 @@ The helpdesk and knowledge area modules need the OCA addons on the addons path:
 ```bash
 # Static validation for all addons
 python3 .github/scripts/validate_addon.py
-python3 -m compileall -q mail_bot_odooclaw odooclaw_mcp
+python3 -m compileall -q mail_bot_odooclaw odooclaw_mcp odooclaw_evolution
 ```
 
 Full validation requires Odoo, and runs the two suites separately because they need
