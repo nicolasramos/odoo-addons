@@ -188,7 +188,7 @@ class OdooClawForge(models.Model):
         self.write({
             'module_path': module_path,
             'state': 'generated',
-            'log': 'Generated at %s' % module_path,
+            'log': _('Generated at %s', module_path),
         })
 
     def action_check(self):
@@ -205,7 +205,7 @@ class OdooClawForge(models.Model):
                 )
             forge.write({
                 'state': 'validated',
-                'log': 'Module visible: %s' % module.state,
+                'log': _('Module visible: %s', module.state),
             })
         return True
 
@@ -217,7 +217,7 @@ class OdooClawForge(models.Model):
             if not module:
                 raise UserError(_('Run Check first.'))
             module.button_immediate_install()
-            forge.write({'state': 'installed', 'log': 'Installed: %s' % forge.module_name})
+            forge.write({'state': 'installed', 'log': _('Installed: %s', forge.module_name)})
         return True
 
     def action_uninstall(self):
@@ -230,7 +230,7 @@ class OdooClawForge(models.Model):
             module.button_immediate_uninstall()
             forge.write({
                 'state': 'rolled_back',
-                'log': 'Uninstalled: %s' % forge.module_name,
+                'log': _('Uninstalled: %s', forge.module_name),
             })
         return True
 
@@ -247,6 +247,6 @@ class OdooClawForge(models.Model):
             forge.write({
                 'state': 'removed',
                 'module_path': False,
-                'log': 'Files removed: %s' % path,
+                'log': _('Files removed: %s', path),
             })
         return True
