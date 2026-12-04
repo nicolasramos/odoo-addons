@@ -24,6 +24,7 @@ This is the **16.0** branch. The `mail_bot_odooclaw` family and `odooclaw_mcp` a
 | `mail_bot_odooclaw_fleet` | 16.0 | Proactive assistance: Fleet areas. | ↑ |
 | `mail_bot_odooclaw_knowledge` | 16.0 | OdooClaw answers from the `document_page` knowledge base, citing the page it used. Requires `mail_bot_odooclaw` and `document_page`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#knowledge-answers-from-the-document-pages) |
 | `account_dynamic_rules` | 16.0 | Dynamic rules for account, product and payment terms mapping. | [`account_dynamic_rules/readme/DESCRIPTION.rst`](account_dynamic_rules/readme/DESCRIPTION.rst) |
+| `odooclaw_evolution` | 16.0 | Ledger of hot changes on fields, views, server actions and menus, with snapshot, apply and rollback, plus the `/api/fields`, `/api/context`, `/api/records` and `/api/change` endpoints the engine uses. | [`odooclaw_evolution/README.md`](odooclaw_evolution/README.md) |
 
 ## Repository strategy
 
@@ -46,7 +47,7 @@ Each Odoo major version has its own branch:
 
 | Branch | Contains |
 | --- | --- |
-| `16.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
+| `16.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules`, `odooclaw_evolution` |
 | `17.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
 | `18.0` | `odoo_agent`, `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
 | `19.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `account_dynamic_rules` |
