@@ -21,6 +21,8 @@ This repository contains installable Odoo addons intended to be consumed through
 | `mail_bot_odooclaw_project` | 18.0 | Proactive assistance: Projects areas. | ↑ |
 | `mail_bot_odooclaw_fleet` | 18.0 | Proactive assistance: Fleet areas. | ↑ |
 | `mail_bot_odooclaw_knowledge` | 18.0 | OdooClaw answers from the `document_page` knowledge base, citing the page it used. Requires `mail_bot_odooclaw` and `document_page`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#knowledge-answers-from-the-document-pages) |
+| `odooclaw_mcp` | 18.0 | MCP server inside Odoo: JSON-RPC endpoint, scoped API keys and the business verbs the bot calls. | [`odooclaw_mcp/README.md`](odooclaw_mcp/README.md) |
+| `odooclaw_evolution` | 18.0 | Ledger of hot changes on fields, views, server actions and menus, with snapshot, apply and rollback, plus the `/api/fields`, `/api/context`, `/api/records` and `/api/change` endpoints the engine uses. | [`odooclaw_evolution/README.md`](odooclaw_evolution/README.md) |
 
 ## Repository strategy
 
@@ -45,7 +47,7 @@ Each Odoo major version has its own branch:
 | --- | --- |
 | `16.0` | `mail_bot_odooclaw` |
 | `17.0` | `mail_bot_odooclaw` |
-| `18.0` | `odoo_agent`, `mail_bot_odooclaw` |
+| `18.0` | `odoo_agent`, `mail_bot_odooclaw`, `odooclaw_mcp`, `odooclaw_evolution` |
 | `19.0` | `odoo_agent`, `mail_bot_odooclaw` |
 
 The default branch (`main`) tracks the latest Odoo version (18.0).
