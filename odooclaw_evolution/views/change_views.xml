@@ -39,6 +39,7 @@
                         </group>
                         <group>
                             <field name="artifact_hash"/>
+                            <field name="batch_id"/>
                             <field name="applied_at"/>
                             <field name="rolled_back_at"/>
                             <field name="active"/>
@@ -53,6 +54,9 @@
                         </page>
                         <page string="Snapshot">
                             <field name="snapshot" widget="ace" options="{'mode': 'json'}"/>
+                        </page>
+                        <page string="Proof">
+                            <field name="proof" widget="ace" options="{'mode': 'json'}"/>
                         </page>
                         <page string="Note">
                             <field name="note"/>

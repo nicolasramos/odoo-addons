@@ -63,6 +63,43 @@ MAX_MODULE_BYTES = 200_000
 MODULE_NAME_RE = re.compile(r'^oc_[a-z0-9_]{2,40}$')
 MODULE_FILE_RE = re.compile(r'^[A-Za-z0-9_./-]+$')
 
+DOMAIN_OPERATORS = frozenset((
+    '=', '!=', '>', '>=', '<', '<=', '=?', 'in', 'not in', 'like', 'not like',
+    '=like', '=ilike', 'ilike', 'not ilike', 'child_of', 'parent_of',
+))
+DOMAIN_PREFIXES = ('&', '|', '!')
+
+# Markers that say the failure is a registry/parse failure of a module, not a
+# payload the ledger rejected. The gateway memorizes these to skip the retry.
+REGISTRY_FAILURE_MARKERS = (
+    'while parsing', 'Invalid model', 'External ID not found',
+    'ParseError', 'is not installed', 'Parse error',
+)
+PARSE_LOCATION_RE = re.compile(r'while parsing (?P<file>[^\s:]+):(?P<line>\d+)')
+PARSE_MODEL_RE = re.compile(r'model="([^"]+)"')
+PARSE_REF_RE = re.compile(r'ref="([a-z0-9_]+\.[\w.]+)"')
+
+
+def invalid_domain(domain):
+    """Return why a domain cannot reach the ORM, or an empty string.
+
+    Shared by the records endpoint and the module proof probe: a domain that
+    would explode inside search_count is refused before it gets there.
+    """
+    if not isinstance(domain, list):
+        return 'a domain must be a list of terms'
+    for term in domain:
+        if isinstance(term, str) and term in DOMAIN_PREFIXES:
+            continue
+        if not isinstance(term, (list, tuple)) or len(term) not in (2, 3):
+            return 'every term must be ["<field>", "<operator>", <value>]'
+        name, operator = term[0], term[1]
+        if not isinstance(name, str) or not name:
+            return 'every term needs a field name'
+        if operator not in DOMAIN_OPERATORS:
+            return 'unknown operator %r' % (operator,)
+    return ''
+
 # Field constructors the generated code can use. Every one must carry a help
 # text: the rule is the same as for N1 fields, enforced here by reading the AST.
 FIELD_CONSTRUCTORS = {
@@ -100,6 +137,20 @@ class OdooClawChange(models.Model):
     rolled_back_at = fields.Datetime(readonly=True)
     note = fields.Text()
     active = fields.Boolean(default=True)
+    batch_id = fields.Many2one(
+        'odooclaw.batch', string='Batch', ondelete='set null', readonly=True,
+        help='Batch this change was applied with, if any. Deleting the batch '
+             'leaves the change free and auditable.',
+    )
+    batch_sequence = fields.Integer(
+        readonly=True, help='Application order inside the batch.',
+    )
+    proof = fields.Text(
+        readonly=True,
+        help='JSON proof of what the apply verified: the artifact, its ids '
+             'and, for modules, the version and the probed rows. Written by '
+             'the ledger alone; a proof sent in a payload is ignored.',
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -566,6 +617,9 @@ class OdooClawChange(models.Model):
                         snapshot['repo_commit'] = commit
                         vals['repo_commit'] = commit
                 vals['snapshot'] = json.dumps(snapshot, default=str)
+                vals['proof'] = json.dumps(
+                    change._build_proof(snapshot, payload), default=str
+                )
                 change.write(vals)
             except Exception as error:
                 # An apply is all or nothing: a view created before the failure
@@ -605,6 +659,154 @@ class OdooClawChange(models.Model):
             _logger.exception(
                 'odooclaw: could not record the apply failure of change %s', self.id
             )
+
+    def _build_proof(self, snapshot, payload):
+        """What the apply verified, as a JSON-ready dict.
+
+        The proof is evidence, not a gate: it records the artifact the ledger
+        just created (ids, names, version) and, for a module, the rows its
+        declared probe finds. The client never sends a proof; the ledger
+        computes it from what it actually did.
+        """
+        self.ensure_one()
+        kind = snapshot.get('kind') or self.kind
+        if kind == 'field':
+            return {
+                'kind': 'field',
+                'model': payload.get('model') or self.target_model or '',
+                'field': payload.get('name') or '',
+                'ttype': payload.get('ttype') or '',
+                'field_id': snapshot.get('field_id') or None,
+                'view_id': snapshot.get('view_id') or None,
+                'view_created': bool(snapshot.get('view_id')),
+            }
+        if kind == 'fields':
+            return {
+                'kind': 'fields',
+                'fields': [
+                    {
+                        'model': item.get('model') or '',
+                        'field': item.get('name') or '',
+                        'field_id': item.get('field_id') or None,
+                    }
+                    for item in snapshot.get('fields') or []
+                ],
+            }
+        if kind == 'view':
+            view = self.env['ir.ui.view'].sudo().browse(
+                snapshot.get('view_id') or 0
+            ).exists()
+            inherited_from = ''
+            if payload.get('inherit_xmlid'):
+                inherited_from = payload['inherit_xmlid']
+            elif view and view.inherit_id:
+                inherited_from = view.inherit_id.get_external_id().get(
+                    view.inherit_id.id
+                ) or 'id:%s' % view.inherit_id.id
+            return {
+                'kind': 'view',
+                'model': payload.get('model') or (view.model if view else '') or '',
+                'view_type': view.type if view else '',
+                'view_id': snapshot.get('view_id') or None,
+                'name': payload.get('name') or (view.name if view else '') or '',
+                'inherited_from': inherited_from,
+            }
+        if kind == 'action':
+            action = self.env['ir.actions.server'].sudo().browse(
+                snapshot.get('action_id') or 0
+            ).exists()
+            return {
+                'kind': 'action',
+                'action_id': snapshot.get('action_id') or None,
+                'name': payload.get('name') or (action.name if action else '') or '',
+                'model': payload.get('model') or (action.model_name if action else '') or '',
+            }
+        if kind == 'menu':
+            menu = self.env['ir.ui.menu'].sudo().browse(
+                snapshot.get('menu_id') or 0
+            ).exists()
+            return {
+                'kind': 'menu',
+                'menu_id': snapshot.get('menu_id') or None,
+                'name': payload.get('name') or (menu.name if menu else '') or '',
+                'parent': menu.parent_id.complete_name if menu and menu.parent_id else '',
+            }
+        if kind == 'module':
+            proof = {
+                'kind': 'module',
+                'module': snapshot.get('module') or payload.get('module') or '',
+                'version': snapshot.get('version') or '',
+                'state': snapshot.get('state') or '',
+                'path': snapshot.get('path') or '',
+                'files_changed': snapshot.get('files_changed') or [],
+            }
+            rows, probe_error = self._probe_rows(payload.get('probe'))
+            proof['rows'] = rows
+            if probe_error:
+                proof['probe_error'] = probe_error
+            return proof
+        return {'kind': kind}
+
+    def _probe_rows(self, probe):
+        """Count the rows a module's declared probe finds, after the install.
+
+        The probe is declarative ({"model": ..., "domain": [...]}) so the
+        ledger counts against the ORM itself instead of trusting a number the
+        client carries. A broken probe is recorded as probe_error and never
+        takes the apply down: the proof is evidence, not a door.
+        """
+        self.ensure_one()
+        if not isinstance(probe, dict):
+            return [], ''
+        model_name = probe.get('model')
+        domain = probe.get('domain') or []
+        if not isinstance(model_name, str) or model_name not in self.env:
+            return [], 'probe model is not a valid model'
+        reason = invalid_domain(domain)
+        if reason:
+            return [], 'invalid probe domain: %s' % reason
+        try:
+            count = self.env[model_name].sudo().search_count(domain)
+        except Exception as error:  # noqa: BLE001 - a probe must not break the apply
+            _logger.info('odooclaw: module probe failed: %s', error)
+            return [], str(error)
+        return [{'model': model_name, 'count': count}], ''
+
+    @staticmethod
+    def _registry_failure(module_name, message):
+        """Structure a registry/parse failure so the session can memorize it.
+
+        The real case this serves: a generated module whose ACL XML fails to
+        parse (``while parsing .../security/oc_acl.xml:3 ... model="ir.model.access"``).
+        Returns None when the message is not a registry failure, so ordinary
+        validation errors keep travelling as plain text.
+        """
+        text = str(message or '')
+        if not any(marker in text for marker in REGISTRY_FAILURE_MARKERS):
+            return None
+        failure = {
+            'module': module_name or '',
+            'model': '',
+            'dependency': '',
+            'file': '',
+            'line': 0,
+            'message': text,
+        }
+        location = PARSE_LOCATION_RE.search(text)
+        if location:
+            failure['file'] = location.group('file')
+            failure['line'] = int(location.group('line'))
+        model_match = PARSE_MODEL_RE.search(text)
+        if model_match:
+            failure['model'] = model_match.group(1)
+        ref_match = PARSE_REF_RE.search(text)
+        if ref_match:
+            failure['dependency'] = ref_match.group(1)
+        else:
+            missing = re.search(r"module (\S+) is not installed", text)
+            if missing:
+                failure['dependency'] = missing.group(1)
+        return failure
 
     def _repo_settings(self):
         icp = self.env['ir.config_parameter'].sudo()
@@ -746,6 +948,8 @@ class OdooClawChange(models.Model):
             # instead of dying on the duplicate.
             return {
                 'kind': 'field',
+                'model': payload['model'],
+                'name': payload['name'],
                 'field_id': existing.id,
                 'view_id': False,
                 'existed': True,
@@ -772,6 +976,8 @@ class OdooClawChange(models.Model):
         )
         return {
             'kind': 'field',
+            'model': payload['model'],
+            'name': payload['name'],
             'field_id': field.id,
             'view_id': view.id if view else False,
             'existed': False,
@@ -1163,6 +1369,10 @@ class OdooClawChange(models.Model):
 
     def action_rollback(self):
         for change in self:
+            if change.status == 'rolled_back':
+                # A retried rollback is a no-op, not a failure: the artifact
+                # is already gone and the ledger already says so.
+                continue
             if change.status != 'applied':
                 raise UserError(_('Only applied changes can be rolled back.'))
             snapshot = json.loads(change.snapshot or '{}')
