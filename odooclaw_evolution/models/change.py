@@ -75,7 +75,7 @@ REGISTRY_FAILURE_MARKERS = (
     'while parsing', 'Invalid model', 'External ID not found',
     'ParseError', 'is not installed', 'Parse error',
 )
-PARSE_LOCATION_RE = re.compile(r'while parsing (?P<file>[^\s:]+):(?P<line>\d+)')
+PARSE_FILE_RE = re.compile(r'while parsing (?P<file>[^\s:]+):(?P<line>\d+)')
 PARSE_MODEL_RE = re.compile(r'model="([^"]+)"')
 PARSE_REF_RE = re.compile(r'ref="([a-z0-9_]+\.[\w.]+)"')
 
@@ -792,7 +792,7 @@ class OdooClawChange(models.Model):
             'line': 0,
             'message': text,
         }
-        location = PARSE_LOCATION_RE.search(text)
+        location = PARSE_FILE_RE.search(text)
         if location:
             failure['file'] = location.group('file')
             failure['line'] = int(location.group('line'))
