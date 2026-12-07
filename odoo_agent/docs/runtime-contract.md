@@ -35,10 +35,60 @@ Odoo resolves the key to exactly one `odoo.agent.runtime`. Every execution/log o
 
 Legacy `tasks` remains only as compatibility fallback.
 
+### Atomic claim with lease
+
+To prevent double-execution when multiple daemons poll the same runtime, use the `claim=true` parameter:
+
+```
+POST /api/agent/runtime/poll?claim=true
+```
+
+When `claim=true`, each returned execution is atomically claimed using `FOR UPDATE SKIP LOCKED`. The execution transitions to `running` and receives a lease (`lease_until = now + timeout_seconds`). Other daemons cannot claim the same execution until the lease expires or is renewed.
+
+Alternatively, claim a specific execution:
+
+```
+POST /api/agent/execution/{id}/claim
+```
+
+Returns 200 on success, 409 if already claimed or in invalid state.
+
+### Lease renewal
+
+Send heartbeats to extend the lease:
+
+```
+POST /api/agent/runtime/heartbeat
+```
+
+The heartbeat automatically extends `lease_until` for all running executions claimed by the runtime. If the runtime stops sending heartbeats, the lease expires and another daemon can reclaim the execution.
+
+### Status endpoint
+
+Check the current status and lease of an execution:
+
+```
+GET /api/agent/execution/{id}/status
+```
+
+Returns:
+
+```json
+{
+  "status": "running",
+  "cancel_requested": false,
+  "lease_until": "2026-12-07 14:30:00"
+}
+```
+
+The runtime can poll this endpoint to detect `cancel_requested` without waiting for the next poll cycle.
+
 ## Lifecycle endpoints
 
 | Action | Endpoint |
 | --- | --- |
+| Claim | `POST /api/agent/execution/{id}/claim` |
+| Status | `GET /api/agent/execution/{id}/status` |
 | Start | `POST /api/agent/execution/{id}/start` |
 | Log | `POST /api/agent/execution/{id}/log` |
 | Progress message | `POST /api/agent/execution/{id}/message` |

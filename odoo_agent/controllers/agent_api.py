@@ -169,6 +169,15 @@ class AgentApiController(http.Controller):
             if field_name in payload:
                 values[field_name] = payload.get(field_name)
         runtime.write(values)
+
+        # Extend lease for all running executions claimed by this runtime
+        running_executions = request.env['odoo.agent.execution'].sudo().search([
+            ('claimed_by_runtime_id', '=', runtime.id),
+            ('status', '=', 'running'),
+        ])
+        for execution in running_executions:
+            execution.extend_lease(runtime)
+
         return self._json_response({
             'status': 'ok',
             'runtime_id': runtime.id,
@@ -202,6 +211,19 @@ class AgentApiController(http.Controller):
         runtime.write({'last_seen': fields.Datetime.now()})
         limit = int(payload.get('limit') or 10)
         executions = request.env['odoo.agent.execution'].sudo().get_queued_for_runtime(runtime, limit=limit)
+
+        # If claim=true, atomically claim the executions
+        if payload.get('claim') in (True, 'true', '1', 1):
+            claimed = []
+            for execution in executions:
+                try:
+                    execution.sudo().claim(runtime)
+                    claimed.append(execution)
+                except Exception:
+                    # Skip executions that cannot be claimed (already claimed, etc.)
+                    pass
+            executions = claimed
+
         response = {
             'status': 'ok',
             'executions': [execution.to_runtime_payload() for execution in executions],
@@ -211,6 +233,42 @@ class AgentApiController(http.Controller):
         if payload.get('legacy_tasks') in (True, 'true', '1', 1):
             response['tasks'] = response['executions']
         return self._json_response(response)
+
+    @http.route('/api/agent/execution/<int:execution_id>/claim', type='http', methods=['POST'], auth='public', csrf=False)
+    def claim_execution(self, execution_id, **kwargs):
+        """Atomically claim an execution for the authenticated runtime."""
+        runtime = self._authenticate_runtime()
+        if not runtime:
+            return self._error('Invalid API key', status=401, code='invalid_api_key')
+        execution, error = self._get_runtime_execution(runtime, execution_id)
+        if error:
+            return error
+        try:
+            execution.sudo().claim(runtime)
+            return self._json_response({
+                'status': 'ok',
+                'execution_id': execution.id,
+                'new_status': execution.status,
+                'lease_until': str(execution.lease_until) if execution.lease_until else None,
+            })
+        except Exception as e:
+            # Return 409 for claim conflicts
+            return self._error(str(e), status=409, code='claim_conflict')
+
+    @http.route('/api/agent/execution/<int:execution_id>/status', type='http', methods=['GET'], auth='public', csrf=False)
+    def get_execution_status(self, execution_id, **kwargs):
+        """Return the current status and lease information for an execution."""
+        runtime = self._authenticate_runtime()
+        if not runtime:
+            return self._error('Invalid API key', status=401, code='invalid_api_key')
+        execution, error = self._get_runtime_execution(runtime, execution_id)
+        if error:
+            return error
+        return self._json_response({
+            'status': execution.status,
+            'cancel_requested': execution.status == 'cancel_requested',
+            'lease_until': str(execution.lease_until) if execution.lease_until else None,
+        })
 
     @http.route('/api/agent/execution/<int:execution_id>/start', type='http', methods=['POST'], auth='public', csrf=False)
     def start_execution(self, execution_id, **kwargs):
