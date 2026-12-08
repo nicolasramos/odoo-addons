@@ -57,6 +57,11 @@ def _normalize_x2many_ids(value, field_name):
 
 
 class OdooClawController(http.Controller):
+    # Intentional: csrf=False is deliberate on every /odooclaw/* endpoint. The
+    # OdooClaw gateway posts with a shared secret (X-OdooClaw-Token) or from an
+    # allowlisted IP and never sends an Odoo csrf_token; enabling CSRF here
+    # would make every POST fail with "Invalid CSRF token" and break all
+    # clients. Access is guarded by security.authorize() instead. See SECURITY.md.
     @http.route(
         "/odooclaw/reply", type="http", auth="public", methods=["POST"], csrf=False
     )
@@ -172,6 +177,9 @@ class OdooClawController(http.Controller):
                 raise
             return security.log_exception(security._logger, "odooclaw_reply error")
 
+    # Intentional: csrf=False here for the same reason as /odooclaw/reply above —
+    # the gateway never sends an Odoo csrf_token, and security.authorize()
+    # (IP allowlist + constant-time token) is the access control. See SECURITY.md.
     @http.route(
         "/odooclaw/call_kw_as_user",
         type="http",
