@@ -67,6 +67,47 @@ Call `POST /odooclaw_evolution/api/change` with the header `X-OdooClaw-Token` an
 }
 ```
 
+## Batches
+
+A real request usually needs several changes at once (a field, a view that
+shows it, an automation). `POST /odooclaw_evolution/api/batch` groups
+proposed changes into one unit that is applied once and rolled back once.
+
+```json
+{"jsonrpc": "2.0", "params": {"action": "create", "session_key": "telegram:123",
+ "name": "Margin feature", "change_ids": [147, 148, 149]}}
+```
+
+- `action=create` links the changes (they must exist, be open, and belong to
+  no other batch) and returns the batch with its `EVB-####` reference.
+- `action=apply` validates every member first, then applies them inside a
+  single savepoint: either all artifacts exist afterwards or none does. The
+  answer carries the `proof` of each change (field/view/action ids, module
+  version and probed rows) and the batch-level `proof` in application order.
+- `action=rollback` reverts the whole batch in one call, in reverse order.
+  Rolling back an already rolled-back batch is a no-op that answers
+  `rolled_back`.
+- `action=detail` returns the batch with each change's parsed proof.
+
+A module change cannot share a batch with anything else: installing a module
+commits and reloads the registry, so a module batch holds exactly that one
+module. The API refuses a mixed batch in `create` and in `apply`.
+
+Module payloads may declare a `probe` so the ledger counts the rows the
+install created against the ORM itself:
+
+```json
+"probe": {"model": "res.partner", "domain": [["vat", "in", ["A123", "B456"]]]}
+```
+
+The count lands in the proof as `rows`; a broken probe is recorded as
+`probe_error` and never fails the apply.
+
+When a module breaks the registry, the apply error carries a structured
+`failure` block (`module`, `model`, `dependency`, `file`, `line`, `message`)
+so the gateway can memorize the attempt and refuse the same module before
+the next request reaches Odoo.
+
 ## Tests
 
 ```bash

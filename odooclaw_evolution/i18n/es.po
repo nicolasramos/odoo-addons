@@ -1259,3 +1259,124 @@ msgstr "sudo() no está permitido."
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
 msgid "¿Qué quieres cambiar?"
 msgstr "¿Qué quieres cambiar?"
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "A batch cannot list the same change twice."
+msgstr "Un lote no puede listar el mismo cambio dos veces."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "A batch needs at least one change."
+msgstr "Un lote necesita al menos un cambio."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "An empty batch cannot be applied."
+msgstr "Un lote vacío no se puede aplicar."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Application order inside the batch."
+msgstr "Orden de aplicación dentro del lote."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Batch"
+msgstr "Lote"
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Batch Sequence"
+msgstr "Secuencia del lote"
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Change %(reference)s already belongs to batch %(batch)s."
+msgstr "El cambio %(reference)s ya pertenece al lote %(batch)s."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Change %(reference)s is %(status)s and cannot be applied in a batch."
+msgstr "El cambio %(reference)s está %(status)s y no se puede aplicar en un lote."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Change %(reference)s is %(status)s and cannot join a batch."
+msgstr "El cambio %(reference)s está %(status)s y no puede unirse a un lote."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Gateway session that built the batch (channel:chat_id), for tracing."
+msgstr "Sesión de gateway que construyó el lote (canal:chat_id), para trazabilidad."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "JSON proof of every applied change, in application order."
+msgstr "Prueba JSON de cada cambio aplicado, en orden de aplicación."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Mixed changes"
+msgstr "Cambios mixtos"
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "OdooClaw change batch"
+msgstr "Lote de cambios de OdooClaw"
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Only applied batches can be rolled back."
+msgstr "Solo los lotes aplicados se pueden revertir."
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Proof"
+msgstr "Prueba"
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Session Key"
+msgstr "Clave de sesión"
+
+#. module: odooclaw_evolution
+#: model:odooclaw.batch
+msgid "Single module"
+msgstr "Módulo único"
+
+#. module: odooclaw_evolution
+msgid "A module change cannot share a batch with other changes: installing a "
+"module commits and reloads the registry, so it cannot be part of an "
+"all-or-nothing unit. Apply the module as its own batch."
+msgstr "Un cambio de módulo no puede compartir lote con otros cambios: instalar un módulo confirma y recarga el registry, así que no puede formar parte de una unidad todo-o-nada. Aplica el módulo como lote propio."
+
+#. module: odooclaw_evolution
+msgid "Batch this change was applied with, if any. Deleting the batch leaves "
+"the change free and auditable."
+msgstr "Lote con el que se aplicó este cambio, si lo hubo. Borrar el lote deja el cambio suelto y auditable."
+
+#. module: odooclaw_evolution
+msgid "JSON proof of what the apply verified: the artifact, its ids and, for "
+"modules, the version and the probed rows. Written by the ledger alone; a "
+"proof sent in a payload is ignored."
+msgstr "Prueba JSON de lo que el apply verificó: el artefacto, sus ids y, en módulos, la versión y las filas sondeadas. La escribe solo el ledger; una prueba enviada en un payload se ignora."
+
+#. module: odooclaw_evolution
+msgid "Change %(reference)s belongs to batch %(batch)s: apply the batch as a"
+" whole, not the change alone."
+msgstr "El cambio %(reference)s pertenece al lote %(batch)s: aplica el lote completo, no el cambio suelto."
+
+#. module: odooclaw_evolution
+msgid "Change %(reference)s belongs to batch %(batch)s: roll the batch back as"
+" a whole, not the change alone."
+msgstr "El cambio %(reference)s pertenece al lote %(batch)s: revierte el lote completo, no el cambio suelto."
+
+#. module: odooclaw_evolution
+msgid "An applied batch is rolled back, not discarded: use the rollback to"
+" remove its artifacts."
+msgstr "Un lote aplicado se revierte, no se descarta: usa el rollback para eliminar sus artefactos."
+
+#. module: odooclaw_evolution
+msgid "Batch %s failed; the change is free again."
+msgstr "El lote %s falló; el cambio vuelve a estar libre."

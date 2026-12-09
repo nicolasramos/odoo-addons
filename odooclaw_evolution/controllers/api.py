@@ -7,17 +7,16 @@ from lxml import etree
 from odoo import http
 from odoo.http import request
 
+from odoo.addons.odooclaw_evolution.models.change import invalid_domain
+
 _logger = logging.getLogger(__name__)
 
 CONTEXT_TAGS = ('field', 'group', 'page', 'button', 'notebook')
 
 RECORDS_DEFAULT_LIMIT = 100
 RECORDS_MAX_LIMIT = 1000
-DOMAIN_OPERATORS = frozenset((
-    '=', '!=', '>', '>=', '<', '<=', '=?', 'in', 'not in', 'like', 'not like',
-    '=like', '=ilike', 'ilike', 'not ilike', 'child_of', 'parent_of',
-))
-DOMAIN_PREFIXES = ('&', '|', '!')
+# The domain rules live in the model (shared with the module proof probe);
+# the endpoint delegates to the same helper so both answers stay identical.
 
 
 class OdooClawEvolutionApi(http.Controller):
@@ -232,19 +231,22 @@ class OdooClawEvolutionApi(http.Controller):
 
     def _invalid_domain(self, domain):
         """Return why a domain cannot reach the ORM, or an empty string."""
-        if not isinstance(domain, list):
-            return 'a domain must be a list of terms'
-        for term in domain:
-            if isinstance(term, str) and term in DOMAIN_PREFIXES:
-                continue
-            if not isinstance(term, (list, tuple)) or len(term) not in (2, 3):
-                return 'every term must be ["<field>", "<operator>", <value>]'
-            name, operator = term[0], term[1]
-            if not isinstance(name, str) or not name:
-                return 'every term needs a field name'
-            if operator not in DOMAIN_OPERATORS:
-                return 'unknown operator %r' % (operator,)
-        return ''
+        return invalid_domain(domain)
+
+    def _failure_block(self, change, error):
+        """Structured registry failure for the gateway, or None.
+
+        The gateway memorizes these so the next attempt of the same module is
+        refused before reaching Odoo. Ordinary errors keep travelling as the
+        plain message they always did.
+        """
+        module = change.target_module or ''
+        if change.kind == 'module':
+            try:
+                module = json.loads(change.payload or '{}').get('module') or module
+            except ValueError:
+                pass
+        return change._registry_failure(module, str(error))
 
     @http.route(
         '/odooclaw_evolution/api/change',
@@ -331,8 +333,13 @@ class OdooClawEvolutionApi(http.Controller):
                     'status': change.status,
                     'apply_error': 'apply_failed',
                     'message': str(error),
+                    'failure': self._failure_block(change, error),
                 }
-            return {'id': change.id, 'status': change.status}
+            return {
+                'id': change.id,
+                'status': change.status,
+                'proof': self._json_or_empty(change.proof),
+            }
         if action == 'rollback':
             try:
                 change.action_rollback()
@@ -356,6 +363,9 @@ class OdooClawEvolutionApi(http.Controller):
                 'request_text': change.request_text or '',
                 'payload': change.payload or '',
                 'snapshot': change.snapshot or '',
+                'proof': self._json_or_empty(change.proof),
+                'batch_id': change.batch_id.id or None,
+                'batch_reference': change.batch_id.reference or '',
                 'note': change.note or '',
                 'applied_at': str(change.applied_at or ''),
                 'rolled_back_at': str(change.rolled_back_at or ''),
@@ -363,6 +373,132 @@ class OdooClawEvolutionApi(http.Controller):
         if action == 'status':
             return {'id': change.id, 'reference': change.reference, 'status': change.status}
         return {'error': 'unknown_action'}
+
+    @staticmethod
+    def _json_or_empty(text):
+        try:
+            return json.loads(text or '{}')
+        except ValueError:
+            return {}
+
+    @http.route(
+        '/odooclaw_evolution/api/batch',
+        type='json',
+        auth='none',
+        csrf=False,
+        methods=['POST'],
+    )
+    def batch(self, action=None, **kwargs):
+        if not self._check_token():
+            return {'error': 'unauthorized'}
+        Batch = request.env['odooclaw.batch'].sudo()
+        Change = request.env['odooclaw.change'].sudo()
+        if action == 'create':
+            raw_ids = kwargs.get('change_ids') or []
+            if not isinstance(raw_ids, list) or not raw_ids:
+                return {'error': 'invalid_batch', 'message': 'change_ids must be a non-empty list'}
+            try:
+                ids = [int(item) for item in raw_ids]
+            except (TypeError, ValueError):
+                return {'error': 'invalid_batch', 'message': 'change_ids must be ids'}
+            changes = Change.browse(ids).exists()
+            if len(changes) != len(set(ids)):
+                return {'error': 'invalid_batch', 'message': 'some changes do not exist'}
+            batch = Batch.create({
+                'name': kwargs.get('name') or 'API batch',
+                'session_key': kwargs.get('session_key') or '',
+            })
+            try:
+                batch.link_changes(changes)
+            except Exception as error:  # noqa: BLE001 - the caller needs the reason
+                batch.unlink()
+                return {'error': 'invalid_batch', 'message': str(error)}
+            return self._batch_summary(batch)
+        # A non-numeric batch_id is a client error, not a server crash: the
+        # int() used to raise ValueError and Odoo answered a 500. The route is
+        # a JSON-RPC endpoint (every answer travels in the result envelope at
+        # HTTP 200), so the error is reported the way every other error of
+        # this controller is: a structured result the gateway surfaces.
+        try:
+            batch_id = int(kwargs.get('batch_id') or 0)
+        except (TypeError, ValueError):
+            return {'error': 'invalid_batch', 'message': 'batch_id must be an integer'}
+        batch = Batch.browse(batch_id).exists()
+        if not batch:
+            return {'error': 'not_found'}
+        if action == 'apply':
+            try:
+                batch.action_apply()
+            except Exception as error:  # noqa: BLE001 - the model must see why
+                failed = batch.change_ids.filtered(lambda c: c.status == 'failed')
+                failure = self._failure_block(failed[:1], error) if failed else None
+                return {
+                    'id': batch.id,
+                    'reference': batch.reference,
+                    'status': batch.status,
+                    'apply_error': 'batch_failed',
+                    'failed_change': {
+                        'id': failed.id,
+                        'reference': failed.reference,
+                        'kind': failed.kind,
+                    } if failed else None,
+                    'message': str(error),
+                    'failure': failure,
+                    'changes': self._batch_changes(batch),
+                }
+            result = self._batch_summary(batch)
+            result['proof'] = self._json_or_empty(batch.proof)
+            return result
+        if action == 'rollback':
+            try:
+                batch.action_rollback()
+            except Exception as error:  # noqa: BLE001 - the model must see why
+                return {
+                    'id': batch.id,
+                    'reference': batch.reference,
+                    'status': batch.status,
+                    'apply_error': 'rollback_failed',
+                    'message': str(error),
+                }
+            return self._batch_summary(batch)
+        if action == 'detail':
+            result = self._batch_summary(batch)
+            result['note'] = batch.note or ''
+            result['applied_at'] = str(batch.applied_at or '')
+            result['rolled_back_at'] = str(batch.rolled_back_at or '')
+            result['proof'] = self._json_or_empty(batch.proof)
+            return result
+        if action == 'discard':
+            try:
+                batch.action_discard()
+            except Exception as error:  # noqa: BLE001 - the model must see why
+                return {
+                    'id': batch.id,
+                    'reference': batch.reference,
+                    'status': batch.status,
+                    'apply_error': 'discard_failed',
+                    'message': str(error),
+                }
+            return self._batch_summary(batch)
+        return {'error': 'unknown_action'}
+
+    def _batch_summary(self, batch):
+        return {
+            'id': batch.id,
+            'reference': batch.reference,
+            'status': batch.status,
+            'session_key': batch.session_key or '',
+            'changes': self._batch_changes(batch),
+        }
+
+    def _batch_changes(self, batch):
+        return [{
+            'id': change.id,
+            'reference': change.reference,
+            'kind': change.kind,
+            'status': change.status,
+            'proof': self._json_or_empty(change.proof),
+        } for change in batch.change_ids.sorted('batch_sequence')]
 
     @http.route(
         '/odooclaw_evolution/api/overlay/run',

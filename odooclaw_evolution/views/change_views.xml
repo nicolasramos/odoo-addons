@@ -22,8 +22,8 @@
             <form>
                 <header>
                     <button name="action_validate" string="Validate" type="object" class="btn-primary" invisible="status != 'draft'"/>
-                    <button name="action_apply" string="Apply" type="object" class="btn-primary" invisible="status != 'validated'"/>
-                    <button name="action_rollback" string="Rollback" type="object" invisible="status != 'applied'"/>
+                    <button name="action_apply" string="Apply" type="object" class="btn-primary" invisible="status != 'validated' or batch_id"/>
+                    <button name="action_rollback" string="Rollback" type="object" invisible="status != 'applied' or batch_id"/>
                     <field name="status" widget="statusbar" statusbar_visible="draft,validated,applied,rolled_back"/>
                 </header>
                 <sheet>
@@ -39,6 +39,7 @@
                         </group>
                         <group>
                             <field name="artifact_hash"/>
+                            <field name="batch_id"/>
                             <field name="applied_at"/>
                             <field name="rolled_back_at"/>
                             <field name="active"/>
@@ -53,6 +54,9 @@
                         </page>
                         <page string="Snapshot">
                             <field name="snapshot" widget="ace" options="{'mode': 'json'}"/>
+                        </page>
+                        <page string="Proof">
+                            <field name="proof" widget="ace" options="{'mode': 'json'}"/>
                         </page>
                         <page string="Note">
                             <field name="note"/>

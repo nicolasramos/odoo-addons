@@ -279,6 +279,38 @@ class TestOdooClawChange(TransactionCase):
         with self.assertRaises(UserError):
             change.action_rollback()
 
+    def test_rollback_of_a_rolled_back_change_is_a_no_op(self):
+        # NRA-6016 I7: a second rollback answers rolled_back instead of
+        # raising, so a retried rollback never turns into a false failure.
+        change = self._change('field', {
+            'model': 'res.partner',
+            'name': 'x_evo_idempotent',
+            'ttype': 'char',
+            'help': 'Campo de prueba de la idempotencia.',
+        })
+        change.action_validate()
+        change.action_apply()
+        change.action_rollback()
+        self.assertEqual(change.status, 'rolled_back')
+        change.action_rollback()
+        self.assertEqual(change.status, 'rolled_back')
+
+    def test_apply_records_the_proof(self):
+        change = self._change('field', {
+            'model': 'res.partner',
+            'name': 'x_evo_proof',
+            'ttype': 'char',
+            'field_description': 'Proof field',
+            'help': 'Campo de prueba de la prueba.',
+        })
+        change.action_validate()
+        change.action_apply()
+        proof = json.loads(change.proof)
+        self.assertEqual(proof['model'], 'res.partner')
+        self.assertEqual(proof['field'], 'x_evo_proof')
+        self.assertEqual(proof['ttype'], 'char')
+        self.assertTrue(proof['field_id'])
+
     def test_field_without_help_is_refused(self):
         change = self._change('field', {
             'model': 'res.partner',

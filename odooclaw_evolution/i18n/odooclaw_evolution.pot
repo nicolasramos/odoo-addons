@@ -4,16 +4,37 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261015\n"
+"Project-Id-Version: odooclaw_evolution\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 16:59+0000\n"
-"PO-Revision-Date: 2026-12-04 16:59+0000\n"
+"POT-Creation-Date: 2026-12-07 12:40+0000\n"
+"PO-Revision-Date: 2026-12-07 12:40+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "A batch cannot list the same change twice."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "A batch needs at least one change."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid ""
+"A module change cannot share a batch with other changes: installing a module"
+" commits and reloads the registry, so it cannot be part of an all-or-nothing"
+" unit. Apply the module as its own batch."
+msgstr ""
 
 #. module: odooclaw_evolution
 #. odoo-javascript
@@ -64,6 +85,18 @@ msgid "Allow writes that can trigger tracked fields or active automations."
 msgstr ""
 
 #. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "An empty batch cannot be applied."
+msgstr ""
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_change__batch_sequence
+msgid "Application order inside the batch."
+msgstr ""
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_batch__status__applied
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__applied
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_plan__state__applied
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
@@ -71,6 +104,7 @@ msgid "Applied"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__applied_at
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__applied_at
 msgid "Applied At"
 msgstr ""
@@ -105,6 +139,23 @@ msgid "At most %s records."
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__batch_id
+msgid "Batch"
+msgstr ""
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__batch_sequence
+msgid "Batch Sequence"
+msgstr ""
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_change__batch_id
+msgid ""
+"Batch this change was applied with, if any. Deleting the batch leaves the "
+"change free and auditable."
+msgstr ""
+
+#. module: odooclaw_evolution
 #: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_overlay__user_id
 msgid "Business operations run with this user, never with sudo()."
 msgstr ""
@@ -127,7 +178,26 @@ msgid "Cancelar"
 msgstr ""
 
 #. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "Change %(reference)s already belongs to batch %(batch)s."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "Change %(reference)s is %(status)s and cannot be applied in a batch."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "Change %(reference)s is %(status)s and cannot join a batch."
+msgstr ""
+
+#. module: odooclaw_evolution
 #: model:ir.actions.act_window,name:odooclaw_evolution.action_odooclaw_change
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__change_ids
 #: model:ir.ui.menu,name:odooclaw_evolution.menu_odooclaw_change
 msgid "Changes"
 msgstr ""
@@ -172,6 +242,7 @@ msgid "Create does not accept ids."
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__create_uid
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__create_uid
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__create_uid
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__create_uid
@@ -181,6 +252,7 @@ msgid "Created by"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__create_date
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__create_date
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__create_date
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__create_date
@@ -219,6 +291,7 @@ msgid "Disabled"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__display_name
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__display_name
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__display_name
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__display_name
@@ -228,6 +301,7 @@ msgid "Display Name"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_batch__status__draft
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__draft
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__draft
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
@@ -246,6 +320,7 @@ msgid "Endpoint"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_batch__status__failed
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__failed
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_plan__state__failed
 msgid "Failed"
@@ -339,6 +414,11 @@ msgid "Forge"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_batch__session_key
+msgid "Gateway session that built the batch (channel:chat_id), for tracing."
+msgstr ""
+
+#. module: odooclaw_evolution
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
 msgid "Generate"
 msgstr ""
@@ -373,6 +453,7 @@ msgid "HTTP endpoint of the overlay host."
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__id
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__id
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__id
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__id
@@ -435,6 +516,20 @@ msgid "Invalid plan version."
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_batch__proof
+msgid "JSON proof of every applied change, in application order."
+msgstr ""
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_change__proof
+msgid ""
+"JSON proof of what the apply verified: the artifact, its ids and, for "
+"modules, the version and the probed rows. Written by the ledger alone; a "
+"proof sent in a payload is ignored."
+msgstr ""
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__kind
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__kind
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
 msgid "Kind"
@@ -446,6 +541,7 @@ msgid "Last Error"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__write_uid
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__write_uid
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__write_uid
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__write_uid
@@ -455,6 +551,7 @@ msgid "Last Updated by"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__write_date
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__write_date
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__write_date
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__write_date
@@ -517,6 +614,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
 msgid "Menu payload requires name."
+msgstr ""
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_batch__kind__mixed
+msgid "Mixed changes"
 msgstr ""
 
 #. module: odooclaw_evolution
@@ -685,6 +787,7 @@ msgid "N3 · Existing module"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__name
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__name
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__name
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__name
@@ -704,6 +807,7 @@ msgid "No writable private addons path is configured."
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__note
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__note
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
 msgid "Note"
@@ -732,6 +836,11 @@ msgid "OdooClaw Live"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model,name:odooclaw_evolution.model_odooclaw_batch
+msgid "OdooClaw change batch"
+msgstr ""
+
+#. module: odooclaw_evolution
 #: model:ir.model,name:odooclaw_evolution.model_odooclaw_change
 msgid "OdooClaw change ledger"
 msgstr ""
@@ -749,6 +858,12 @@ msgstr ""
 #. module: odooclaw_evolution
 #: model:ir.model,name:odooclaw_evolution.model_odooclaw_overlay
 msgid "OdooClaw overlay rule"
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "Only applied batches can be rolled back."
 msgstr ""
 
 #. module: odooclaw_evolution
@@ -886,6 +1001,13 @@ msgid "Plans"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__proof
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__proof
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
+msgid "Proof"
+msgstr ""
+
+#. module: odooclaw_evolution
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__kind__module
 msgid "Python module"
 msgstr ""
@@ -915,6 +1037,7 @@ msgid "Record ids must be integers."
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__reference
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__reference
 msgid "Reference"
 msgstr ""
@@ -984,11 +1107,13 @@ msgid "Rollback"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__rolled_back_at
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__rolled_back_at
 msgid "Rolled Back At"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_batch__status__rolled_back
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__rolled_back
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__rolled_back
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
@@ -1029,11 +1154,21 @@ msgid "Server action"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__session_key
+msgid "Session Key"
+msgstr ""
+
+#. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__shadow
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_overlay__mode__shadow
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_plan__state__shadow
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_search
 msgid "Shadow"
+msgstr ""
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_batch__kind__module
+msgid "Single module"
 msgstr ""
 
 #. module: odooclaw_evolution
@@ -1056,6 +1191,7 @@ msgid "State"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_batch__status
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__status
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
 msgid "Status"
@@ -1185,6 +1321,7 @@ msgid "Validate"
 msgstr ""
 
 #. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_batch__status__validated
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__validated
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__validated
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
@@ -1229,4 +1366,30 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
 msgid "¿Qué quieres cambiar?"
+msgstr ""
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Change %(reference)s belongs to batch %(batch)s: apply the batch as a"
+" whole, not the change alone."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Change %(reference)s belongs to batch %(batch)s: roll the batch back as"
+" a whole, not the change alone."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "An applied batch is rolled back, not discarded: use the rollback to"
+" remove its artifacts."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "Batch %s failed; the change is free again."
 msgstr ""
