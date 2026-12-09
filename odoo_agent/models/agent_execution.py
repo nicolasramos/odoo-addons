@@ -377,7 +377,13 @@ class AgentExecution(models.Model):
         concurrent claims on the same execution cannot both see it as free. The
         inner ``FOR UPDATE SKIP LOCKED`` select lets a batch claim skip rows
         another worker already holds instead of blocking on them.
+
+        ``flush_all()`` first: the statement below is raw SQL, so it only sees
+        what Postgres holds. Pending ORM writes (a caller that just expired
+        ``lease_until``, say) still live in the cache until flushed, and without
+        this the claim would evaluate a stale row.
         """
+        self.env.flush_all()
         now = fields.Datetime.now()
         self.env.cr.execute(
             """
@@ -389,8 +395,8 @@ class AgentExecution(models.Model):
                    AND (
                         status = 'queued'
                      OR (status = 'running'
-                         AND claimed_by_runtime_id IS DISTINCT FROM %(runtime_id)s
-                         AND (lease_until IS NULL OR lease_until < %(now)s))
+                         AND lease_until IS NOT NULL
+                         AND lease_until < %(now)s)
                    )
                  ORDER BY create_date, id
                  LIMIT %(limit)s

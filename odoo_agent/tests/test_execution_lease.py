@@ -86,17 +86,29 @@ class TestExecutionLease(AgentTestMixin):
         self.assertEqual(execution.claimed_by_runtime_id, self.runtime)
         self.assertGreaterEqual(execution.lease_until, first_lease)
 
-    def test_expired_lease_can_be_reclaimed_by_another_runtime(self):
+    def test_expired_lease_is_reclaimable_by_a_second_daemon(self):
+        # An execution belongs to one runtime, so the daemon that reclaims after
+        # a crash is another process of that same runtime, not a foreign one.
         execution = self._new_execution('Expired lease')
         execution.claim(self.runtime)
         execution.write({'lease_until': fields.Datetime.now() - timedelta(seconds=10)})
 
-        other = self._other_runtime('reclaim-runtime')
-        execution.claim(other)
+        # Simulate the crash: the daemon never wrote anything, its lease simply
+        # aged out in the database while it was gone.
+        execution.claim(self.runtime)
 
         execution.invalidate_recordset()
         self.assertEqual(execution.status, 'running')
-        self.assertEqual(execution.claimed_by_runtime_id, other)
+        self.assertEqual(execution.claimed_by_runtime_id, self.runtime)
+        self.assertGreater(execution.lease_until, fields.Datetime.now())
+
+    def test_claim_by_a_foreign_runtime_conflicts(self):
+        execution = self._new_execution('Foreign claim')
+        execution.claim(self.runtime)
+
+        other = self._other_runtime('foreign-claim-runtime')
+        with self.assertRaises(ExecutionConflictError):
+            execution.claim(other)
 
     def test_claim_of_a_finished_execution_conflicts(self):
         execution = self._new_execution('Finished claim')
@@ -165,7 +177,7 @@ class TestExecutionLease(AgentTestMixin):
     # ------------------------------------------------------------------
     def test_lease_cannot_grow_past_the_ceiling(self):
         execution = self._new_execution('Lease ceiling', timeout_seconds=3600)
-        execution.action_start()
+        execution.claim(self.runtime)
         # Started beyond the ceiling: renewals must stop moving the deadline.
         execution.write({'started_at': fields.Datetime.now() - timedelta(seconds=MAX_LEASE_SECONDS + 60)})
 
@@ -245,12 +257,17 @@ class TestExecutionLeaseApi(HttpCase):
         headers = {'Content-Type': 'application/json'}
         if api_key:
             headers['X-API-Key'] = api_key
-        response = self.url_open(path, data=json.dumps(payload or {}).encode(), headers=headers)
+        if method == 'GET':
+            response = self.url_open(path, headers=headers)
+        else:
+            response = self.url_open(
+                path, data=json.dumps(payload or {}).encode(), headers=headers)
         return response.status_code, json.loads(response.content)
 
     def test_status_endpoint_reports_queued_without_cancel(self):
         status, payload = self._json_request(
-            f'/api/agent/execution/{self.execution.id}/status', api_key=self.runtime.api_key)
+            f'/api/agent/execution/{self.execution.id}/status',
+            api_key=self.runtime.api_key, method='GET')
 
         self.assertEqual(status, 200)
         self.assertEqual(payload['status'], 'queued')
@@ -261,32 +278,44 @@ class TestExecutionLeaseApi(HttpCase):
         self.execution.action_request_cancel()
 
         status, payload = self._json_request(
-            f'/api/agent/execution/{self.execution.id}/status', api_key=self.runtime.api_key)
+            f'/api/agent/execution/{self.execution.id}/status',
+            api_key=self.runtime.api_key, method='GET')
 
         self.assertEqual(status, 200)
         self.assertEqual(payload['status'], 'cancel_requested')
         self.assertTrue(payload['cancel_requested'])
 
-    def test_claim_endpoint_claims_then_conflicts(self):
+    def test_claim_endpoint_claims_then_renews(self):
         status, payload = self._json_request(
             f'/api/agent/execution/{self.execution.id}/claim', api_key=self.runtime.api_key)
         self.assertEqual(status, 200)
         self.assertEqual(payload['new_status'], 'running')
         self.assertTrue(payload['lease_until'])
 
-        # Same runtime again: renewal, still 200.
-        status, _ = self._json_request(
+        # Claiming again from the owning runtime renews the lease: still 200.
+        status, payload = self._json_request(
             f'/api/agent/execution/{self.execution.id}/claim', api_key=self.runtime.api_key)
         self.assertEqual(status, 200)
+        self.assertEqual(payload['new_status'], 'running')
 
-        # Another runtime: 409, and the row is unchanged.
+    def test_claim_endpoint_returns_409_once_the_execution_is_finished(self):
+        self.execution.action_start()
+        self.execution.action_complete(result='Done.')
+
         status, payload = self._json_request(
-            f'/api/agent/execution/{self.execution.id}/claim', api_key=self.other_runtime.api_key)
+            f'/api/agent/execution/{self.execution.id}/claim', api_key=self.runtime.api_key)
+
         self.assertEqual(status, 409)
         self.assertEqual(payload.get('code'), 'claim_conflict')
-
         self.execution.invalidate_recordset()
-        self.assertEqual(self.execution.claimed_by_runtime_id, self.runtime)
+        self.assertEqual(self.execution.status, 'completed')
+
+    def test_claim_by_a_foreign_runtime_is_forbidden(self):
+        # Ownership is checked before claiming, so a runtime that does not own
+        # the execution gets 403 rather than a claim conflict.
+        status, _ = self._json_request(
+            f'/api/agent/execution/{self.execution.id}/claim', api_key=self.other_runtime.api_key)
+        self.assertEqual(status, 403)
 
     def test_claim_endpoint_requires_api_key(self):
         status, _ = self._json_request(f'/api/agent/execution/{self.execution.id}/claim')

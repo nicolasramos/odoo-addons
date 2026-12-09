@@ -60,10 +60,12 @@ POST /api/agent/execution/{id}/claim
 ```
 
 Returns 200 on success, or 409 (`code: claim_conflict`) when the execution is
-already claimed by another runtime, or its state does not allow claiming
-(`completed`, `failed`, `cancelled`, or a live lease held by someone else).
-Claiming again from the runtime that already holds a live lease is a renewal,
-not a conflict.
+`running` under a lease that has not expired yet, or when its state does not
+allow claiming: `completed`, `failed`, `cancelled`, or a `running` row with no
+lease set at all (an execution started through the UI button, which never took
+a lease, is not handed out). Claiming again from the runtime that already holds
+a live lease is a renewal, not a conflict. A runtime that does not own the
+execution is rejected earlier with 403, before the claim is even attempted.
 
 ### Lease renewal
 
@@ -77,10 +79,11 @@ The heartbeat extends `lease_until` for every `running` execution claimed by the
 runtime. Renewal is capped: the lease can never move past
 `started_at + 86400` seconds, so a runtime that stops finishing cannot hold an
 execution forever. Once the cap is reached the deadline stops advancing and the
-execution becomes reclaimable by another runtime.
+execution becomes reclaimable by another daemon of the same runtime.
 
-If the runtime stops sending heartbeats the lease expires, and another runtime
-can reclaim the execution while it is still `running`.
+If the runtime stops sending heartbeats the lease expires, and another daemon of
+the same runtime can reclaim the execution while it is still `running`. An
+execution belongs to one runtime, so a different runtime never claims it.
 
 ### Status endpoint
 
