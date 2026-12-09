@@ -1248,3 +1248,128 @@ msgstr "respuesta ilegible del motor de proactividad"
 #: code:addons/mail_bot_odooclaw/models/mail_thread.py:0
 msgid "Understood. I have not turned suggestions on."
 msgstr "Entendido. No he activado las sugerencias."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "A proof is always applied; it cannot be %s."
+msgstr "Una prueba siempre está aplicada; no puede estar %s."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "An artifact must belong to a company."
+msgstr "Un artefacto debe pertenecer a una compañía."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__applied
+msgid "Applied"
+msgstr "Aplicado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__proof
+msgid "Apply proof"
+msgstr "Prueba de apply"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
+msgid "Change"
+msgstr "Cambio"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__check
+msgid "Check"
+msgstr "Comprobación"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+msgid "Company the artifact belongs to. Artifacts never cross companies."
+msgstr "Compañía a la que pertenece el artefacto. Los artefactos nunca cruzan compañías."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Expire"
+msgstr "Caducar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__expired
+msgid "Expired"
+msgstr "Caducado"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "From a change"
+msgstr "De un cambio"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
+msgid "Ledger change this artifact came from, when it did."
+msgstr "Cambio del registro del que nació este artefacto, cuando nació de uno."
+
+#. module: mail_bot_odooclaw
+#: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_archive_expired_artifacts_ir_actions_server
+msgid "OdooClaw: Archive expired artifacts"
+msgstr "OdooClaw: Archivar artefactos caducados"
+
+#. module: mail_bot_odooclaw
+#: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_requeue_pipeline_runs_ir_actions_server
+msgid "OdooClaw: Re-send pipeline runs the engine lost"
+msgstr "OdooClaw: Reenviar ejecuciones de pipeline perdidas por el motor"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "Only a proposed artifact can be rejected; this one is %s."
+msgstr "Solo un artefacto propuesto puede rechazarse; este está %s."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__proof
+msgid "Proof"
+msgstr "Prueba"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__proposed
+msgid "Proposed"
+msgstr "Propuesto"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__change
+msgid "Proposed change"
+msgstr "Cambio propuesto"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Reject"
+msgstr "Rechazar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__rejected
+msgid "Rejected"
+msgstr "Rechazado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__artifact_role
+msgid "Role"
+msgstr "Rol"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
+msgid "Session"
+msgstr "Sesión"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
+msgid "State changed at"
+msgstr "Estado cambiado el"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__uses
+msgid "Uses"
+msgstr "Usos"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
+msgid "When the state last changed. The retention cron reads this."
+msgstr "Cuándo cambió el estado por última vez. Lo lee el cron de retención."

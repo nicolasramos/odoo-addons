@@ -26,6 +26,55 @@ This module integrates an external AI agent (OdooClaw) directly into Odoo's mess
 - **Text Messages**: AI-powered responses to mentions and direct messages
 - **Voice Messages**: Send and receive voice notes with automatic transcription
 - **Attachments**: Automatic handling of Excel/CSV files and other attachments
+- **Artifacts**: What the assistant built is kept as a record you can find later
+
+## Artifacts
+
+An artifact is something the assistant produced that would otherwise die in the
+chat: a document, a proposed change, a check that ran, or the proof of what was
+applied. It is a record in the database, not a file on the gateway, so it
+inherits permissions, multi-company and backup.
+
+Under **Discuss → Artifacts** you can filter by session, type, role and state,
+and search by title or content.
+
+Two axes describe an artifact and are deliberately kept apart:
+
+- `artifact_type` — what it is made of: document, table, code, chart, other.
+- `artifact_role` — what it means in the flow: document, change, check, proof.
+
+A table can be the proof of an applied change; folding both into one selection
+would make that impossible.
+
+### Lifecycle
+
+`state` moves through `proposed`, `applied`, `rejected` and `expired`. A
+`change` is born `proposed`, because nobody has approved it yet; a `document` or
+a `check` is born `applied`, because there is nothing to approve. A `proof` is
+always `applied` and must name the change it proves.
+
+The engine writes the proof of an apply (module and version from the ledger
+snapshot). The module stores it and passes it on without interpreting it.
+
+### Retention
+
+Expired artifacts are archived by a daily cron after 90 days
+(`odooclaw.artifact_retention_days`). Nothing is ever deleted, and internal
+users cannot delete artifacts at all: an artifact is evidence, and evidence is
+kept.
+
+### Company isolation
+
+Artifacts never cross companies. The rule is global, so an administrator sees
+the artifacts of *their* companies and no others.
+
+### API
+
+`POST /odooclaw/artifact` stores an artifact (the engine calls it; the session
+identity comes from the turn, never from the model).
+`GET /odooclaw/session/<session_id>/artifacts?user_id=<id>` reads the ones
+belonging to that user in that session, filtered by company. Both are guarded by
+the same shared-secret/IP allowlist as the rest of the `/odooclaw/` endpoints.
 
 ## How it works
 
