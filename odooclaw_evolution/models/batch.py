@@ -12,6 +12,7 @@ BATCH_STATUSES = [
     ('applied', 'Applied'),
     ('rolled_back', 'Rolled back'),
     ('failed', 'Failed'),
+    ('discarded', 'Discarded'),
 ]
 
 BATCH_KINDS = [
@@ -83,10 +84,14 @@ class OdooClawBatch(models.Model):
                     reference=change.reference, status=change.status,
                 ))
             if change.batch_id and change.batch_id != self:
-                raise UserError(_(
-                    'Change %(reference)s already belongs to batch %(batch)s.',
-                    reference=change.reference, batch=change.batch_id.reference,
-                ))
+                # A member of a FAILED or DISCARDED batch is free again: the
+                # batch never produced artifacts, so the change is not lost,
+                # it is being retried. Every other case is a real conflict.
+                if change.batch_id.status not in ('failed', 'discarded'):
+                    raise UserError(_(
+                        'Change %(reference)s already belongs to batch %(batch)s.',
+                        reference=change.reference, batch=change.batch_id.reference,
+                    ))
         kinds = set(changes.mapped('kind'))
         if 'module' in kinds and (len(kinds) > 1 or len(changes) > 1):
             raise UserError(_(
@@ -96,7 +101,14 @@ class OdooClawBatch(models.Model):
                 'as its own batch.'
             ))
         for position, change in enumerate(changes, start=1):
-            change.write({'batch_id': self.id, 'batch_sequence': position})
+            vals = {'batch_id': self.id, 'batch_sequence': position}
+            # A member coming from a FAILED batch is retried: it goes back to
+            # draft so this batch re-validates its payload instead of trusting
+            # the old failure. A member of a DISCARDED batch was already
+            # reset by the discard and keeps its status.
+            if change.status == 'failed' and change.batch_id and change.batch_id.status == 'failed':
+                vals['status'] = 'draft'
+            change.write(vals)
         self.write({'kind': 'module' if kinds == {'module'} else 'mixed'})
         return True
 
@@ -134,7 +146,7 @@ class OdooClawBatch(models.Model):
     def _apply_module_unit(self, changes):
         self.ensure_one()
         try:
-            changes.action_apply()
+            changes.with_context(skip_batch_guard=True).action_apply()
         except Exception as error:  # noqa: BLE001 - the batch must record why
             self.write({'status': 'failed', 'note': str(error)})
             raise
@@ -151,7 +163,7 @@ class OdooClawBatch(models.Model):
             with self.env.cr.savepoint():
                 for change in changes:
                     try:
-                        change.action_apply()
+                        change.with_context(skip_batch_guard=True).action_apply()
                     except Exception:
                         failed_change = change
                         raise
@@ -193,9 +205,41 @@ class OdooClawBatch(models.Model):
             if batch.status != 'applied':
                 raise UserError(_('Only applied batches can be rolled back.'))
             for change in batch.change_ids.sorted('batch_sequence', reverse=True):
-                change.action_rollback()
+                change.with_context(skip_batch_guard=True).action_rollback()
             batch.write({
                 'status': 'rolled_back',
                 'rolled_back_at': fields.Datetime.now(),
             })
+        return True
+
+    def action_discard(self):
+        """Give up on a failed (or draft) batch and release its changes.
+
+        A failed batch is a dead end for its members: they keep pointing at
+        a batch that will never apply, and the ledger refuses to touch them
+        alone. Discarding releases every member so the session can propose
+        again, and puts the failed member back to draft so the next attempt
+        re-validates its payload instead of trusting the old truth. The
+        batch itself is kept, marked discarded, as the audit trail of the
+        failed attempt. Discarding is idempotent: a second call changes
+        nothing. An applied batch is never discarded — that one is rolled
+        back, artifact by artifact.
+        """
+        for batch in self:
+            if batch.status == 'discarded':
+                continue
+            if batch.status == 'applied':
+                raise UserError(_(
+                    'An applied batch is rolled back, not discarded: use the '
+                    'rollback to remove its artifacts.'
+                ))
+            for change in batch.change_ids:
+                vals = {'batch_id': False, 'batch_sequence': False}
+                if change.status == 'failed':
+                    vals['status'] = 'draft'
+                    vals['note'] = _('Batch %s failed; the change is free again.') % (
+                        batch.reference,
+                    )
+                change.write(vals)
+            batch.write({'status': 'discarded'})
         return True

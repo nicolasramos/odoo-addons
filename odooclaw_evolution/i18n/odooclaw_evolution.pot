@@ -1367,3 +1367,29 @@ msgstr ""
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
 msgid "¿Qué quieres cambiar?"
 msgstr ""
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Change %(reference)s belongs to batch %(batch)s: apply the batch as a"
+" whole, not the change alone."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Change %(reference)s belongs to batch %(batch)s: roll the batch back as"
+" a whole, not the change alone."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "An applied batch is rolled back, not discarded: use the rollback to"
+" remove its artifacts."
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/batch.py:0
+msgid "Batch %s failed; the change is free again."
+msgstr ""

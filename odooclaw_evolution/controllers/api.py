@@ -414,7 +414,16 @@ class OdooClawEvolutionApi(http.Controller):
                 batch.unlink()
                 return {'error': 'invalid_batch', 'message': str(error)}
             return self._batch_summary(batch)
-        batch = Batch.browse(int(kwargs.get('batch_id') or 0)).exists()
+        # A non-numeric batch_id is a client error, not a server crash: the
+        # int() used to raise ValueError and Odoo answered a 500. The route is
+        # a JSON-RPC endpoint (every answer travels in the result envelope at
+        # HTTP 200), so the error is reported the way every other error of
+        # this controller is: a structured result the gateway surfaces.
+        try:
+            batch_id = int(kwargs.get('batch_id') or 0)
+        except (TypeError, ValueError):
+            return {'error': 'invalid_batch', 'message': 'batch_id must be an integer'}
+        batch = Batch.browse(batch_id).exists()
         if not batch:
             return {'error': 'not_found'}
         if action == 'apply':
@@ -459,6 +468,18 @@ class OdooClawEvolutionApi(http.Controller):
             result['rolled_back_at'] = str(batch.rolled_back_at or '')
             result['proof'] = self._json_or_empty(batch.proof)
             return result
+        if action == 'discard':
+            try:
+                batch.action_discard()
+            except Exception as error:  # noqa: BLE001 - the model must see why
+                return {
+                    'id': batch.id,
+                    'reference': batch.reference,
+                    'status': batch.status,
+                    'apply_error': 'discard_failed',
+                    'message': str(error),
+                }
+            return self._batch_summary(batch)
         return {'error': 'unknown_action'}
 
     def _batch_summary(self, batch):

@@ -564,6 +564,16 @@ class OdooClawChange(models.Model):
 
     def action_apply(self):
         for change in self:
+            # A change that belongs to a batch is applied by the batch, as
+            # one unit: applying it alone would leave the batch lying about
+            # its own state and its proof. The batch itself applies its
+            # members through the internal context.
+            if change.batch_id and not self.env.context.get('skip_batch_guard'):
+                raise UserError(_(
+                    'Change %(reference)s belongs to batch %(batch)s: apply '
+                    'the batch as a whole, not the change alone.',
+                    reference=change.reference, batch=change.batch_id.reference,
+                ))
             reapplied = False
             missing = []
             if change.status not in ('applied', 'validated'):
@@ -1373,6 +1383,14 @@ class OdooClawChange(models.Model):
                 # A retried rollback is a no-op, not a failure: the artifact
                 # is already gone and the ledger already says so.
                 continue
+            # Same guard as the apply: a member of a batch is rolled back by
+            # the batch, in reverse order, as one unit.
+            if change.batch_id and not self.env.context.get('skip_batch_guard'):
+                raise UserError(_(
+                    'Change %(reference)s belongs to batch %(batch)s: roll '
+                    'the batch back as a whole, not the change alone.',
+                    reference=change.reference, batch=change.batch_id.reference,
+                ))
             if change.status != 'applied':
                 raise UserError(_('Only applied changes can be rolled back.'))
             snapshot = json.loads(change.snapshot or '{}')

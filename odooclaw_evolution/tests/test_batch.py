@@ -296,6 +296,112 @@ class TestOdooClawBatch(TransactionCase):
     def test_registry_failure_helper_returns_none_for_other_errors(self):
         self.assertIsNone(self.Change._registry_failure('oc_x', 'a plain validation error'))
 
+    # -- NRA-6016 review: a failed batch must have a way out -------------------
+
+    def _failed_batch(self):
+        """A batch whose view member is invalid: it fails as a unit.
+
+        The failure happens inside the apply (the savepoint rolls the unit
+        back), so assertRaises would undo the ledger state the tests below
+        inspect; the error is caught instead, exactly like the invalid-change
+        criterion test above.
+        """
+        bad_view = self._view_change(
+            name='res.partner.nra6016.bad',
+            arch=(
+                "<data><xpath expr=\"//field[@name='comment']\" position=\"after\">"
+                "<field name=\"x_no_existe\"/></xpath></data>"
+            ),
+        )
+        batch = self._batch([self._field_change(), bad_view])
+        try:
+            batch.action_apply()
+        except UserError:
+            pass
+        else:
+            self.fail('a batch with an invalid change must not apply')
+        return batch
+
+    def test_failed_batch_can_be_discarded_and_releases_its_changes(self):
+        batch = self._failed_batch()
+        self.assertEqual(batch.status, 'failed')
+        members = batch.change_ids
+        self.assertTrue(members.batch_id)
+        # Remember which member failed before the discard resets it.
+        failed_before = members.filtered(lambda c: c.status == 'failed')
+        self.assertTrue(failed_before, 'the invalid member must be the failed one')
+
+        batch.action_discard()
+
+        self.assertEqual(batch.status, 'discarded')
+        self.assertFalse(members.batch_id, 'a discarded batch must release its changes')
+        for change in members:
+            self.assertFalse(change.batch_sequence)
+        # The member that failed goes back to draft so the next attempt
+        # re-validates its payload instead of staying stuck on the old truth.
+        self.assertEqual(failed_before.status, 'draft')
+
+    def test_discard_is_idempotent_and_refuses_applied_batches(self):
+        batch = self._failed_batch()
+        batch.action_discard()
+        batch.action_discard()  # no raise, no second effect
+        self.assertEqual(batch.status, 'discarded')
+
+        applied = self._batch([self._field_change(name='x_nra6016_disc')])
+        applied.action_apply()
+        with self.assertRaises(UserError):
+            applied.action_discard()
+        self.assertEqual(applied.status, 'applied')
+
+    def test_a_member_of_a_failed_batch_can_join_a_new_batch(self):
+        batch = self._failed_batch()
+        failed = batch.change_ids.filtered(lambda c: c.status == 'failed')
+
+        retry = self.Batch.create({'name': 'Retry', 'session_key': 'telegram:6016'})
+        retry.link_changes(failed)
+
+        self.assertEqual(failed.batch_id, retry)
+        self.assertEqual(failed.status, 'draft')
+
+    # -- NRA-6016 review: a change of a batch is never applied alone ----------
+
+    def test_apply_is_refused_on_a_change_that_belongs_to_a_batch(self):
+        batch = self._batch([self._field_change(name='x_nra6016_guard')])
+        change = batch.change_ids
+        with self.assertRaises(UserError):
+            change.action_apply()
+        self.assertEqual(change.status, 'validated')
+        self.assertNotIn(
+            'x_nra6016_guard', self.env['res.partner'].fields_get(['x_nra6016_guard'])
+        )
+
+    def test_rollback_is_refused_on_a_change_that_belongs_to_a_batch(self):
+        batch = self._batch([self._field_change(name='x_nra6016_guard2')])
+        change = batch.change_ids
+        batch.with_context(skip_batch_guard=True).action_apply()
+        self.assertEqual(change.status, 'applied')
+        with self.assertRaises(UserError):
+            change.action_rollback()
+        self.assertEqual(change.status, 'applied')
+        self.assertIn(
+            'x_nra6016_guard2', self.env['res.partner'].fields_get(['x_nra6016_guard2'])
+        )
+
+    def test_a_batch_still_applies_and_rolls_back_its_members(self):
+        # The guard must not break the batch itself: the batch applies its
+        # members through the internal context.
+        batch = self._batch([
+            self._field_change(name='x_nra6016_guard3'), self._action_change(),
+        ])
+        batch.action_apply()
+        self.assertEqual(batch.status, 'applied')
+        for change in batch.change_ids:
+            self.assertEqual(change.status, 'applied')
+        batch.action_rollback()
+        self.assertEqual(batch.status, 'rolled_back')
+        for change in batch.change_ids:
+            self.assertEqual(change.status, 'rolled_back')
+
 
 class TestOdooClawBatchApi(HttpCase):
     """The batch endpoint contract: create, apply with proof, rollback.
@@ -420,3 +526,99 @@ class TestOdooClawBatchApi(HttpCase):
         result = response.json()['result']
         self.assertEqual(result.get('error'), 'invalid_batch')
         self.assertIn('module', result.get('message', '').lower())
+
+    # -- NRA-6016 review hardening: batch_id must be a number -------------------
+
+    def test_a_non_numeric_batch_id_is_a_structured_error_not_a_500(self):
+        response = self.url_open(
+            '/odooclaw_evolution/api/batch',
+            data=json.dumps({'jsonrpc': '2.0', 'params': {
+                'action': 'apply', 'batch_id': 'no-es-un-numero',
+            }}),
+            headers={'Content-Type': 'application/json', 'X-OdooClaw-Token': self.token},
+        )
+        # The route is JSON-RPC: the answer travels in the result envelope.
+        # What matters is that a bad id is a structured client error, never
+        # the 500 the bare int() used to raise.
+        self.assertEqual(response.status_code, 200, response.text)
+        payload = response.json()
+        self.assertNotIn('error', payload, 'a bad batch_id must not be a server error')
+        result = payload['result']
+        self.assertEqual(result.get('error'), 'invalid_batch')
+        self.assertIn('batch_id', result.get('message', ''))
+
+    # -- NRA-6016 review: a failed batch is recoverable through the endpoint ----
+
+    def test_failed_batch_apply_then_discard_then_reapply(self):
+        bad = self._propose('view', {
+            'model': 'res.partner',
+            'inherit_xmlid': 'base.view_partner_form',
+            'name': 'res.partner.nra6016.badapi',
+            'arch': (
+                "<data><xpath expr=\"//field[@name='comment']\" position=\"after\">"
+                "<field name=\"x_no_existe_api\"/></xpath></data>"
+            ),
+        })
+        created = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'create', 'session_key': 'telegram:6016',
+            'name': 'Recoverable batch', 'change_ids': [bad['id']],
+        })
+        failed = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'apply', 'batch_id': created['id'],
+        })
+        self.assertEqual(failed['status'], 'failed')
+        self.assertEqual(failed['apply_error'], 'batch_failed')
+
+        discarded = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'discard', 'batch_id': created['id'],
+        })
+        self.assertEqual(discarded['status'], 'discarded')
+
+        # The failed change is free again: no batch, no sequence, back to a
+        # status a new attempt can re-validate.
+        detail = self._call('/odooclaw_evolution/api/change', {
+            'action': 'detail', 'change_id': bad['id'],
+        })
+        self.assertIsNone(detail['batch_id'])
+        self.assertIn(detail['status'], ('draft', 'validated'))
+
+        # The session recovers: a fresh, valid batch applies and proves.
+        fixed = self._propose('field', {
+            'model': 'res.partner', 'name': 'x_nra6016_recover', 'ttype': 'char',
+            'field_description': 'Recovered', 'help': 'Campo recuperado tras un fallo.',
+        })
+        retry = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'create', 'session_key': 'telegram:6016',
+            'name': 'Retry batch', 'change_ids': [fixed['id']],
+        })
+        applied = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'apply', 'batch_id': retry['id'],
+        })
+        self.assertEqual(applied['status'], 'applied')
+        self.assertEqual(len(applied['proof']), 1)
+
+    def test_a_change_of_a_batch_cannot_be_applied_alone(self):
+        field = self._propose('field', {
+            'model': 'res.partner', 'name': 'x_nra6016_lonely', 'ttype': 'char',
+            'field_description': 'Lonely', 'help': 'Cambio suyo dentro de un lote.',
+        })
+        created = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'create', 'session_key': 'telegram:6016',
+            'name': 'Guard batch', 'change_ids': [field['id']],
+        })
+        response = self.url_open(
+            '/odooclaw_evolution/api/change',
+            data=json.dumps({'jsonrpc': '2.0', 'params': {
+                'action': 'apply', 'change_id': field['id'],
+            }}),
+            headers={'Content-Type': 'application/json', 'X-OdooClaw-Token': self.token},
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()['result']
+        self.assertEqual(result.get('apply_error'), 'apply_failed')
+        self.assertIn('batch', result.get('message', '').lower())
+        detail = self._call('/odooclaw_evolution/api/change', {
+            'action': 'detail', 'change_id': field['id'],
+        })
+        self.assertEqual(detail['status'], 'validated')
+        self.assertEqual(detail['batch_id'], created['id'])

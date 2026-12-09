@@ -1361,3 +1361,22 @@ msgid "JSON proof of what the apply verified: the artifact, its ids and, for "
 "modules, the version and the probed rows. Written by the ledger alone; a "
 "proof sent in a payload is ignored."
 msgstr "Prueba JSON de lo que el apply verificó: el artefacto, sus ids y, en módulos, la versión y las filas sondeadas. La escribe solo el ledger; una prueba enviada en un payload se ignora."
+
+#. module: odooclaw_evolution
+msgid "Change %(reference)s belongs to batch %(batch)s: apply the batch as a"
+" whole, not the change alone."
+msgstr "El cambio %(reference)s pertenece al lote %(batch)s: aplica el lote completo, no el cambio suelto."
+
+#. module: odooclaw_evolution
+msgid "Change %(reference)s belongs to batch %(batch)s: roll the batch back as"
+" a whole, not the change alone."
+msgstr "El cambio %(reference)s pertenece al lote %(batch)s: revierte el lote completo, no el cambio suelto."
+
+#. module: odooclaw_evolution
+msgid "An applied batch is rolled back, not discarded: use the rollback to"
+" remove its artifacts."
+msgstr "Un lote aplicado se revierte, no se descarta: usa el rollback para eliminar sus artefactos."
+
+#. module: odooclaw_evolution
+msgid "Batch %s failed; the change is free again."
+msgstr "El lote %s falló; el cambio vuelve a estar libre."
