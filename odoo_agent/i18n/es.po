@@ -600,6 +600,36 @@ msgid "Last Heartbeat"
 msgstr "Último heartbeat"
 
 #. module: odoo_agent
+#: code:odoo_agent/models/agent_execution.py:198
+msgid "Lease Until"
+msgstr "Válido hasta"
+
+#. module: odoo_agent
+#: code:odoo_agent/models/agent_execution.py:200
+msgid "Lease expiration time. Runtime must renew before this time or lose the claim."
+msgstr "Momento de expiración del lease. El runtime debe renovarlo antes de este momento o pierde el reclamo."
+
+#. module: odoo_agent
+#: code:odoo_agent/models/agent_execution.py:204
+msgid "Claimed By Runtime"
+msgstr "Reclamada por el runtime"
+
+#. module: odoo_agent
+#: code:odoo_agent/models/agent_execution.py:208
+msgid "Runtime that currently holds the claim on this execution."
+msgstr "Runtime que tiene actualmente el reclamo sobre esta ejecución."
+
+#. module: odoo_agent
+#: code:odoo_agent/models/agent_execution.py:453
+msgid "Execution %s is already claimed or its current state does not allow claiming (status: %s)."
+msgstr "La ejecución %s ya está reclamada o su estado actual no permite reclamarla (estado: %s)."
+
+#. module: odoo_agent
+#: code:odoo_agent/models/agent_execution.py:514
+msgid "Transition from %s to %s is not allowed."
+msgstr "No se permite la transición de %s a %s."
+
+#. module: odoo_agent
 #: code:odoo_agent/models/agent_runtime.py:33
 msgid "Last Seen"
 msgstr "Última vez visto"

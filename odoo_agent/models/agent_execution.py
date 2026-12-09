@@ -8,6 +8,23 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+# Default lease when an execution does not define ``timeout_seconds``.
+DEFAULT_LEASE_SECONDS = 3600
+
+# Hard ceiling for a single execution: no amount of heartbeat renewals can keep
+# a lease alive past ``started_at + MAX_LEASE_SECONDS``. Without it a runtime
+# that never finishes could hold an execution forever.
+MAX_LEASE_SECONDS = 86400
+
+
+class ExecutionConflictError(UserError):
+    """Raised when a claim or a state transition is rejected.
+
+    The runtime API maps this exception to HTTP 409. It is a dedicated class so
+    controllers can tell a legitimate conflict apart from an internal error
+    instead of catching every ``Exception``.
+    """
+
 
 class AgentExecution(models.Model):
     _name = 'odoo.agent.execution'
@@ -177,6 +194,30 @@ class AgentExecution(models.Model):
         required=True,
         index=True,
     )
+    lease_until = fields.Datetime(
+        string='Lease Until',
+        copy=False,
+        help='Lease expiration time. Runtime must renew before this time or lose the claim.',
+    )
+    claimed_by_runtime_id = fields.Many2one(
+        'odoo.agent.runtime',
+        string='Claimed By Runtime',
+        ondelete='set null',
+        index=True,
+        copy=False,
+        help='Runtime that currently holds the claim on this execution.',
+    )
+
+    # Single source of truth for allowed state transitions
+    TRANSITIONS = {
+        'queued': {'running', 'cancel_requested', 'failed', 'cancelled'},
+        'running': {'completed', 'failed', 'cancel_requested', 'waiting_input', 'cancelled'},
+        'waiting_input': {'running', 'completed', 'failed', 'cancel_requested', 'cancelled'},
+        'cancel_requested': {'cancelled', 'failed', 'running'},
+        'completed': set(),  # terminal
+        'failed': set(),     # terminal
+        'cancelled': set(),  # terminal
+    }
 
     @api.model
     def _auto_init(self):
@@ -192,6 +233,12 @@ class AgentExecution(models.Model):
         self.env.cr.execute('''
             CREATE INDEX IF NOT EXISTS idx_agent_execution_target
             ON odoo_agent_execution (res_model, res_id)
+        ''')
+        # Index for lease-based queries (finding expired leases)
+        self.env.cr.execute('''
+            CREATE INDEX IF NOT EXISTS idx_agent_execution_lease_until
+            ON odoo_agent_execution (lease_until)
+            WHERE lease_until IS NOT NULL
         ''')
         return res
 
@@ -303,13 +350,193 @@ class AgentExecution(models.Model):
             ('runtime_id', '=', runtime.id),
         ], order='create_date asc, id asc', limit=limit)
 
+    def _lease_seconds(self):
+        """Lease duration for this execution, floored at one minute."""
+        self.ensure_one()
+        return max(int(self.timeout_seconds or DEFAULT_LEASE_SECONDS), 60)
+
+    def _lease_deadline(self, now):
+        """Lease deadline for ``now``, capped at ``started_at + MAX_LEASE_SECONDS``.
+
+        The cap is what stops an endless heartbeat from keeping an execution
+        claimed forever: once the ceiling is reached the deadline stops moving.
+        """
+        self.ensure_one()
+        deadline = now + timedelta(seconds=self._lease_seconds())
+        if self.started_at:
+            ceiling = self.started_at + timedelta(seconds=MAX_LEASE_SECONDS)
+            deadline = min(deadline, ceiling)
+        return deadline
+
+    @api.model
+    def _claim_ids(self, runtime, execution_ids, limit):
+        """Atomically claim executions and return the ids that were claimed.
+
+        A single ``UPDATE`` guarded by ``status``/``lease_until`` is the unit of
+        atomicity: Postgres locks the row while evaluating the ``WHERE``, so two
+        concurrent claims on the same execution cannot both see it as free. The
+        inner ``FOR UPDATE SKIP LOCKED`` select lets a batch claim skip rows
+        another worker already holds instead of blocking on them.
+
+        ``flush_all()`` first: the statement below is raw SQL, so it only sees
+        what Postgres holds. Pending ORM writes (a caller that just expired
+        ``lease_until``, say) still live in the cache until flushed, and without
+        this the claim would evaluate a stale row.
+        """
+        self.env.flush_all()
+        now = fields.Datetime.now()
+        self.env.cr.execute(
+            """
+            WITH candidates AS (
+                SELECT id
+                  FROM odoo_agent_execution
+                 WHERE runtime_id = %(runtime_id)s
+                   AND id = ANY(%(ids)s)
+                   AND (
+                        status = 'queued'
+                     OR (status = 'running'
+                         AND lease_until IS NOT NULL
+                         AND lease_until < %(now)s)
+                   )
+                 ORDER BY create_date, id
+                 LIMIT %(limit)s
+                   FOR UPDATE SKIP LOCKED
+            )
+            UPDATE odoo_agent_execution e
+               SET status = 'running',
+                   lease_until = LEAST(
+                       %(now)s + COALESCE(NULLIF(e.timeout_seconds, 0), %(default_lease)s) * interval '1 second',
+                       COALESCE(e.started_at, %(now)s) + %(max_lease)s * interval '1 second'
+                   ),
+                   claimed_by_runtime_id = %(runtime_id)s,
+                   started_at = COALESCE(e.started_at, %(now)s),
+                   last_heartbeat_at = %(now)s
+              FROM candidates
+             WHERE e.id = candidates.id
+            RETURNING e.id
+            """,
+            {
+                'runtime_id': runtime.id,
+                'now': now,
+                'ids': list(execution_ids),
+                'limit': limit,
+                'default_lease': DEFAULT_LEASE_SECONDS,
+                'max_lease': MAX_LEASE_SECONDS,
+            },
+        )
+        claimed_ids = [row[0] for row in self.env.cr.fetchall()]
+        if claimed_ids:
+            # The rows changed behind the ORM: drop the cached values so readers
+            # see the new status/lease instead of the pre-claim snapshot.
+            self.env['odoo.agent.execution'].browse(claimed_ids).invalidate_recordset()
+        return claimed_ids
+
+    def claim(self, runtime):
+        """Claim this execution for ``runtime``.
+
+        The claim is a single guarded ``UPDATE`` (see :meth:`_claim_ids`), so it
+        is atomic: a second runtime claiming the same execution gets no row back
+        and this method raises :class:`ExecutionConflictError`, which the runtime
+        API turns into HTTP 409.
+
+        Calling it again from the runtime that already holds the lease renews the
+        lease instead of conflicting, and reclaims an execution whose lease has
+        expired. ``started_at`` is only ever set once (``COALESCE``), so repeat
+        claims cannot overwrite it.
+        """
+        self.ensure_one()
+        # Re-claim by the runtime that already holds a live lease is a renewal,
+        # not a conflict: the CTE below only accepts rows it does not already own.
+        if (self.status == 'running'
+                and self.claimed_by_runtime_id == runtime
+                and (not self.lease_until or self.lease_until >= fields.Datetime.now())):
+            self.extend_lease(runtime)
+            return self
+
+        claimed_ids = self._claim_ids(runtime, [self.id], 1)
+        if not claimed_ids:
+            raise ExecutionConflictError(_(
+                'Execution %s is already claimed or its current state does not '
+                'allow claiming (status: %s).') % (self.display_name, self.status))
+        self.invalidate_recordset()
+        self.agent_id.status = 'working'
+        self._sync_project_task_stage()
+        return self
+
+    @api.model
+    def claim_queued_for_runtime(self, runtime, limit=10):
+        """Atomically claim up to ``limit`` queued executions for ``runtime``.
+
+        Returns the executions that were actually claimed; rows another worker
+        already holds are skipped rather than returned twice.
+        """
+        queued = self.get_queued_for_runtime(runtime, limit=limit)
+        if not queued:
+            return self.env['odoo.agent.execution']
+        claimed_ids = self._claim_ids(runtime, queued.ids, limit)
+        if not claimed_ids:
+            return self.env['odoo.agent.execution']
+        # Keep the queue order (oldest first) rather than the RETURNING order.
+        claimed = (queued | self.browse(claimed_ids)).filtered(
+            lambda execution: execution.id in claimed_ids)
+        claimed.agent_id.status = 'working'
+        return claimed
+
+    def extend_lease(self, runtime):
+        """Extend the lease from a heartbeat, capped at ``MAX_LEASE_SECONDS``.
+
+        Only the runtime that holds the claim can renew it, and only while the
+        execution is still ``running``.
+        """
+        self.ensure_one()
+        if self.status != 'running' or self.claimed_by_runtime_id != runtime:
+            return False
+        now = fields.Datetime.now()
+        deadline = self._lease_deadline(now)
+        self.write({
+            'lease_until': deadline,
+            'last_heartbeat_at': now,
+        })
+        return True
+
+    def _transition(self, to_status, reason=None):
+        """Validate and apply a state transition.
+
+        Raises :class:`ExecutionConflictError` (HTTP 409 in the runtime API) when
+        ``TRANSITIONS`` does not allow moving from the current status. Calling it
+        with the status the execution already has is a no-op, which is what makes
+        closing an execution twice safe: no extra write, no duplicate chatter.
+        """
+        self.ensure_one()
+        from_status = self.status
+
+        # Idempotent: already in the target state.
+        if from_status == to_status:
+            return False
+
+        allowed = self.TRANSITIONS.get(from_status, set())
+        if to_status not in allowed:
+            raise ExecutionConflictError(_(
+                'Transition from %s to %s is not allowed.') % (from_status, to_status))
+
+        vals = {'status': to_status}
+        if to_status in ('completed', 'failed', 'cancelled'):
+            vals['completed_at'] = fields.Datetime.now()
+        if reason:
+            vals['cancellation_reason'] = reason
+
+        self.write(vals)
+        return True
+
     def action_start(self):
+        """Move to ``running``. Idempotent and routed through the transition table."""
         for execution in self:
-            if execution.status not in ('queued', 'cancel_requested'):
+            if execution.status == 'running':
+                continue
+            if not execution._transition('running'):
                 continue
             execution.write({
-                'status': 'running',
-                'started_at': fields.Datetime.now(),
+                'started_at': execution.started_at or fields.Datetime.now(),
                 'last_heartbeat_at': fields.Datetime.now(),
             })
             execution.agent_id.status = 'working'
@@ -317,15 +544,13 @@ class AgentExecution(models.Model):
 
     def action_complete(self, result=None):
         for execution in self:
+            # Idempotent: if already completed, do nothing
             if execution.status == 'completed':
                 continue
-            if execution.status in ('failed', 'cancelled'):
-                continue
-            vals = {
-                'status': 'completed',
-                'completed_at': fields.Datetime.now(),
-                'error_message': False,
-            }
+            # Use transition table to validate
+            execution._transition('completed')
+            # Clear error message and set result
+            vals = {'error_message': False}
             if result is not None:
                 vals['result'] = result
             execution.write(vals)
@@ -337,15 +562,14 @@ class AgentExecution(models.Model):
 
     def action_fail(self, error_message=None):
         for execution in self:
+            # Idempotent: if already in terminal state, do nothing
             if execution.status in ('completed', 'failed', 'cancelled'):
                 continue
-            vals = {
-                'status': 'failed',
-                'completed_at': fields.Datetime.now(),
-            }
+            # Use transition table to validate
+            execution._transition('failed')
+            # Set error message
             if error_message:
-                vals['error_message'] = error_message
-            execution.write(vals)
+                execution.write({'error_message': error_message})
             execution._mark_chat_failed()
             execution._after_finished(Markup(_('<p>Agent <b>%s</b> failed execution <b>%s</b>.</p><p>%s</p>')) % (
                 escape(execution.agent_id.display_name),
@@ -364,23 +588,18 @@ class AgentExecution(models.Model):
 
     def action_request_cancel(self):
         for execution in self:
+            # Idempotent: if already in terminal state, do nothing
             if execution.status in ('completed', 'failed', 'cancelled'):
                 continue
-            execution.write({
-                'status': 'cancel_requested',
-                'cancellation_reason': execution.cancellation_reason or _('Cancellation requested from Odoo.'),
-            })
+            # Use transition table to validate
+            reason = execution.cancellation_reason or _('Cancellation requested from Odoo.')
+            execution._transition('cancel_requested', reason=reason)
             execution._sync_project_task_stage()
 
     def action_ack_cancelled(self, reason=None):
         for execution in self:
-            vals = {
-                'status': 'cancelled',
-                'completed_at': fields.Datetime.now(),
-            }
-            if reason:
-                vals['cancellation_reason'] = reason
-            execution.write(vals)
+            # Use transition table to validate
+            execution._transition('cancelled', reason=reason)
             execution._mark_chat_failed()
             execution._after_finished(
                 Markup(_('<p>Agent execution <b>%s</b> was cancelled.</p>')) % escape(execution.display_name)

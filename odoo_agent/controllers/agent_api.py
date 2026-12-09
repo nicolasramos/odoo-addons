@@ -10,6 +10,8 @@ from odoo import _, fields, http
 from odoo.http import Response, request
 from odoo.tools import html2plaintext
 
+from ..models.agent_execution import ExecutionConflictError
+
 
 _logger = logging.getLogger(__name__)
 
@@ -169,6 +171,15 @@ class AgentApiController(http.Controller):
             if field_name in payload:
                 values[field_name] = payload.get(field_name)
         runtime.write(values)
+
+        # Extend lease for all running executions claimed by this runtime
+        running_executions = request.env['odoo.agent.execution'].sudo().search([
+            ('claimed_by_runtime_id', '=', runtime.id),
+            ('status', '=', 'running'),
+        ])
+        for execution in running_executions:
+            execution.extend_lease(runtime)
+
         return self._json_response({
             'status': 'ok',
             'runtime_id': runtime.id,
@@ -201,7 +212,17 @@ class AgentApiController(http.Controller):
         payload = self._payload()
         runtime.write({'last_seen': fields.Datetime.now()})
         limit = int(payload.get('limit') or 10)
-        executions = request.env['odoo.agent.execution'].sudo().get_queued_for_runtime(runtime, limit=limit)
+        Execution = request.env['odoo.agent.execution'].sudo()
+
+        if payload.get('claim') in (True, 'true', '1', 1):
+            # Opt-in atomic claim: the UPDATE locks the rows, so two daemons
+            # polling at the same time never receive the same execution twice.
+            executions = Execution.claim_queued_for_runtime(runtime, limit=limit)
+        else:
+            # Compatibility: runtimes that do not send ``claim`` keep getting the
+            # plain queued list, exactly as before.
+            executions = Execution.get_queued_for_runtime(runtime, limit=limit)
+
         response = {
             'status': 'ok',
             'executions': [execution.to_runtime_payload() for execution in executions],
@@ -211,6 +232,52 @@ class AgentApiController(http.Controller):
         if payload.get('legacy_tasks') in (True, 'true', '1', 1):
             response['tasks'] = response['executions']
         return self._json_response(response)
+
+    @http.route('/api/agent/execution/<int:execution_id>/claim', type='http', methods=['POST'], auth='public', csrf=False)
+    def claim_execution(self, execution_id, **kwargs):
+        """Atomically claim an execution for the authenticated runtime."""
+        runtime = self._authenticate_runtime()
+        if not runtime:
+            return self._error('Invalid API key', status=401, code='invalid_api_key')
+        execution, error = self._get_runtime_execution(runtime, execution_id)
+        if error:
+            return error
+        try:
+            execution.sudo().claim(runtime)
+        except ExecutionConflictError:
+            # Only a legitimate claim conflict maps to 409. Anything else keeps
+            # propagating so a real bug is not reported as a conflict.
+            return self._error(
+                'Execution is already claimed or its state does not allow claiming.',
+                status=409,
+                code='claim_conflict',
+            )
+        return self._json_response({
+            'status': 'ok',
+            'execution_id': execution.id,
+            'new_status': execution.status,
+            'lease_until': fields.Datetime.to_string(execution.lease_until) if execution.lease_until else None,
+        })
+
+    @http.route('/api/agent/execution/<int:execution_id>/status', type='http', methods=['GET'], auth='public', csrf=False)
+    def get_execution_status(self, execution_id, **kwargs):
+        """Return the current status and lease information for an execution."""
+        runtime = self._authenticate_runtime()
+        if not runtime:
+            return self._error('Invalid API key', status=401, code='invalid_api_key')
+        execution, error = self._get_runtime_execution(runtime, execution_id)
+        if error:
+            return error
+        return self._json_response({
+            'status': execution.status,
+            'cancel_requested': execution.status == 'cancel_requested',
+            'lease_until': fields.Datetime.to_string(execution.lease_until) if execution.lease_until else None,
+            'lease_expired': bool(
+                execution.lease_until
+                and execution.lease_until < fields.Datetime.now()
+                and execution.status == 'running'
+            ),
+        })
 
     @http.route('/api/agent/execution/<int:execution_id>/start', type='http', methods=['POST'], auth='public', csrf=False)
     def start_execution(self, execution_id, **kwargs):

@@ -35,10 +35,83 @@ Odoo resolves the key to exactly one `odoo.agent.runtime`. Every execution/log o
 
 Legacy `tasks` remains only as compatibility fallback.
 
+### Atomic claim with lease
+
+To prevent double-execution when multiple daemons poll the same runtime, use the `claim=true` parameter:
+
+```
+POST /api/agent/runtime/poll?claim=true
+```
+
+When `claim=true`, the queued executions are claimed by a single guarded `UPDATE`
+whose candidate select uses `FOR UPDATE SKIP LOCKED`. Postgres locks the rows
+while it evaluates the claim, so two daemons polling at the same time never
+receive the same execution twice: only the rows actually claimed are returned.
+Each claimed execution moves to `running` and gets a lease of
+`lease_until = now + timeout_seconds`.
+
+Omit `claim` and the endpoint keeps returning the plain queued list without
+claiming anything, so runtimes already installed keep working.
+
+Alternatively, claim one specific execution:
+
+```
+POST /api/agent/execution/{id}/claim
+```
+
+Returns 200 on success, or 409 (`code: claim_conflict`) when the execution is
+`running` under a lease that has not expired yet, or when its state does not
+allow claiming: `completed`, `failed`, `cancelled`, or a `running` row with no
+lease set at all (an execution started through the UI button, which never took
+a lease, is not handed out). Claiming again from the runtime that already holds
+a live lease is a renewal, not a conflict. A runtime that does not own the
+execution is rejected earlier with 403, before the claim is even attempted.
+
+### Lease renewal
+
+Send heartbeats to extend the lease:
+
+```
+POST /api/agent/runtime/heartbeat
+```
+
+The heartbeat extends `lease_until` for every `running` execution claimed by the
+runtime. Renewal is capped: the lease can never move past
+`started_at + 86400` seconds, so a runtime that stops finishing cannot hold an
+execution forever. Once the cap is reached the deadline stops advancing and the
+execution becomes reclaimable by another daemon of the same runtime.
+
+If the runtime stops sending heartbeats the lease expires, and another daemon of
+the same runtime can reclaim the execution while it is still `running`. An
+execution belongs to one runtime, so a different runtime never claims it.
+
+### Status endpoint
+
+Check the current status and lease of an execution:
+
+```
+GET /api/agent/execution/{id}/status
+```
+
+Returns:
+
+```json
+{
+  "status": "running",
+  "cancel_requested": false,
+  "lease_until": "2026-12-07 14:30:00",
+  "lease_expired": false
+}
+```
+
+The runtime can poll this endpoint to detect `cancel_requested` without waiting for the next poll cycle.
+
 ## Lifecycle endpoints
 
 | Action | Endpoint |
 | --- | --- |
+| Claim | `POST /api/agent/execution/{id}/claim` |
+| Status | `GET /api/agent/execution/{id}/status` |
 | Start | `POST /api/agent/execution/{id}/start` |
 | Log | `POST /api/agent/execution/{id}/log` |
 | Progress message | `POST /api/agent/execution/{id}/message` |
