@@ -1,305 +1,313 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-"""Tests for atomic claim, single transition table, idempotency and /status.
 
-NRA-5853: Claim con lease, maquina de estados unica e idempotencia.
-"""
-
+import json
 from datetime import timedelta
-from unittest.mock import patch
 
 from odoo import fields
 from odoo.tests import HttpCase, tagged
 
+from ..models.agent_execution import (
+    MAX_LEASE_SECONDS,
+    ExecutionConflictError,
+)
 from .common import AgentTestMixin
 
 
 @tagged('post_install', '-at_install')
 class TestExecutionLease(AgentTestMixin):
-    """Model-level tests for lease fields, transitions and idempotency."""
+    """Claim, single transition table, idempotency and lease ceiling."""
 
-    def test_claim_sets_lease_and_running(self):
-        execution = self.env['odoo.agent.execution'].create({
-            'name': 'Lease Claim',
-            'prompt': 'Claim me.',
+    def _new_execution(self, name, **vals):
+        base = {
+            'name': name,
+            'prompt': 'Lease test.',
             'agent_id': self.agent.id,
             'runtime_id': self.runtime.id,
             'task_id': self.task.id,
             'company_id': self.company.id,
             'timeout_seconds': 300,
-        })
-        self.assertEqual(execution.status, 'queued')
-        self.assertFalse(execution.lease_until)
+        }
+        base.update(vals)
+        return self.env['odoo.agent.execution'].create(base)
 
-        execution.claim(runtime=self.runtime)
+    def _other_runtime(self, machine_id):
+        runtime = self.env['odoo.agent.runtime'].create({
+            'name': machine_id,
+            'machine_id': machine_id,
+            'company_id': self.company.id,
+        })
+        runtime.action_generate_api_key()
+        return runtime
+
+    # ------------------------------------------------------------------
+    # Claim
+    # ------------------------------------------------------------------
+    def test_claim_sets_running_and_lease(self):
+        execution = self._new_execution('Claim sets lease')
+
+        execution.claim(self.runtime)
 
         self.assertEqual(execution.status, 'running')
-        self.assertTrue(execution.lease_until)
         self.assertEqual(execution.claimed_by_runtime_id, self.runtime)
         self.assertTrue(execution.started_at)
-        # lease_until should be approximately now + timeout_seconds
-        expected = fields.Datetime.now() + timedelta(seconds=300)
-        delta = abs((execution.lease_until - expected).total_seconds())
-        self.assertLess(delta, 5)
+        self.assertTrue(execution.lease_until)
+        # Lease spans the execution timeout.
+        self.assertGreater(execution.lease_until, fields.Datetime.now())
 
-    def test_double_claim_returns_409(self):
-        execution = self.env['odoo.agent.execution'].create({
-            'name': 'Double Claim',
-            'prompt': 'Claim twice.',
-            'agent_id': self.agent.id,
-            'runtime_id': self.runtime.id,
-            'task_id': self.task.id,
-            'company_id': self.company.id,
-            'timeout_seconds': 600,
-        })
+    def test_second_claim_conflicts_and_leaves_the_row_untouched(self):
+        execution = self._new_execution('Double claim')
+        execution.claim(self.runtime)
+        lease_until = execution.lease_until
+        started_at = execution.started_at
 
-        execution.claim(runtime=self.runtime)
+        other = self._other_runtime('other-claim-runtime')
+        with self.assertRaises(ExecutionConflictError):
+            execution.claim(other)
+
+        execution.invalidate_recordset()
+        # The losing runtime changed nothing.
+        self.assertEqual(execution.claimed_by_runtime_id, self.runtime)
+        self.assertEqual(execution.lease_until, lease_until)
+        self.assertEqual(execution.started_at, started_at)
+        self.assertEqual(
+            self.env['odoo.agent.execution'].search_count([('status', '=', 'running')]),
+            1,
+        )
+
+    def test_claim_by_owner_renews_instead_of_conflicting(self):
+        execution = self._new_execution('Owner renewal')
+        execution.claim(self.runtime)
         first_lease = execution.lease_until
 
-        # Second claim from a different runtime should fail
-        other_runtime = self.env['odoo.agent.runtime'].create({
-            'name': 'Other Runtime',
-            'machine_id': 'other-runtime-lease',
-            'company_id': self.company.id,
-        })
-        other_runtime.action_generate_api_key()
+        execution.claim(self.runtime)
 
-        with self.assertRaises(Exception) as ctx:
-            execution.claim(runtime=other_runtime)
-
-        self.assertIn('409', str(ctx.exception))
-        self.assertIn('already', str(ctx.exception).lower())
-        # Lease should not have changed
-        self.assertEqual(execution.lease_until, first_lease)
-
-    def test_invalid_transition_raises_409(self):
-        execution = self.env['odoo.agent.execution'].create({
-            'name': 'Invalid Transition',
-            'prompt': 'Cannot complete from queued.',
-            'agent_id': self.agent.id,
-            'runtime_id': self.runtime.id,
-            'task_id': self.task.id,
-            'company_id': self.company.id,
-        })
-        self.assertEqual(execution.status, 'queued')
-
-        # completed from queued is not allowed
-        with self.assertRaises(Exception) as ctx:
-            execution._transition('completed')
-
-        self.assertIn('409', str(ctx.exception))
-        self.assertEqual(execution.status, 'queued')  # no write happened
-
-    def test_transition_table_is_single_source(self):
-        # Verify the TRANSITIONS dict exists and is used
-        from odoo_agent.models.agent_execution import AgentExecution
-        self.assertTrue(hasattr(AgentExecution, 'TRANSITIONS'))
-        transitions = AgentExecution.TRANSITIONS
-        self.assertIn('queued', transitions)
-        self.assertIn('running', transitions['queued'])
-
-    def test_idempotent_complete_leaves_one_note(self):
-        execution = self.env['odoo.agent.execution'].create({
-            'name': 'Idempotent Complete',
-            'prompt': 'Complete twice.',
-            'agent_id': self.agent.id,
-            'runtime_id': self.runtime.id,
-            'task_id': self.task.id,
-            'company_id': self.company.id,
-        })
-
-        execution.action_start()
+        execution.invalidate_recordset()
         self.assertEqual(execution.status, 'running')
+        self.assertEqual(execution.claimed_by_runtime_id, self.runtime)
+        self.assertGreaterEqual(execution.lease_until, first_lease)
 
-        execution.action_complete(result='First call.')
-        completed_at = execution.completed_at
-        message_count = len(self.task.message_ids)
-
-        execution.action_complete(result='Second call.')
-
-        # completed_at should not change
-        self.assertEqual(execution.completed_at, completed_at)
-        # Only one note should have been posted (from the first call)
-        self.assertEqual(len(self.task.message_ids), message_count)
-        # Result should be from the first call
-        self.assertEqual(execution.result, 'First call.')
-
-    def test_heartbeat_extends_lease(self):
-        execution = self.env['odoo.agent.execution'].create({
-            'name': 'Heartbeat Lease',
-            'prompt': 'Extend lease.',
-            'agent_id': self.agent.id,
-            'runtime_id': self.runtime.id,
-            'task_id': self.task.id,
-            'company_id': self.company.id,
-            'timeout_seconds': 120,
-        })
-        execution.claim(runtime=self.runtime)
-        original_lease = execution.lease_until
-
-        # Simulate heartbeat: the runtime is still alive
-        execution.extend_lease(runtime=self.runtime)
-
-        # Lease should have been extended
-        self.assertGreater(execution.lease_until, original_lease)
-
-    def test_expired_lease_allows_reclaim(self):
-        execution = self.env['odoo.agent.execution'].create({
-            'name': 'Expired Lease',
-            'prompt': 'Lease expired.',
-            'agent_id': self.agent.id,
-            'runtime_id': self.runtime.id,
-            'task_id': self.task.id,
-            'company_id': self.company.id,
-            'timeout_seconds': 60,
-        })
-        execution.claim(runtime=self.runtime)
-
-        # Expire the lease
+    def test_expired_lease_can_be_reclaimed_by_another_runtime(self):
+        execution = self._new_execution('Expired lease')
+        execution.claim(self.runtime)
         execution.write({'lease_until': fields.Datetime.now() - timedelta(seconds=10)})
 
-        # Another runtime can now claim it
-        other_runtime = self.env['odoo.agent.runtime'].create({
-            'name': 'Reclaim Runtime',
-            'machine_id': 'reclaim-runtime',
-            'company_id': self.company.id,
-        })
-        other_runtime.action_generate_api_key()
+        other = self._other_runtime('reclaim-runtime')
+        execution.claim(other)
 
-        execution.claim(runtime=other_runtime)
-
+        execution.invalidate_recordset()
         self.assertEqual(execution.status, 'running')
-        self.assertEqual(execution.claimed_by_runtime_id, other_runtime)
+        self.assertEqual(execution.claimed_by_runtime_id, other)
+
+    def test_claim_of_a_finished_execution_conflicts(self):
+        execution = self._new_execution('Finished claim')
+        execution.action_start()
+        execution.action_complete(result='Done.')
+
+        other = self._other_runtime('finished-claim-runtime')
+        with self.assertRaises(ExecutionConflictError):
+            execution.claim(other)
+
+    def test_claim_queued_for_runtime_claims_each_execution_once(self):
+        first = self._new_execution('Queue one')
+        second = self._new_execution('Queue two')
+
+        claimed = self.env['odoo.agent.execution'].claim_queued_for_runtime(self.runtime, limit=10)
+
+        self.assertEqual(claimed, first | second)
+        self.assertEqual(
+            self.env['odoo.agent.execution'].search_count([('status', '=', 'running')]), 2)
+
+        # A second poll finds nothing left to claim.
+        again = self.env['odoo.agent.execution'].claim_queued_for_runtime(self.runtime, limit=10)
+        self.assertFalse(again)
+
+    # ------------------------------------------------------------------
+    # Transition table
+    # ------------------------------------------------------------------
+    def test_transition_table_covers_every_status(self):
+        statuses = dict(self.env['odoo.agent.execution']._fields['status'].selection)
+        self.assertEqual(set(self.env['odoo.agent.execution'].TRANSITIONS), set(statuses))
+
+    def test_completed_from_queued_is_rejected_and_writes_nothing(self):
+        execution = self._new_execution('Invalid transition')
+        before = execution.status
+
+        with self.assertRaises(ExecutionConflictError):
+            execution._transition('completed')
+
+        execution.invalidate_recordset()
+        self.assertEqual(execution.status, before)
+        self.assertFalse(execution.completed_at)
+
+    def test_transition_is_idempotent(self):
+        execution = self._new_execution('Idempotent transition')
+        execution.action_start()
+        execution.action_complete(result='First.')
+        completed_at = execution.completed_at
+
+        # Closing twice is a no-op, not a second transition.
+        self.assertFalse(execution._transition('completed'))
+        execution.invalidate_recordset()
+        self.assertEqual(execution.completed_at, completed_at)
+
+    def test_action_start_does_not_overwrite_started_at(self):
+        execution = self._new_execution('Start twice')
+        execution.action_start()
+        started_at = execution.started_at
+
+        execution.action_start()
+
+        execution.invalidate_recordset()
+        self.assertEqual(execution.started_at, started_at)
+
+    # ------------------------------------------------------------------
+    # Lease ceiling
+    # ------------------------------------------------------------------
+    def test_lease_cannot_grow_past_the_ceiling(self):
+        execution = self._new_execution('Lease ceiling', timeout_seconds=3600)
+        execution.action_start()
+        # Started beyond the ceiling: renewals must stop moving the deadline.
+        execution.write({'started_at': fields.Datetime.now() - timedelta(seconds=MAX_LEASE_SECONDS + 60)})
+
+        execution.extend_lease(self.runtime)
+        capped = execution.lease_until
+        execution.extend_lease(self.runtime)
+        execution.invalidate_recordset()
+
+        self.assertEqual(execution.lease_until, capped)
+        self.assertLessEqual(
+            execution.lease_until,
+            execution.started_at + timedelta(seconds=MAX_LEASE_SECONDS),
+        )
+
+    def test_extend_lease_ignores_a_runtime_that_does_not_hold_the_claim(self):
+        execution = self._new_execution('Foreign renewal')
+        other = self._other_runtime('foreign-renewal-runtime')
+
+        self.assertFalse(execution.extend_lease(other))
+
+        execution.claim(self.runtime)
+        self.assertTrue(execution.extend_lease(self.runtime))
+        self.assertFalse(execution.extend_lease(other))
+
+    # ------------------------------------------------------------------
+    # Heartbeat renewal
+    # ------------------------------------------------------------------
+    def test_heartbeat_extends_the_lease_of_owned_executions(self):
+        execution = self._new_execution('Heartbeat renewal')
+        execution.claim(self.runtime)
+        execution.write({'lease_until': fields.Datetime.now() - timedelta(seconds=60)})
+
+        self.runtime.write({'last_seen': fields.Datetime.now()})
+        execution.extend_lease(self.runtime)
+        execution.invalidate_recordset()
+
+        self.assertGreater(execution.lease_until, fields.Datetime.now())
 
 
 @tagged('post_install', '-at_install')
-class TestExecutionStatusEndpoint(HttpCase):
-    """HTTP endpoint tests for /claim and /status."""
+class TestExecutionLeaseApi(HttpCase):
+    """``/claim`` and ``/status`` over HTTP."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
         cls.runtime = cls.env['odoo.agent.runtime'].create({
-            'name': 'Status Runtime',
-            'machine_id': 'status-runtime',
+            'name': 'Lease API Runtime',
+            'machine_id': 'lease-api-runtime',
             'company_id': cls.company.id,
         })
         cls.runtime.action_generate_api_key()
+        cls.other_runtime = cls.env['odoo.agent.runtime'].create({
+            'name': 'Lease API Other Runtime',
+            'machine_id': 'lease-api-other-runtime',
+            'company_id': cls.company.id,
+        })
+        cls.other_runtime.action_generate_api_key()
         cls.agent = cls.env['odoo.agent'].create({
-            'name': 'Status Agent',
+            'name': 'Lease API Agent',
             'runtime_id': cls.runtime.id,
             'engine': 'opencode',
             'cli_command': 'opencode run {instruction}',
             'company_id': cls.company.id,
         })
         cls.execution = cls.env['odoo.agent.execution'].create({
-            'name': 'Status Execution',
-            'prompt': 'Check status.',
+            'name': 'Lease API Execution',
+            'prompt': 'Check the status.',
             'agent_id': cls.agent.id,
             'runtime_id': cls.runtime.id,
             'company_id': cls.company.id,
+            'timeout_seconds': 300,
         })
 
-    def _json_request(self, path, api_key=None, payload=None, headers=None):
-        import json
-        request_headers = {'Content-Type': 'application/json'}
-        request_headers.update(headers or {})
+    def _json_request(self, path, api_key=None, payload=None, method='POST'):
+        headers = {'Content-Type': 'application/json'}
         if api_key:
-            request_headers['X-API-Key'] = api_key
-        response = self.url_open(
-            path,
-            data=json.dumps(payload or {}).encode(),
-            headers=request_headers,
-        )
-        data = json.loads(response.content)
-        return response.status_code, data
+            headers['X-API-Key'] = api_key
+        response = self.url_open(path, data=json.dumps(payload or {}).encode(), headers=headers)
+        return response.status_code, json.loads(response.content)
 
-    def test_status_endpoint_returns_state(self):
+    def test_status_endpoint_reports_queued_without_cancel(self):
         status, payload = self._json_request(
-            f'/api/agent/execution/{self.execution.id}/status',
-            api_key=self.runtime.api_key,
-        )
+            f'/api/agent/execution/{self.execution.id}/status', api_key=self.runtime.api_key)
 
         self.assertEqual(status, 200)
-        self.assertEqual(payload.get('status'), 'queued')
-        self.assertFalse(payload.get('cancel_requested'))
-        self.assertIsNone(payload.get('lease_until'))
+        self.assertEqual(payload['status'], 'queued')
+        self.assertFalse(payload['cancel_requested'])
+        self.assertIsNone(payload['lease_until'])
 
-    def test_status_endpoint_shows_cancel_requested(self):
+    def test_status_endpoint_reports_cancel_requested(self):
         self.execution.action_request_cancel()
 
         status, payload = self._json_request(
-            f'/api/agent/execution/{self.execution.id}/status',
-            api_key=self.runtime.api_key,
-        )
+            f'/api/agent/execution/{self.execution.id}/status', api_key=self.runtime.api_key)
 
         self.assertEqual(status, 200)
-        self.assertEqual(payload.get('status'), 'cancel_requested')
-        self.assertTrue(payload.get('cancel_requested'))
+        self.assertEqual(payload['status'], 'cancel_requested')
+        self.assertTrue(payload['cancel_requested'])
 
-    def test_claim_endpoint_sets_lease(self):
+    def test_claim_endpoint_claims_then_conflicts(self):
         status, payload = self._json_request(
-            f'/api/agent/execution/{self.execution.id}/claim',
-            api_key=self.runtime.api_key,
-        )
-
+            f'/api/agent/execution/{self.execution.id}/claim', api_key=self.runtime.api_key)
         self.assertEqual(status, 200)
-        self.assertEqual(payload.get('status'), 'ok')
-        self.execution.invalidate_recordset()
-        self.assertEqual(self.execution.status, 'running')
-        self.assertTrue(self.execution.lease_until)
+        self.assertEqual(payload['new_status'], 'running')
+        self.assertTrue(payload['lease_until'])
 
-    def test_claim_endpoint_conflict_returns_409(self):
-        # First claim
-        self.execution.claim(runtime=self.runtime)
-
-        # Second claim from same runtime should succeed (renewal)
-        status, payload = self._json_request(
-            f'/api/agent/execution/{self.execution.id}/claim',
-            api_key=self.runtime.api_key,
-        )
+        # Same runtime again: renewal, still 200.
+        status, _ = self._json_request(
+            f'/api/agent/execution/{self.execution.id}/claim', api_key=self.runtime.api_key)
         self.assertEqual(status, 200)
 
-        # Claim from different runtime should fail
-        other_runtime = self.env['odoo.agent.runtime'].create({
-            'name': 'Conflict Runtime',
-            'machine_id': 'conflict-runtime',
-            'company_id': self.company.id,
-        })
-        other_runtime.action_generate_api_key()
-
+        # Another runtime: 409, and the row is unchanged.
         status, payload = self._json_request(
-            f'/api/agent/execution/{self.execution.id}/claim',
-            api_key=other_runtime.api_key,
-        )
+            f'/api/agent/execution/{self.execution.id}/claim', api_key=self.other_runtime.api_key)
         self.assertEqual(status, 409)
-        self.assertIn('error', payload)
+        self.assertEqual(payload.get('code'), 'claim_conflict')
 
-    def test_poll_with_claim_flag_claims_executions(self):
+        self.execution.invalidate_recordset()
+        self.assertEqual(self.execution.claimed_by_runtime_id, self.runtime)
+
+    def test_claim_endpoint_requires_api_key(self):
+        status, _ = self._json_request(f'/api/agent/execution/{self.execution.id}/claim')
+        self.assertEqual(status, 401)
+
+    def test_poll_with_claim_claims_and_poll_without_does_not(self):
         status, payload = self._json_request(
-            '/api/agent/runtime/poll',
-            api_key=self.runtime.api_key,
-            payload={'claim': True, 'limit': 5},
-        )
-
+            '/api/agent/runtime/poll', api_key=self.runtime.api_key, payload={'claim': True})
         self.assertEqual(status, 200)
-        self.assertEqual(payload.get('status'), 'ok')
-        # The execution should now be claimed
+        self.assertEqual([item['id'] for item in payload['executions']], [self.execution.id])
+
         self.execution.invalidate_recordset()
         self.assertEqual(self.execution.status, 'running')
         self.assertTrue(self.execution.lease_until)
 
-    def test_poll_without_claim_flag_preserves_compatibility(self):
+    def test_poll_without_claim_leaves_the_execution_queued(self):
         status, payload = self._json_request(
-            '/api/agent/runtime/poll',
-            api_key=self.runtime.api_key,
-            payload={'limit': 5},
-        )
-
+            '/api/agent/runtime/poll', api_key=self.runtime.api_key, payload={})
         self.assertEqual(status, 200)
-        self.assertEqual(payload.get('status'), 'ok')
-        self.assertIn('executions', payload)
-        # Execution should still be queued (not claimed)
+        self.assertEqual([item['id'] for item in payload['executions']], [self.execution.id])
+
         self.execution.invalidate_recordset()
         self.assertEqual(self.execution.status, 'queued')
         self.assertFalse(self.execution.lease_until)

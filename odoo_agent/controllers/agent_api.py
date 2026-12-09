@@ -10,6 +10,8 @@ from odoo import _, fields, http
 from odoo.http import Response, request
 from odoo.tools import html2plaintext
 
+from ..models.agent_execution import ExecutionConflictError
+
 
 _logger = logging.getLogger(__name__)
 
@@ -210,19 +212,16 @@ class AgentApiController(http.Controller):
         payload = self._payload()
         runtime.write({'last_seen': fields.Datetime.now()})
         limit = int(payload.get('limit') or 10)
-        executions = request.env['odoo.agent.execution'].sudo().get_queued_for_runtime(runtime, limit=limit)
+        Execution = request.env['odoo.agent.execution'].sudo()
 
-        # If claim=true, atomically claim the executions
         if payload.get('claim') in (True, 'true', '1', 1):
-            claimed = []
-            for execution in executions:
-                try:
-                    execution.sudo().claim(runtime)
-                    claimed.append(execution)
-                except Exception:
-                    # Skip executions that cannot be claimed (already claimed, etc.)
-                    pass
-            executions = claimed
+            # Opt-in atomic claim: the UPDATE locks the rows, so two daemons
+            # polling at the same time never receive the same execution twice.
+            executions = Execution.claim_queued_for_runtime(runtime, limit=limit)
+        else:
+            # Compatibility: runtimes that do not send ``claim`` keep getting the
+            # plain queued list, exactly as before.
+            executions = Execution.get_queued_for_runtime(runtime, limit=limit)
 
         response = {
             'status': 'ok',
@@ -245,15 +244,20 @@ class AgentApiController(http.Controller):
             return error
         try:
             execution.sudo().claim(runtime)
-            return self._json_response({
-                'status': 'ok',
-                'execution_id': execution.id,
-                'new_status': execution.status,
-                'lease_until': str(execution.lease_until) if execution.lease_until else None,
-            })
-        except Exception as e:
-            # Return 409 for claim conflicts
-            return self._error(str(e), status=409, code='claim_conflict')
+        except ExecutionConflictError:
+            # Only a legitimate claim conflict maps to 409. Anything else keeps
+            # propagating so a real bug is not reported as a conflict.
+            return self._error(
+                'Execution is already claimed or its state does not allow claiming.',
+                status=409,
+                code='claim_conflict',
+            )
+        return self._json_response({
+            'status': 'ok',
+            'execution_id': execution.id,
+            'new_status': execution.status,
+            'lease_until': fields.Datetime.to_string(execution.lease_until) if execution.lease_until else None,
+        })
 
     @http.route('/api/agent/execution/<int:execution_id>/status', type='http', methods=['GET'], auth='public', csrf=False)
     def get_execution_status(self, execution_id, **kwargs):
@@ -267,7 +271,12 @@ class AgentApiController(http.Controller):
         return self._json_response({
             'status': execution.status,
             'cancel_requested': execution.status == 'cancel_requested',
-            'lease_until': str(execution.lease_until) if execution.lease_until else None,
+            'lease_until': fields.Datetime.to_string(execution.lease_until) if execution.lease_until else None,
+            'lease_expired': bool(
+                execution.lease_until
+                and execution.lease_until < fields.Datetime.now()
+                and execution.status == 'running'
+            ),
         })
 
     @http.route('/api/agent/execution/<int:execution_id>/start', type='http', methods=['POST'], auth='public', csrf=False)
