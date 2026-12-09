@@ -12,15 +12,15 @@
                 <p class="text-muted" t-if="contextLabel">
                     <t t-esc="contextLabel"/>
                 </p>
-                <textarea class="form-control" rows="4" placeholder="¿Qué quieres cambiar?"
+                <textarea class="form-control" rows="4" placeholder="What do you want to change?"
                           t-model="state.request"/>
                 <p class="text-danger mt-2" t-if="state.error" t-esc="state.error"/>
             </div>
             <t t-set-slot="footer">
-                <button class="btn btn-secondary" t-on-click="props.close">Cancelar</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
                 <button class="btn btn-primary" t-on-click="openChat" t-att-disabled="state.sending">
-                    <t t-if="state.sending">Abriendo...</t>
-                    <t t-else="">Abrir chat</t>
+                    <t t-if="state.sending">Opening...</t>
+                    <t t-else="">Open chat</t>
                 </button>
             </t>
         </Dialog>

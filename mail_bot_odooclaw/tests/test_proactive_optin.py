@@ -51,7 +51,7 @@ class TestProactiveOptIn(TransactionCase):
 
     def _confirmations(self):
         return self.channel.message_ids.filtered(
-            lambda m: m.body and "Sugerencias activadas" in m.body
+            lambda m: m.body and "Suggestions enabled" in m.body
         )
 
     def _deliver_invitation(self):
@@ -105,7 +105,7 @@ class TestProactiveOptIn(TransactionCase):
             "the answer to the invitation was not acknowledged exactly once",
         )
         self.assertNotIn(
-            "Sugerencias activadas",
+            "Suggestions enabled",
             acks[0].body or "",
             "a refusal was confirmed as an activation",
         )
@@ -164,7 +164,7 @@ class TestProactiveOptIn(TransactionCase):
         )
 
         confirmation = self.channel.message_ids.filtered(
-            lambda m: m.body and "Sugerencias activadas" in m.body
+            lambda m: m.body and "Suggestions enabled" in m.body
         )
         self.assertTrue(confirmation, "the bot did not confirm the opt-in in the chat")
         self.assertEqual(
