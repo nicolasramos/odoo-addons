@@ -4,6 +4,7 @@
 from pathlib import Path
 import ast
 import csv
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -106,8 +107,31 @@ def check_i18n_files(addon):
     if pot.exists():
         data = _read_bytes(pot)
         pot_content = _decode_bytes(data, pot)
-        if f'Project-Id-Version: {addon.name}' not in pot_content:
+        if not _pot_belongs_to_addon(pot_content, addon.name):
             raise AssertionError(f'{pot} does not look like the addon template')
+
+
+def _pot_project_name(pot_content):
+    """Return the Project-Id-Version value, or an empty string when absent."""
+    match = re.search(r'^"Project-Id-Version:\s*(.*?)\\n"', pot_content, re.MULTILINE)
+    return match.group(1).strip() if match else ''
+
+
+def _pot_belongs_to_addon(pot_content, addon_name):
+    """Check that a POT template really describes this addon.
+
+    Odoo's own exporter writes 'Project-Id-Version: Odoo Server <version>-<date>',
+    so the project name is only usable when the template was written by hand.
+    Generated templates are recognised by the per-message '#. module:' annotation,
+    which the exporter always emits. Matching is exact per line so that
+    'mail_bot_odooclaw' does not match 'mail_bot_odooclaw_crm' content.
+    """
+    if _pot_project_name(pot_content).split(' ')[0] == addon_name:
+        return True
+    annotation = re.compile(
+        r'^#\. module: %s\s*$' % re.escape(addon_name), re.MULTILINE
+    )
+    return bool(annotation.search(pot_content))
 
 
 def check_no_forbidden_branding(addon):
