@@ -5,8 +5,10 @@ Reads each module's .pot template and generates a .po file for each of the
 7 target languages (ca_ES, de_DE, fr_FR, gl_ES, it_IT, pt_BR, pt_PT).
 
 Translation sources (in priority order):
-1. PRODUCT_TRANSLATIONS — product-specific translations (369 msgids × 7 langs)
-2. Base TM (/tmp/base_tm.json) — Odoo base catalog translations (61 standard terms)
+1. PRODUCT_TRANSLATIONS — product-specific translations (372 msgids × 7 langs)
+2. i18n_base_tm.json — committed extract of 61 standard terms from the
+   Odoo 18 server catalogs (r3 defect: this lived in /tmp/base_tm.json, so
+   a fresh checkout regenerated 68/91 catalogs differently)
 3. GL_SUPPLEMENT — Galician supplementary translations for standard terms
 4. UNTRANSLATED_WHITELIST — terms that stay in English (msgstr = msgid)
 
@@ -29,19 +31,28 @@ from i18n_product_translations import PRODUCT_TRANSLATIONS, GL_SUPPLEMENT, LANGS
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Language codes for output filenames
+# Language codes for output filenames. These are the res_lang codes Odoo
+# activates (odoo/addons/base/data/res.lang.csv); get_po_paths loads them
+# after the bare-language fallback, so a full-code file is picked up for
+# its region and es.po keeps serving es_ES.
 OUTPUT_LANGS = ('ca_ES', 'de_DE', 'fr_FR', 'gl_ES', 'it_IT', 'pt_BR', 'pt_PT')
 
 # Plural forms per language (from validate_i18n.PLURAL_FORMS)
 PLURAL_FORMS = v.PLURAL_FORMS
 
+# The base translation memory is committed next to this script so generation
+# is reproducible from a fresh checkout (r3 defect: the generator read
+# /tmp/base_tm.json and a missing file changed 68/91 outputs). Provenance:
+# 61 standard terms extracted from the Odoo 18 server catalogs (odoo:18
+# image; core/addon i18n files for de, fr, it, pt, pt_BR, ca, gl) on
+# 2026-12-11. gl_ES is only 11/61 covered there; GL_SUPPLEMENT fills the
+# rest with standard Galician terms.
+BASE_TM_PATH = Path(__file__).resolve().parent / 'i18n_base_tm.json'
+
 
 def load_base_tm() -> dict:
-    """Load Odoo base TM translations."""
-    tm_path = Path('/tmp/base_tm.json')
-    if tm_path.exists():
-        return json.loads(tm_path.read_text())
-    return {}
+    """Load the committed Odoo base TM extract (i18n_base_tm.json)."""
+    return json.loads(BASE_TM_PATH.read_text(encoding='utf-8'))
 
 
 def get_translation(msgid: str, lang: str, base_tm: dict) -> str | None:
@@ -77,26 +88,35 @@ def generate_po(pot_entries: list, lang: str, base_tm: dict, module_name: str) -
 
     Uses po_lib.render() to preserve exact msgid formatting from the .pot.
     """
-    # Build header entry with proper multi-line format
-    # Each field on its own line, ending with \n (actual newline in the string)
+    # Header entry. render() emits it in the multi-line gettext form
+    # (msgid "" / empty msgstr "" / one field per continuation line) — the
+    # form validate_addon.py requires and Odoo's exporter writes. The r3
+    # generator shipped a single-line msgstr, which validate_addon.py
+    # rejects ("missing a gettext header").
     header_lines = [
         f'Project-Id-Version: {module_name} 18.0',
         'Report-Msgid-Bugs-To: ',
         'MIME-Version: 1.0',
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: 8bit',
-        f'Language: {lang.split("_")[0]}',
+        # The res_lang code the catalog is loaded for. It must NOT collapse
+        # to the bare language: pt_BR and pt_PT are different languages in
+        # Odoo (res.lang.csv), and the header matches the file name.
+        f'Language: {lang}',
         f'Plural-Forms: {PLURAL_FORMS[lang]}',
     ]
-    # Join with newlines (the render function will escape them)
     header_msgstr = '\n'.join(header_lines) + '\n'
 
+    # Comments must carry their '#' prefix: render() emits them verbatim and
+    # msgfmt rejects bare text with a fatal error (the r3 defect).
     header = po_lib.Entry(
         msgid='',
         msgstr=header_msgstr,
         comments=[
-            f'Translation for {module_name}.',
-            f'This file is distributed under the same license as the {module_name} module.',
+            '#',
+            f'# Translation for {module_name}.',
+            f'# This file is distributed under the same license as the {module_name} module.',
+            '#',
         ],
     )
 

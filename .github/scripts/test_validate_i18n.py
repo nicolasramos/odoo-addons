@@ -313,15 +313,50 @@ class MainArgParsingTests(unittest.TestCase):
         code, out, err = self._run(['validate_i18n.py', 'odooclaw_evolution', '--warn'])
         self.assertIn('odooclaw_evolution:', out, err)
 
+    def _write_broken_module(self, tmp: str, name: str = 'warn_module') -> None:
+        """A synthetic module whose only defect is an empty msgstr.
+
+        r4 repair: these two tests used to run against odooclaw_mcp's real
+        tree, so they tested the state of the repo, not the exit-code
+        contract — when the tree went clean they failed with no warning and
+        exit 0 (the r3 "broken gate tests"). A synthetic fixture with a
+        known defect pins the contract permanently.
+        """
+        mod = Path(tmp) / name
+        i18n = mod / 'i18n'
+        i18n.mkdir(parents=True)
+        (mod / '__manifest__.py').write_text(
+            "{'name': 'warn', 'version': '18.0.1.0.0'}"
+        )
+        (i18n / f'{name}.pot').write_text(template('Hello'))
+        (i18n / 'es.po').write_text(po('es_ES', entry('Hello', '')))
+
     def test_warn_mode_reports_problems_but_exits_zero(self):
-        # odooclaw_mcp/es.po currently has empty msgstrs: warn mode must
-        # surface them and still exit 0 (staged rollout, spec E1).
-        code, out, err = self._run(['validate_i18n.py', '--warn', 'odooclaw_mcp'])
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self._write_broken_module(tmp)
+            original_root = validate_i18n.ROOT
+            validate_i18n.ROOT = Path(tmp)
+            try:
+                code, out, err = self._run(['validate_i18n.py', '--warn', 'warn_module'])
+            finally:
+                validate_i18n.ROOT = original_root
         self.assertEqual(code, 0)
         self.assertIn('warning', err)
+        self.assertIn('empty msgstr', err)
 
     def test_strict_mode_exits_nonzero_on_the_same_module(self):
-        code, out, err = self._run(['validate_i18n.py', 'odooclaw_mcp'])
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self._write_broken_module(tmp)
+            original_root = validate_i18n.ROOT
+            validate_i18n.ROOT = Path(tmp)
+            try:
+                code, out, err = self._run(['validate_i18n.py', 'warn_module'])
+            finally:
+                validate_i18n.ROOT = original_root
         self.assertNotEqual(code, 0)
         self.assertIn('failed', err)
 
@@ -445,6 +480,190 @@ class GlossaryKeyingTests(unittest.TestCase):
                 fh.write('ignore me')
             catalogs = collect_glossary_catalogs(Path(tmp), modules=[Path(tmp) / 'mod'])
         self.assertEqual(catalogs, {}, 'en.po and non-.po files are not catalogs')
+
+
+class PoSyntaxStrictnessTests(unittest.TestCase):
+    """po.parse_string must reject what msgfmt and polib reject (r3 defect).
+
+    Security lens NRA-6257 / Código NRA-6260: the parser silently dropped
+    bare text lines (no ``#``, not a field, not a continuation), so the gate
+    exited 0 over 91 catalogs that ``msgfmt -c`` rejects with a fatal error
+    and that Odoo's PoFileReader (polib) cannot load at all — the UI stayed
+    in English with no error anywhere. A gate that cannot see broken files
+    is worse than no gate: it certifies unloadable catalogs as valid.
+    """
+
+    def test_bare_text_line_is_rejected_with_its_line_number(self):
+        import po as po_lib
+
+        text = 'Translation for demo.\nmsgid ""\nmsgstr ""\n'
+        with self.assertRaises(po_lib.PoSyntaxError) as ctx:
+            po_lib.parse_string(text)
+        self.assertEqual(ctx.exception.line_number, 1)
+
+    def test_bare_line_after_valid_entries_is_rejected(self):
+        import po as po_lib
+
+        text = (
+            'msgid ""\nmsgstr ""\n\n'
+            'msgid "Hello"\nmsgstr "Hola"\n\n'
+            'Stray text line\n'
+        )
+        with self.assertRaises(po_lib.PoSyntaxError) as ctx:
+            po_lib.parse_string(text)
+        self.assertEqual(ctx.exception.line_number, 7)
+
+    def test_orphan_continuation_line_is_rejected(self):
+        # A quoted line before any field has nothing to continue into.
+        import po as po_lib
+
+        text = '"orphan continuation"\nmsgid "Hello"\nmsgstr "Hola"\n'
+        with self.assertRaises(po_lib.PoSyntaxError) as ctx:
+            po_lib.parse_string(text)
+        self.assertEqual(ctx.exception.line_number, 1)
+
+    def test_valid_po_text_still_parses(self):
+        # Hardening must not break well-formed files: comments, entries,
+        # multi-line fields and obsolete entries all keep working.
+        import po as po_lib
+
+        text = (
+            PO_HEADER
+            + entry('Hello', 'Hola')
+            + '\nmsgid "Wrapped"\n" message"\nmsgstr "Envuelto"\n'
+            + '\n#~ msgid "Gone"\n#~ msgstr "Parti"\n'
+        )
+        entries = po_lib.parse_string(text)
+        self.assertEqual(
+            [e.msgid for e in entries], ['', 'Hello', 'Wrapped message', 'Gone']
+        )
+        self.assertTrue(entries[3].obsolete)
+        self.assertEqual(entries[3].msgstr, 'Parti')
+
+    def test_error_carries_the_offending_line(self):
+        import po as po_lib
+
+        text = 'msgid ""\nmsgstr ""\n\nOops not a field\n'
+        with self.assertRaises(po_lib.PoSyntaxError) as ctx:
+            po_lib.parse_string(text)
+        self.assertIn('Oops not a field', str(ctx.exception))
+
+
+class GateSyntaxTests(unittest.TestCase):
+    """The gate must see malformed catalogs, not pass them (r3 false green).
+
+    UI lens NRA-6259: 91 catalogs failed msgfmt and polib — Odoo could not
+    load a single one — while validate_i18n.py exited 0 ("i18n validation
+    passed"). The gate now checks PO syntax and the multi-line gettext
+    header form that validate_addon.py requires and Odoo's exporter writes.
+    """
+
+    def _check(self, catalogs: dict[str, str], module: str = 'broken_module') -> list[str]:
+        """Run check_module over a synthetic module holding the given catalogs."""
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = Path(tmp) / module
+            i18n = mod / 'i18n'
+            i18n.mkdir(parents=True)
+            (mod / '__manifest__.py').write_text(
+                "{'name': 'broken', 'version': '18.0.1.0.0'}"
+            )
+            (i18n / f'{module}.pot').write_text(template('Hello'))
+            for name, text in catalogs.items():
+                (i18n / name).write_text(text)
+            return validate_i18n.check_module(mod)
+
+    def test_bare_lines_in_a_catalog_are_reported(self):
+        # The exact r3 shape: two bare lines before the header.
+        text = (
+            'Translation for broken_module.\n'
+            'This file is distributed under the same license as the module.\n'
+            + PO_HEADER.format(lang='de_DE', plural=PLURAL_FORMS['de_DE'])
+            + entry('Hello', 'Hallo')
+        )
+        problems = self._check({'de_DE.po': text})
+        joined = '\n'.join(problems)
+        # Fail-fast, like msgfmt and polib: the first offending line is
+        # named with its number and excerpt.
+        self.assertIn('syntax', joined.lower(), problems)
+        self.assertIn('line 1', joined, problems)
+        self.assertIn('Translation for broken_module.', joined, problems)
+
+    def test_a_bare_line_hides_the_entries_after_it(self):
+        # The false green was not only silence: the dropped lines also made
+        # the catalog look truncated. The syntax problem must be reported so
+        # the file is never semantically "checked" over a misparse.
+        text = (
+            PO_HEADER.format(lang='fr_FR', plural=FRENCH_PLURAL)
+            + entry('Hello', 'Bonjour')
+            + '\nThis line is bare and must be rejected\n'
+        )
+        problems = self._check({'fr_FR.po': text})
+        self.assertTrue(
+            any('syntax' in p.lower() for p in problems),
+            f'a bare line inside an otherwise valid catalog must be reported: {problems}',
+        )
+
+    def test_single_line_header_is_reported(self):
+        # Valid PO syntax, but the header is one long msgstr line: msgfmt
+        # accepts it, yet validate_addon.py rejects it ("missing a gettext
+        # header") and it diverges from every shipped catalog (r3 defect).
+        text = (
+            '# Translation of demo.\n'
+            '#\n'
+            'msgid ""\n'
+            'msgstr "Project-Id-Version: demo 18.0\\n'
+            'Language: de_DE\\n'
+            'Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n'
+            '\n'
+            'msgid "Hello"\n'
+            'msgstr "Hallo"\n'
+        )
+        problems = self._check({'de_DE.po': text})
+        self.assertTrue(
+            any('header' in p.lower() for p in problems),
+            f'a single-line header must be reported: {problems}',
+        )
+
+    def test_missing_language_field_is_reported(self):
+        text = (
+            '# Translation of demo.\n'
+            '#\n'
+            'msgid ""\n'
+            'msgstr ""\n'
+            '"Project-Id-Version: demo 18.0\\n"\n'
+            '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n'
+            '\n'
+            'msgid "Hello"\n'
+            'msgstr "Hallo"\n'
+        )
+        problems = self._check({'de_DE.po': text})
+        self.assertTrue(
+            any('Language' in p for p in problems),
+            f'a header without a Language field must be reported: {problems}',
+        )
+
+    def test_clean_catalogs_have_no_syntax_or_header_problems(self):
+        # Guard against over-strictness: well-formed catalogs must stay clean.
+        catalogs = all_languages_po(entry('Hello', 'Hola-{lang}'))
+        problems = self._check(catalogs)
+        self.assertEqual(problems, [])
+
+    def test_the_shipped_tree_parses_under_the_strict_parser(self):
+        # r3 evidence, pinned: every catalog and template the product ships
+        # must be loadable PO. Before the r4 fix this listed 91 failures.
+        import po as po_lib
+
+        bad = []
+        for path in sorted(validate_i18n.ROOT.glob('*/i18n/*.po')) + sorted(
+            validate_i18n.ROOT.glob('*/i18n/*.pot')
+        ):
+            try:
+                po_lib.parse_po(path)
+            except po_lib.PoSyntaxError as exc:
+                bad.append(f'{path.relative_to(validate_i18n.ROOT)}: {exc}')
+        self.assertEqual(bad, [], f'{len(bad)} shipped files are not loadable PO')
 
 
 class KnownLanguagesTests(unittest.TestCase):

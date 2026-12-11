@@ -244,6 +244,53 @@ def _msgids(text: str) -> set[str]:
     return {entry.msgid for entry in po_lib.parse_string(text) if entry.msgid}
 
 
+# The multi-line gettext header form: a line ``msgid ""`` followed by a line
+# ``msgstr ""`` (empty), then one header field per continuation line. This is
+# what validate_addon.py requires (CI static job), what Odoo's exporter
+# writes, and what the r3 catalogs got wrong — they shipped a single-line
+# ``msgstr "Project-Id-Version: ..."`` that validate_addon.py rejects while
+# the gate stayed green (r4 fix, lenses NRA-6257/6260).
+HEADER_FORM = 'msgid ""\nmsgstr ""'
+
+
+def check_po_syntax(module: str, name: str, text: str) -> list[str]:
+    """Report the first line msgfmt/polib would reject, if any.
+
+    The r3 false green: po.parse_string used to drop bare text lines
+    silently, so 91 catalogs that msgfmt fails with a fatal error and that
+    Odoo's PoFileReader (polib) cannot open passed the gate with exit 0 and
+    the UI stayed in English with no error anywhere. The gate now names the
+    exact line instead of certifying unloadable files.
+    """
+    try:
+        po_lib.parse_string(text)
+    except po_lib.PoSyntaxError as exc:
+        return [f'{module}/{name}: invalid PO syntax — {exc}']
+    return []
+
+
+def check_header_format(module: str, name: str, text: str) -> list[str]:
+    """The catalog header must use the multi-line gettext form and declare Language.
+
+    Callers must have run check_po_syntax first: a file with a syntax error
+    cannot be parsed, and its syntax problem is the actionable report.
+    """
+    problems: list[str] = []
+    if HEADER_FORM not in text:
+        problems.append(
+            f'{module}/{name}: header is not in multi-line gettext form '
+            f'(expected a line \'msgid ""\' followed by \'msgstr "")'
+        )
+        return problems
+    try:
+        entries = po_lib.parse_string(text)
+    except po_lib.PoSyntaxError:
+        return problems  # already reported by check_po_syntax
+    if not po_lib.header(entries).get('Language'):
+        problems.append(f'{module}/{name}: header is missing the Language field')
+    return problems
+
+
 def _lang_of(file_name: str) -> str | None:
     """Return the language code of an i18n file name, or None if not a catalog.
 
@@ -280,7 +327,10 @@ def check_translation_coverage(
         lang = _lang_of(name)
         if lang is None:
             continue
-        entries = [entry for entry in po_lib.parse_string(text) if entry.msgid]
+        try:
+            entries = [entry for entry in po_lib.parse_string(text) if entry.msgid]
+        except po_lib.PoSyntaxError:
+            continue  # loadability is reported by check_po_syntax
         if not entries:
             problems.append(
                 f'{module}/{name}: catalog has no translation while the '
@@ -398,7 +448,11 @@ def check_glossary(catalogs: dict[str, str]) -> list[str]:
         if lang is None:
             continue
         module = name.split('/', 1)[0] if '/' in name else name.rsplit('/', 1)[-1]
-        for entry in po_lib.parse_string(text):
+        try:
+            parsed = po_lib.parse_string(text)
+        except po_lib.PoSyntaxError:
+            continue  # loadability is reported by check_po_syntax
+        for entry in parsed:
             if entry.obsolete or not entry.msgid or not entry.msgstr:
                 continue
             forms, modules = by_lang.setdefault(lang, {}).setdefault(
@@ -441,7 +495,13 @@ def check_glossary(catalogs: dict[str, str]) -> list[str]:
 
 
 def check_module(module_dir: Path, required: tuple[str, ...] = REQUIRED_FILES) -> list[str]:
-    """Run every check over one module directory."""
+    """Run every check over one module directory.
+
+    Loadability comes first (r3 false green): a catalog that msgfmt/polib
+    reject is reported as such and is never semantically checked over a
+    misparse — Odoo would load nothing from it, so every downstream "problem
+    count" on it would be fiction.
+    """
     name = module_dir.name
     i18n = module_dir / 'i18n'
     pot_path = i18n / f'{name}.pot'
@@ -449,14 +509,36 @@ def check_module(module_dir: Path, required: tuple[str, ...] = REQUIRED_FILES) -
         return [f'{name}: no template {pot_path.name}']
 
     pot_text = pot_path.read_text(encoding='utf-8', errors='replace')
-    problems = check_no_spanish_source(name, pot_text)
+    problems = check_po_syntax(name, f'{name}.pot', pot_text)
+    if problems:
+        # A broken template makes every msgid-based check meaningless. Still
+        # syntax-check the catalogs so one bad file does not hide another.
+        for path in sorted(i18n.glob('*.po')):
+            problems += check_po_syntax(
+                name, path.name, path.read_text(encoding='utf-8', errors='replace')
+            )
+        return problems
+
+    problems += check_no_spanish_source(name, pot_text)
 
     catalogs = {
         path.name: path.read_text(encoding='utf-8', errors='replace')
         for path in sorted(i18n.glob('*.po'))
     }
+    unloadable: set[str] = set()
+    for file_name, text in sorted(catalogs.items()):
+        syntax = check_po_syntax(name, file_name, text)
+        if syntax:
+            unloadable.add(file_name)
+            problems += syntax
+            continue
+        if _lang_of(file_name) is not None:
+            problems += check_header_format(name, file_name, text)
+
     problems += check_translation_coverage(name, pot_text, catalogs, required)
     for file_name, text in sorted(catalogs.items()):
+        if file_name in unloadable:
+            continue
         lang = _lang_of(file_name)
         if lang is None:
             continue

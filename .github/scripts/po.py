@@ -17,6 +17,23 @@ _ENTRY_LINE = re.compile(
 _CONTINUATION = re.compile(r'^"(.*)"$')
 
 
+class PoSyntaxError(Exception):
+    """A line gettext and polib would reject.
+
+    The r3 catalogs (NRA-6113) shipped two bare text lines per file: msgfmt
+    fails them with a fatal error and Odoo's PoFileReader (polib) raises
+    OSError, so the module silently loads no translation at all. The old
+    parser dropped such lines without a trace and the gate certified the
+    files as valid — a false green. This error carries the line number so
+    the gate can name the exact spot (r4 fix, lenses NRA-6257/6260).
+    """
+
+    def __init__(self, message: str, line_number: int, line: str):
+        super().__init__(f'line {line_number}: {message}: {line[:60]!r}')
+        self.line_number = line_number
+        self.line = line
+
+
 @dataclass
 class Entry:
     msgid: str = ''
@@ -63,7 +80,13 @@ def parse_po(path: str | Path) -> list[Entry]:
 
 
 def parse_string(text: str) -> list[Entry]:
-    """Parse PO/POT text into entries."""
+    """Parse PO/POT text into entries.
+
+    Raises PoSyntaxError on the first line gettext and polib would reject:
+    bare text (no ``#``, not a field, not a continuation string) or a
+    continuation string with no field to continue into. The r3 false green
+    came from dropping those lines silently (see PoSyntaxError).
+    """
     entries: list[Entry] = []
     entry: Entry | None = None
     last_field: str | None = None
@@ -82,7 +105,7 @@ def parse_string(text: str) -> list[Entry]:
     pending_comments: list[str] = []
     pending_fuzzy = False
 
-    for raw in text.splitlines():
+    for line_no, raw in enumerate(text.splitlines(), 1):
         line = raw.rstrip()
         if not line.strip():
             flush()
@@ -93,8 +116,12 @@ def parse_string(text: str) -> list[Entry]:
 
         if line.startswith('#~'):
             # An obsolete entry. Strip the marker and parse the rest normally
-            # so it is reported instead of silently ignored.
-            flush()
+            # so it is reported instead of silently ignored. Flush only when
+            # the obsolete block STARTS: consecutive ``#~`` lines are fields
+            # of the SAME entry, and flushing between them splits it into an
+            # entry plus an orphan msgstr pseudo-header.
+            if not obsolete_mode:
+                flush()
             obsolete_mode = True
             line = line[2:].strip()
             if not line:
@@ -156,7 +183,11 @@ def parse_string(text: str) -> list[Entry]:
             continue
 
         match = _CONTINUATION.match(line)
-        if match and entry is not None:
+        if match:
+            if entry is None or last_field is None:
+                raise PoSyntaxError(
+                    'continuation string with no field to continue', line_no, line
+                )
             chunk = _unescape(match.group(1))
             if last_field == 'msgid':
                 entry.msgid += chunk
@@ -166,9 +197,20 @@ def parse_string(text: str) -> list[Entry]:
                 entry.msgstr += chunk
             elif last_field == 'msgctxt':
                 entry.msgctxt = (entry.msgctxt or '') + chunk
-            elif last_field and last_field.startswith('msgstr['):
+            elif last_field.startswith('msgstr['):
                 index = int(last_field[len('msgstr['):-1])
                 entry.plurals[index] = entry.plurals.get(index, '') + chunk
+            continue
+
+        # Nothing matched: bare text. msgfmt fails such a file with a fatal
+        # error and polib refuses to open it, so the parser must not swallow
+        # it — the r3 catalogs passed the gate this way while Odoo loaded
+        # nothing (false green, lenses NRA-6257/6259/6260).
+        raise PoSyntaxError(
+            'unexpected line: not a comment, a field, or a continuation string',
+            line_no,
+            line,
+        )
     flush()
     return entries
 
@@ -187,7 +229,15 @@ def header(entries: list[Entry]) -> dict[str, str]:
 
 
 def render(entries: list[Entry]) -> str:
-    """Serialize entries back to PO text, preserving order and comments."""
+    """Serialize entries back to PO text, preserving order and comments.
+
+    Comments must already carry their ``#`` prefix — render emits them
+    verbatim (the r3 generator shipped header comments as bare text, which
+    msgfmt rejects with a fatal error). The header entry (msgid == '') is
+    written in the multi-line gettext form: ``msgid ""`` and an empty
+    ``msgstr ""``, then one field per continuation line — the form
+    validate_addon.py requires and Odoo's exporter writes.
+    """
     chunks: list[str] = []
     for entry in entries:
         prefix = '#~ ' if entry.obsolete else ''
@@ -196,6 +246,19 @@ def render(entries: list[Entry]) -> str:
             lines.append(f'{prefix}{comment}')
         if entry.msgctxt is not None:
             lines.append(f'{prefix}msgctxt {_quote(entry.msgctxt)}')
+        if entry.msgid == '':
+            lines.append(f'{prefix}msgid ""')
+            lines.append(f'{prefix}msgstr ""')
+            rest = entry.msgstr
+            while rest:
+                cut = rest.find('\n')
+                if cut < 0:
+                    lines.append(f'{prefix}{_quote(rest)}')
+                    break
+                lines.append(f'{prefix}{_quote(rest[: cut + 1])}')
+                rest = rest[cut + 1 :]
+            chunks.append('\n'.join(lines))
+            continue
         lines.append(f'{prefix}msgid {_quote(entry.msgid)}')
         if entry.msgid_plural is not None:
             lines.append(f'{prefix}msgid_plural {_quote(entry.msgid_plural)}')

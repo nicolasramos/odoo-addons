@@ -18,10 +18,14 @@ jobs:
       - name: Validate Odoo addons statically
         run: python3 .github/scripts/validate_addon.py
       - name: Validate i18n catalogs (gate)
-        # Strict on the four criterion-17 quality defects (Spanish source,
-        # empty msgstr, orphan msgid, missing Plural-Forms) so a regression
-        # fails the job; tolerant of the seven new-language catalogs that E3/E4
-        # add later (spec §10). Once E3/E4 land, drop --strict-quality.
-        run: python3 .github/scripts/validate_i18n.py --strict-quality
+        # Default (strict) mode: the seven new-language catalogs (E3/E4) have
+        # landed and the whole tree is clean, so the gate now fails on ANY
+        # problem — quality defects (Spanish source, empty msgstr, orphan
+        # msgid, missing Plural-Forms) and coverage (a missing required
+        # catalog) alike. It also rejects catalogs msgfmt/polib cannot load
+        # (r4: the r3 false green), and --strict-quality is no longer needed.
+        run: python3 .github/scripts/validate_i18n.py
       - name: Run i18n gate tests
         run: python3 .github/scripts/test_validate_i18n.py
+      - name: Run i18n generator tests
+        run: python3 .github/scripts/test_generate_i18n_catalogs.py
