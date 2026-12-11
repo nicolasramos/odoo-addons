@@ -71,7 +71,11 @@ def parse_string(text: str) -> list[Entry]:
 
     def flush() -> None:
         nonlocal entry
-        if entry is not None and entry.msgid is not None:
+        # Emit the entry when it is real: either it has a msgid, or it is the
+        # header (msgid == '' with a msgstr). A msgctxt seen before any msgid is
+        # a provisional entry with neither, and is dropped — its msgid has not
+        # arrived, so it is not a translatable string on its own.
+        if entry is not None and (entry.msgid != '' or entry.msgstr != ''):
             entries.append(entry)
         entry = None
 
@@ -110,7 +114,23 @@ def parse_string(text: str) -> list[Entry]:
         if match:
             key, plural_index, value = match.group(1), match.group(2), match.group(3)
             if key == 'msgid':
+                # A msgid always starts a new entry. Any msgctxt seen before it
+                # (the PO convention: msgctxt precedes msgid) was buffered into
+                # ``entry`` already; carry it over instead of dropping it.
+                carried_ctxt = entry.msgctxt if entry is not None else None
                 flush()
+                entry = Entry(
+                    comments=list(pending_comments),
+                    fuzzy=pending_fuzzy,
+                    obsolete=obsolete_mode,
+                    msgctxt=carried_ctxt,
+                )
+                pending_comments = []
+                pending_fuzzy = False
+                last_field = 'msgid'
+            elif entry is None:
+                # msgctxt before any msgid: start the entry so the context is
+                # not lost (PO files put msgctxt first).
                 entry = Entry(
                     comments=list(pending_comments),
                     fuzzy=pending_fuzzy,
@@ -118,9 +138,6 @@ def parse_string(text: str) -> list[Entry]:
                 )
                 pending_comments = []
                 pending_fuzzy = False
-                last_field = 'msgid'
-            elif entry is None:
-                continue
             if key == 'msgctxt':
                 entry.msgctxt = _unescape(value)
                 last_field = 'msgctxt'

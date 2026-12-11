@@ -263,6 +263,189 @@ class CheckGlossaryTests(unittest.TestCase):
         problems = check_glossary(catalogs)
         self.assertEqual(problems, [])
 
+    def test_run_is_exempt_as_a_context_dependent_term(self):
+        # "Run" is a noun in one module and a button in another; Odoo 18 ignores
+        # msgctxt, so the module is the only disambiguator. The two forms are
+        # correct and must not be reported as a glossary drift.
+        catalogs = {
+            'mail_bot_odooclaw/es.po': po('es_ES', entry('Run', 'Ejecución')),
+            'odooclaw_evolution/es.po': po('es_ES', entry('Run', 'Ejecutar')),
+        }
+        problems = check_glossary(catalogs)
+        self.assertFalse(any('"Run"' in p for p in problems), problems)
+
+    def test_a_non_exempt_term_with_two_forms_is_still_flagged(self):
+        # The exemption must not swallow real drift: a standard term translated
+        # two different ways across modules is a glossary violation.
+        catalogs = {
+            'mod_a/es.po': po('es_ES', entry('Last Updated by', 'Actualizado por')),
+            'mod_b/es.po': po('es_ES', entry('Last Updated by', 'Última actualización por')),
+        }
+        problems = check_glossary(catalogs)
+        self.assertTrue(any('Last Updated by' in p for p in problems), problems)
+
+
+class MainArgParsingTests(unittest.TestCase):
+    """The --warn flag must never be consumed as a module path (r2 defect).
+
+    Security lens NRA-6229: ``validate_i18n.py --warn mail_bot_odooclaw``
+    printed "skip .../--warn: not a directory" then "i18n validation passed"
+    with exit 0 — the flag swallowed the module argument and the gate validated
+    nothing. Fail-open is worse than fail-closed for a quality gate.
+    """
+
+    def _run(self, argv):
+        import io
+        import contextlib
+
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = validate_i18n.main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_warn_flag_is_not_treated_as_a_module(self):
+        # --warn before the module: the module must still be validated.
+        code, out, err = self._run(['validate_i18n.py', '--warn', 'odooclaw_evolution'])
+        self.assertIn('odooclaw_evolution:', out, err)
+        self.assertNotIn('--warn', err, 'the flag leaked into a module path')
+
+    def test_warn_after_module_is_not_a_module_either(self):
+        code, out, err = self._run(['validate_i18n.py', 'odooclaw_evolution', '--warn'])
+        self.assertIn('odooclaw_evolution:', out, err)
+
+    def test_warn_mode_reports_problems_but_exits_zero(self):
+        # odooclaw_mcp/es.po currently has empty msgstrs: warn mode must
+        # surface them and still exit 0 (staged rollout, spec E1).
+        code, out, err = self._run(['validate_i18n.py', '--warn', 'odooclaw_mcp'])
+        self.assertEqual(code, 0)
+        self.assertIn('warning', err)
+
+    def test_strict_mode_exits_nonzero_on_the_same_module(self):
+        code, out, err = self._run(['validate_i18n.py', 'odooclaw_mcp'])
+        self.assertNotEqual(code, 0)
+        self.assertIn('failed', err)
+
+    def test_unknown_module_is_reported_not_skipped_silently(self):
+        code, out, err = self._run(['validate_i18n.py', 'no_such_module'])
+        self.assertNotEqual(code, 0, 'an unknown module must fail, not pass')
+        self.assertIn('no_such_module', err + out)
+
+    def test_strict_quality_fails_on_a_synthetic_quality_defect(self):
+        # Build a module whose es.po has an empty msgstr (a quality defect) and
+        # nothing else wrong. --strict-quality must fail; the default mode must
+        # also fail; and a module with ONLY missing catalogs must pass
+        # --strict-quality (checked separately against the real tree).
+        import tempfile
+        import os
+
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = os.path.join(tmp, 'bad_module')
+            os.makedirs(os.path.join(mod, 'i18n'))
+            with open(os.path.join(mod, '__manifest__.py'), 'w') as fh:
+                fh.write("{'name': 'bad', 'version': '18.0.1.0.0'}")
+            with open(os.path.join(mod, 'i18n', 'bad_module.pot'), 'w') as fh:
+                fh.write(template('Hello'))
+            with open(os.path.join(mod, 'i18n', 'es.po'), 'w') as fh:
+                fh.write(po('es_ES', entry('Hello', '')))
+            # point the gate's ROOT at the temp tree
+            original_root = validate_i18n.ROOT
+            validate_i18n.ROOT = Path(tmp)
+            try:
+                code_q, _, err_q = self._run(['validate_i18n.py', '--strict-quality', 'bad_module'])
+                code_d, _, err_d = self._run(['validate_i18n.py', 'bad_module'])
+            finally:
+                validate_i18n.ROOT = original_root
+        self.assertNotEqual(code_q, 0, 'an empty msgstr must fail strict-quality')
+        self.assertNotEqual(code_d, 0, 'an empty msgstr must fail the default mode')
+
+    def test_quality_problem_classifier(self):
+        from validate_i18n import _is_quality_problem
+
+        self.assertFalse(_is_quality_problem('mail_bot_odooclaw: missing required catalog fr_FR.po'))
+        self.assertTrue(_is_quality_problem('mail_bot_odooclaw/es_ES.po: empty msgstr for "X"'))
+        self.assertTrue(_is_quality_problem('mail_bot_odooclaw: source string is Spanish'))
+        self.assertTrue(_is_quality_problem('mail_bot_odooclaw/es_ES.po: msgid missing from the catalog "X"'))
+        self.assertTrue(_is_quality_problem('mail_bot_odooclaw/es_ES.po: Plural-Forms header is empty'))
+        self.assertTrue(_is_quality_problem('glossary: State and Status collapse'))
+
+
+class GlossaryKeyingTests(unittest.TestCase):
+    """The glossary check must see every module's catalog, not one per file name.
+
+    UX lens NRA-6230 defect 2: ``main()`` keyed ``glossary_catalogs`` by
+    ``path.name``, so the thirteen ``es.po`` collapsed into a single key and the
+    State/Status collapse in odooclaw_evolution was invisible to the gate. The
+    fix keys by module-qualified path; these tests pin that contract.
+    """
+
+    def test_module_qualified_keys_are_distinct(self):
+        from validate_i18n import collect_glossary_catalogs
+        import tempfile
+        import os
+
+        # Both modules collapse State/Status to «Estado» — the exact r2 defect.
+        # The old gate keyed by path.name, so only the last es.po read survived
+        # and the collapse was invisible. With module-qualified keys both
+        # catalogs are seen and the collapse is reported, naming the modules.
+        with tempfile.TemporaryDirectory() as tmp:
+            for module in ('mod_a', 'mod_b'):
+                d = os.path.join(tmp, module, 'i18n')
+                os.makedirs(d)
+                with open(os.path.join(d, 'es.po'), 'w') as fh:
+                    fh.write(
+                        PO_HEADER.format(lang='es_ES', plural=SPANISH_PLURAL)
+                        + entry('State', 'Estado')
+                        + entry('Status', 'Estado')
+                    )
+            catalogs = collect_glossary_catalogs(
+                Path(tmp), modules=[Path(tmp) / 'mod_a', Path(tmp) / 'mod_b']
+            )
+        self.assertEqual(len(catalogs), 2, 'both es.po files must be kept, not collapsed')
+        problems = check_glossary(catalogs)
+        self.assertTrue(
+            any('collapse' in problem for problem in problems),
+            f'the State/Status collapse must be detected: {problems}',
+        )
+        self.assertTrue(
+            any('mod_a' in problem and 'mod_b' in problem for problem in problems),
+            f'the report must name both modules: {problems}',
+        )
+
+    def test_correct_catalogs_are_not_reported(self):
+        from validate_i18n import collect_glossary_catalogs
+        import tempfile
+        import os
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = os.path.join(tmp, 'mod_ok', 'i18n')
+            os.makedirs(d)
+            with open(os.path.join(d, 'es.po'), 'w') as fh:
+                fh.write(
+                    PO_HEADER.format(lang='es_ES', plural=SPANISH_PLURAL)
+                    + entry('State', 'Estado')
+                    + entry('Status', 'Situación')
+                    + entry('Artifact', 'Artefacto')
+                )
+            catalogs = collect_glossary_catalogs(
+                Path(tmp), modules=[Path(tmp) / 'mod_ok']
+            )
+        self.assertEqual(check_glossary(catalogs), [])
+
+    def test_collect_glossary_catalogs_skips_non_catalog_files(self):
+        from validate_i18n import collect_glossary_catalogs
+        import tempfile
+        import os
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = os.path.join(tmp, 'mod', 'i18n')
+            os.makedirs(d)
+            with open(os.path.join(d, 'en.po'), 'w') as fh:
+                fh.write('msgid ""\nmsgstr ""\n')
+            with open(os.path.join(d, 'notes.txt'), 'w') as fh:
+                fh.write('ignore me')
+            catalogs = collect_glossary_catalogs(Path(tmp), modules=[Path(tmp) / 'mod'])
+        self.assertEqual(catalogs, {}, 'en.po and non-.po files are not catalogs')
+
 
 class KnownLanguagesTests(unittest.TestCase):
     def test_the_nine_languages_are_listed(self):

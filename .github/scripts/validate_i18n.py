@@ -87,10 +87,19 @@ PLURAL_FORMS = {
 
 # Terms that stay in English in every language: product names and technical
 # words with no accepted translation. Everything else is translated.
+#
+# Beyond the spec §4.3 list, three additions are needed for the delivered
+# catalogs and are declared here so the decision is auditable:
+#   * "Error" is the identical Spanish word (Odoo's own base catalog keeps it);
+#   * "OdooClaw MCP" is a product name built from two whitelisted terms;
+#   * "Pipeline"/"Pipelines" brand the product's feature — translating them to
+#     «Canal» would collide with Channel→«Canal» (spec §4), and no other accepted
+#     Spanish term exists, so the product name stands.
 UNTRANSLATED_WHITELIST = frozenset(
     {
         'CRM',
         'Endpoint',
+        'Error',
         'ID',
         'JSON',
         'MCP',
@@ -98,8 +107,11 @@ UNTRANSLATED_WHITELIST = frozenset(
         'OdooClaw',
         'OdooClaw Evolution',
         'OdooClaw Live',
+        'OdooClaw MCP',
         'Overlay',
         'Overlays',
+        'Pipeline',
+        'Pipelines',
         'Plan',
         'Res',
         'Token',
@@ -137,6 +149,13 @@ GLOSSARY = {
 # Two distinct msgids that both collapsed to "Estado" in Spanish. They must not
 # collapse again.
 DISTINCT_TERM_PAIRS = (('State', 'Estado'), ('Status', 'Situación'))
+
+# Terms whose translation legitimately differs by module because the English
+# word is context-dependent. Odoo 18 ignores msgctxt in .po loading, so the
+# module is the only disambiguator and these are exempt from the cross-module
+# uniformity check. "Run": noun «Ejecución» (mail_bot pipeline run record) vs
+# button «Ejecutar» (odooclaw_evolution overlay action) — spec §4.2.
+CONTEXT_DEPENDENT_TERMS = frozenset({'Run'})
 
 # Words that mark a source string as Spanish. A msgid containing one of these
 # is a defect: en_US is served from the msgid, so a Spanish source ships
@@ -331,21 +350,39 @@ def check_no_spanish_source(module: str, pot_text: str) -> list[str]:
 def check_glossary(catalogs: dict[str, str]) -> list[str]:
     """One form per glossary term, and State/Status must stay distinct.
 
-    ``catalogs`` is keyed by i18n file name (``es_ES.po``), as read from disk.
+    ``catalogs`` is keyed by module-qualified i18n path
+    (``odooclaw_evolution/es.po``), so a problem names the module it came from
+    and one module's catalog can never mask another's.
     """
     problems: list[str] = []
-    by_lang: dict[str, dict[str, set[str]]] = {}
+    # lang -> (msgid, msgctxt) -> (forms, modules). The key carries the msgctxt
+    # so a msgid legitimately disambiguated by context (Run as noun vs button,
+    # spec §4.2) is not reported as a glossary violation.
+    by_lang: dict[str, dict[tuple[str, str | None], tuple[set[str], set[str]]]] = {}
     for name, text in catalogs.items():
         lang = _lang_of(name)
         if lang is None:
             continue
+        module = name.split('/', 1)[0] if '/' in name else name.rsplit('/', 1)[-1]
         for entry in po_lib.parse_string(text):
             if entry.obsolete or not entry.msgid or not entry.msgstr:
                 continue
-            by_lang.setdefault(lang, {}).setdefault(entry.msgid, set()).add(entry.msgstr)
+            forms, modules = by_lang.setdefault(lang, {}).setdefault(
+                (entry.msgid, entry.msgctxt), (set(), set())
+            )
+            forms.add(entry.msgstr)
+            modules.add(module)
 
     for lang, terms in sorted(by_lang.items()):
-        for msgid, forms in sorted(terms.items()):
+        for (msgid, _msgctxt), (forms, _modules) in sorted(terms.items()):
+            # Context-dependent terms are exempt from cross-module uniformity:
+            # "Run" is a noun («Ejecución») in mail_bot and a button
+            # («Ejecutar») in odooclaw_evolution. Odoo 18 ignores msgctxt in
+            # .po loading (the exporter never emits it, and a msgctxt entry
+            # mismatches the pot and is marked obsolete), so the module is the
+            # only disambiguator and the two forms are correct, not a drift.
+            if msgid in CONTEXT_DEPENDENT_TERMS:
+                continue
             if len(forms) > 1:
                 problems.append(
                     f'glossary: "{msgid}" has {len(forms)} forms in {lang}: {sorted(forms)}'
@@ -358,11 +395,13 @@ def check_glossary(catalogs: dict[str, str]) -> list[str]:
 
     for lang, terms in sorted(by_lang.items()):
         first, second = DISTINCT_TERM_PAIRS
-        left, right = terms.get(first[0]), terms.get(second[0])
-        if left and right and left & right:
+        left = terms.get((first[0], None))
+        right = terms.get((second[0], None))
+        if left and right and left[0] & right[0]:
+            modules = sorted(left[1] | right[1])
             problems.append(
                 f'glossary: {first[0]} and {second[0]} collapse to '
-                f'{sorted(left & right)} in {lang}'
+                f'{sorted(left[0] & right[0])} in {lang} ({", ".join(modules)})'
             )
     return problems
 
@@ -401,43 +440,101 @@ def discover_modules(root: Path) -> list[Path]:
     ]
 
 
+def collect_glossary_catalogs(
+    root: Path, modules: list[Path] | None = None
+) -> dict[str, str]:
+    """Every i18n catalog of every product module, keyed by module-qualified path.
+
+    Keying by bare file name (``es.po``) collapses the thirteen product
+    modules into one key — the last module read wins and the glossary check
+    silently stops seeing the others (the r2 defect the UX lens caught). The
+    key is ``<module>/<file>.po`` so each catalog is checked independently and
+    a problem message names the module it came from.
+
+    ``modules`` defaults to the product modules discovered under ``root``;
+    tests may pass explicit directories.
+    """
+    if modules is None:
+        modules = discover_modules(root)
+    catalogs: dict[str, str] = {}
+    for module_dir in modules:
+        i18n = module_dir / 'i18n'
+        if not i18n.exists():
+            continue
+        for path in sorted(i18n.glob('*.po')):
+            if _lang_of(path.name) is None:
+                continue  # en.po and other non-catalog files
+            catalogs[f'{module_dir.name}/{path.name}'] = path.read_text(
+                encoding='utf-8', errors='replace'
+            )
+    return catalogs
+
+
+def _is_quality_problem(problem: str) -> bool:
+    """True for the four criterion-17 quality defects, false for missing catalogs.
+
+    Criterion 17 (spec §6) requires the CI job to FAIL when a regression
+    reintroduces a Spanish source string, an empty ``msgstr``, an orphan
+    ``msgid``, or a missing ``Plural-Forms``. Those are quality defects in
+    what is delivered. A *missing* catalog file is coverage, not quality: it is
+    the E3/E4 scope (the seven new languages not yet written), and failing the
+    build on it before those stages land would block every unrelated PR. The
+    gate therefore separates the two so CI can be strict on quality now and
+    strict on coverage once E3/E4 complete.
+    """
+    return 'missing required catalog' not in problem
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) > 1:
-        modules = [ROOT / argv[1]]
+    # Split flags from positional module arguments BEFORE anything else: a
+    # flag consumed as a module path made the gate fail open (r2 defect,
+    # security lens NRA-6229). ``--warn`` and ``--strict-quality`` only change
+    # the exit code; both still validate and report.
+    flags = {a for a in argv[1:] if a.startswith('--')}
+    args = [a for a in argv[1:] if not a.startswith('--')]
+    warn = '--warn' in flags
+    strict_quality = '--strict-quality' in flags
+
+    if args:
+        modules = []
+        for name in args:
+            module_dir = ROOT / name
+            if not module_dir.is_dir():
+                print(f'error: {name}: not a directory', file=sys.stderr)
+                return 1
+            modules.append(module_dir)
     else:
         modules = discover_modules(ROOT)
 
     problems: list[str] = []
-    glossary_catalogs: dict[str, str] = {}
     for module_dir in modules:
-        if not module_dir.is_dir():
-            print(f'skip {module_dir}: not a directory', file=sys.stderr)
-            continue
         module_problems = check_module(module_dir)
         problems += module_problems
-        i18n = module_dir / 'i18n'
-        if i18n.exists():
-            for path in sorted(i18n.glob('*.po')):
-                glossary_catalogs[path.name] = path.read_text(encoding='utf-8', errors='replace')
         status = 'ok' if not module_problems else f'{len(module_problems)} problem(s)'
         print(f'{module_dir.name}: {status}')
 
-    problems += check_glossary(glossary_catalogs)
+    problems += check_glossary(collect_glossary_catalogs(ROOT))
 
     if problems:
-        warn = '--warn' in argv
-        verb = 'warning' if warn else 'failed'
+        # Decide the exit code from the mode:
+        #   --warn           never fails (staged rollout, spec E1);
+        #   --strict-quality fails only on quality defects, tolerating the
+        #                    missing E3/E4 catalogs;
+        #   (default)        fails on any problem.
+        quality = [p for p in problems if _is_quality_problem(p)]
+        if warn:
+            verb, failing = 'warning', False
+        elif strict_quality:
+            verb, failing = 'failed' if quality else 'warning', bool(quality)
+        else:
+            verb, failing = 'failed', True
         print(
             f'\ni18n validation {verb}: {len(problems)} problem(s)',
             file=sys.stderr,
         )
         for problem in problems:
             print(f'  - {problem}', file=sys.stderr)
-        # --warn reports without failing the build. It exists for the staged
-        # rollout the spec describes (E1 lands the gate in warning mode while
-        # E2-E4 add the catalogs); once the catalogs exist it is removed and the
-        # gate is strict.
-        return 0 if warn else 1
+        return 1 if failing else 0
     print('\ni18n validation passed')
     return 0
 

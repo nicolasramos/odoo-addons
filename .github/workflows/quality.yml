@@ -17,3 +17,11 @@ jobs:
           python-version: '3.11'
       - name: Validate Odoo addons statically
         run: python3 .github/scripts/validate_addon.py
+      - name: Validate i18n catalogs (gate)
+        # Strict on the four criterion-17 quality defects (Spanish source,
+        # empty msgstr, orphan msgid, missing Plural-Forms) so a regression
+        # fails the job; tolerant of the seven new-language catalogs that E3/E4
+        # add later (spec §10). Once E3/E4 land, drop --strict-quality.
+        run: python3 .github/scripts/validate_i18n.py --strict-quality
+      - name: Run i18n gate tests
+        run: python3 .github/scripts/test_validate_i18n.py

@@ -60,7 +60,7 @@ msgstr "Aplicado"
 #. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__applied_at
 msgid "Applied At"
-msgstr "Fecha de aplicación"
+msgstr "Aplicado el"
 
 #. module: odooclaw_evolution
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
@@ -101,13 +101,9 @@ msgid "Call to %(name)s is not allowed in generated code (%(file)s)."
 msgstr "No se permite llamar a %(name)s en código generado (%(file)s)."
 
 #. module: odooclaw_evolution
-#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_run_form
-msgid "Cancel"
-msgstr "Cancelar"
-
-#. module: odooclaw_evolution
 #. odoo-javascript
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_run_form
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -429,7 +425,7 @@ msgstr "Último error"
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__write_uid
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__write_uid
 msgid "Last Updated by"
-msgstr "Actualizado por última vez por"
+msgstr "Última actualización por"
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__write_date
@@ -438,7 +434,7 @@ msgstr "Actualizado por última vez por"
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__write_date
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__write_date
 msgid "Last Updated on"
-msgstr "Actualizado por última vez el"
+msgstr "Última actualización el"
 
 #. module: odooclaw_evolution
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_form
@@ -1029,7 +1025,7 @@ msgstr "Estado"
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__status
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
 msgid "Status"
-msgstr "Estado"
+msgstr "Situación"
 
 #. module: odooclaw_evolution
 #. odoo-python

@@ -3,7 +3,7 @@
 # 	* mail_bot_odooclaw
 #
 msgid ""
-msgstr "Project-Id-Version: Odoo Server 18.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-11-25 15:58+0000\nPO-Revision-Date: 2026-11-25 15:58+0000\nLast-Translator: \nLanguage: es\nLanguage-Team: \nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: \nPlural-Forms: \n"
+msgstr "Project-Id-Version: Odoo Server 18.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-11-25 15:58+0000\nPO-Revision-Date: 2026-11-25 15:58+0000\nLast-Translator: \nLanguage: es\nLanguage-Team: \nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: \nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_pipeline_form
@@ -428,7 +428,7 @@ msgstr "Tipo de artefacto. Se usa para agrupar y filtrar; no cambia cómo se gua
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__write_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__write_uid
 msgid "Last Updated by"
-msgstr "Actualizado por"
+msgstr "Última actualización por"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__write_date
@@ -439,7 +439,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__write_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__write_date
 msgid "Last Updated on"
-msgstr "Actualizado el"
+msgstr "Última actualización el"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__mode
@@ -749,7 +749,7 @@ msgstr "En cola"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__res_id
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__res_id
 msgid "Res"
-msgstr "Res"
+msgstr "Registros"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__res_name
@@ -770,7 +770,7 @@ msgstr "Limitar a estos grupos"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__run_ids
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_pipeline_run_form
 msgid "Run"
-msgstr "Run"
+msgstr "Ejecución"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__run_count
@@ -781,7 +781,7 @@ msgstr "Número de runs"
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_pipeline_form
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_pipeline_run_list
 msgid "Runs"
-msgstr "Runs"
+msgstr "Ejecuciones"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__plain_text
