@@ -1,6 +1,17 @@
 #
 msgid ""
-msgstr "Project-Id-Version: Odoo Server 18.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-12-04 16:59+0000\nPO-Revision-Date: 2026-12-04 17:10+0000\nLast-Translator: Nicolas Ramos <contacto@nicolasramos.es>\nLanguage-Team: Spanish (Spain)\nLanguage: es\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 16:59+0000\n"
+"PO-Revision-Date: 2026-12-04 17:10+0000\n"
+"Last-Translator: Nicolas Ramos <contacto@nicolasramos.es>\n"
+"Language-Team: Spanish (Spain)\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: odooclaw_evolution
 #. odoo-javascript
