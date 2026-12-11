@@ -6,6 +6,11 @@ repos:
         entry: python3 .github/scripts/validate_addon.py
         language: system
         pass_filenames: false
+      - id: i18n-gate
+        name: i18n catalog gate
+        entry: python3 .github/scripts/validate_i18n.py --strict-quality
+        language: system
+        pass_filenames: false
       - id: trailing-whitespace
         name: Trailing whitespace
         entry: python3 -c "import pathlib,sys; bad=[]; paths=[p for p in pathlib.Path('.').rglob('*') if p.is_file() and '.git' not in p.parts and p.suffix in {'.py','.xml','.csv','.md','.yml','.yaml','.sh','.ps1','.txt'}];\nfor p in paths:\n    lines=p.read_text(errors='ignore').splitlines();\n    bad += [f'{p}:{i}' for i,l in enumerate(lines,1) if l.rstrip()!=l];\nprint('\\n'.join(bad)); sys.exit(bool(bad))"

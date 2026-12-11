@@ -2,6 +2,7 @@
 import { Component, useState, xml } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { registry } from "@web/core/registry";
+import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
 export class OdooClawDialog extends Component {
@@ -11,15 +12,15 @@ export class OdooClawDialog extends Component {
                 <p class="text-muted" t-if="contextLabel">
                     <t t-esc="contextLabel"/>
                 </p>
-                <textarea class="form-control" rows="4" placeholder="¿Qué quieres cambiar?"
+                <textarea class="form-control" rows="4" t-att-placeholder="_t('What do you want to change?')"
                           t-model="state.request"/>
                 <p class="text-danger mt-2" t-if="state.error" t-esc="state.error"/>
             </div>
             <t t-set-slot="footer">
-                <button class="btn btn-secondary" t-on-click="props.close">Cancelar</button>
+                <button class="btn btn-secondary" t-on-click="props.close"><t t-esc="_t('Cancel')"/></button>
                 <button class="btn btn-primary" t-on-click="openChat" t-att-disabled="state.sending">
-                    <t t-if="state.sending">Abriendo...</t>
-                    <t t-else="">Abrir chat</t>
+                    <t t-if="state.sending"><t t-esc="_t('Opening...')"/></t>
+                    <t t-else=""><t t-esc="_t('Open chat')"/></t>
                 </button>
             </t>
         </Dialog>
