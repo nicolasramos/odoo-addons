@@ -1,0 +1,192 @@
+Translation for odooclaw_mcp.
+This file is distributed under the same license as the odooclaw_mcp module.
+msgid ""
+msgstr "Project-Id-Version: odooclaw_mcp 18.0\nReport-Msgid-Bugs-To: \nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nLanguage: it\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_tool__is_write
+msgid "A write tool stays hidden and uncallable until 'Allow write tools' is enabled in Settings."
+msgstr "Uno strumento di scrittura rimane nascosto e non chiamabile finché « Consenti strumenti di scrittura » non è attivato nelle Impostazioni."
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__action_id
+msgid "Action"
+msgstr "Azione"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__active
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__active
+msgid "Active"
+msgstr "Attivo"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__create_uid
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__create_uid
+msgid "Created by"
+msgstr "Creato da"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__create_date
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__create_date
+msgid "Created on"
+msgstr "Data creazione"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__description
+#: model_terms:ir.ui.view,arch_db:odooclaw_mcp.view_odooclaw_mcp_tool_form
+msgid "Description"
+msgstr "Descrizione"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__display_name
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__id
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__id
+msgid "ID"
+msgstr "ID"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__input_schema
+msgid "Input Schema"
+msgstr "Schema di input"
+
+#. module: odooclaw_mcp
+#: model_terms:ir.ui.view,arch_db:odooclaw_mcp.view_odooclaw_mcp_tool_form
+msgid "Input schema (JSON)"
+msgstr "Schema di input (JSON)"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__is_write
+msgid "Is Write"
+msgstr "È una scrittura"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_tool__input_schema
+msgid "JSON Schema of the arguments, as the MCP client will see it."
+msgstr "Schema JSON degli argomenti, come lo vedrà il client MCP."
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__write_uid
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__write_uid
+msgid "Last Updated by"
+msgstr "Ultimo aggiornamento di"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__write_date
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__write_date
+msgid "Last Updated on"
+msgstr "Ultimo aggiornamento il"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__last_used_at
+msgid "Last Used At"
+msgstr "Ultimo utilizzo il"
+
+#. module: odooclaw_mcp
+#: model_terms:ir.ui.view,arch_db:odooclaw_mcp.view_odooclaw_mcp_key_form
+msgid "MCP key"
+msgstr "Chiave MCP"
+
+#. module: odooclaw_mcp
+#: model:ir.actions.act_window,name:odooclaw_mcp.action_odooclaw_mcp_key
+#: model:ir.ui.menu,name:odooclaw_mcp.menu_odooclaw_mcp_keys
+#: model_terms:ir.ui.view,arch_db:odooclaw_mcp.view_odooclaw_mcp_key_list
+msgid "MCP keys"
+msgstr "Chiavi MCP"
+
+#. module: odooclaw_mcp
+#: model_terms:ir.ui.view,arch_db:odooclaw_mcp.view_odooclaw_mcp_tool_form
+msgid "MCP tool"
+msgstr "Strumento MCP"
+
+#. module: odooclaw_mcp
+#: model:ir.actions.act_window,name:odooclaw_mcp.action_odooclaw_mcp_tool
+#: model:ir.ui.menu,name:odooclaw_mcp.menu_odooclaw_mcp_tools
+#: model_terms:ir.ui.view,arch_db:odooclaw_mcp.view_odooclaw_mcp_tool_list
+msgid "MCP tools"
+msgstr "Strumenti MCP"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__model_name
+msgid "Model Name"
+msgstr "Nome modello"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__name
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__name
+msgid "Name"
+msgstr "Nome"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_tool__name
+msgid "Name exposed over MCP, lowercase with underscores, e.g. create_record."
+msgstr "Nome esposto via MCP, minuscolo con underscore, ad es. create_record."
+
+#. module: odooclaw_mcp
+#: model:ir.ui.menu,name:odooclaw_mcp.menu_odooclaw_mcp_root
+msgid "OdooClaw MCP"
+msgstr "OdooClaw MCP"
+
+#. module: odooclaw_mcp
+#: model:ir.model,name:odooclaw_mcp.model_odooclaw_mcp_key
+msgid "OdooClaw MCP key"
+msgstr "Chiave MCP OdooClaw"
+
+#. module: odooclaw_mcp
+#: model:ir.model,name:odooclaw_mcp.model_odooclaw_mcp_tool
+msgid "OdooClaw MCP tool"
+msgstr "Strumento MCP OdooClaw"
+
+#. module: odooclaw_mcp
+#: model_terms:ir.ui.view,arch_db:odooclaw_mcp.view_odooclaw_mcp_key_form
+msgid "Rotate token"
+msgstr "Ruotare il token"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_key__token
+msgid "Secret presented in the X-MCP-Key header. It only opens /mcp, never the Odoo API."
+msgstr "Segreto presentato nell'intestazione X-MCP-Key. Apre solo /mcp, mai l'API Odoo."
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_tool__sequence
+msgid "Sequence"
+msgstr "Sequenza"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_tool__action_id
+msgid "Server action that runs the tool. Its code reads the arguments from env.context['mcp_params'] and returns action = {...}."
+msgstr "Azione server che esegue lo strumento. Il suo codice legge gli argomenti da env.context['mcp_params'] e restituisce action = {...}."
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_tool__model_name
+msgid "Technical model the tool works on, e.g. res.partner. Used to list and to gate it."
+msgstr "Modello tecnico su cui lo strumento lavora, ad es. res.partner. Usato per elencare e per controllarlo."
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_key__user_id
+msgid "The key acts as this user: Odoo applies their permissions and record rules."
+msgstr "La chiave agisce come questo utente: Odoo applica le loro autorizzazioni e regole di record."
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__token
+msgid "Token"
+msgstr "Token"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,field_description:odooclaw_mcp.field_odooclaw_mcp_key__user_id
+msgid "User"
+msgstr "Utente"
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_tool__description
+msgid "What the tool does and when to use it: the model reads this to choose it."
+msgstr "Cosa fa lo strumento e quando usarlo: il modello legge questo per sceglierlo."
+
+#. module: odooclaw_mcp
+#: model:ir.model.fields,help:odooclaw_mcp.field_odooclaw_mcp_key__name
+msgid "Who uses this key and for what."
+msgstr "Chi usa questa chiave e per cosa."

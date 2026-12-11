@@ -1,0 +1,19 @@
+Translation for mail_bot_odooclaw_project.
+This file is distributed under the same license as the mail_bot_odooclaw_project module.
+msgid ""
+msgstr "Project-Id-Version: mail_bot_odooclaw_project 18.0\nReport-Msgid-Bugs-To: \nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nLanguage: ca\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: mail_bot_odooclaw_project
+#: model:mail.odooclaw.area,name:mail_bot_odooclaw_project.area_projects
+msgid "Projects"
+msgstr "Proxectos"
+
+#. module: mail_bot_odooclaw_project
+#: model:mail.odooclaw.area,name:mail_bot_odooclaw_project.area_projects_overdue
+msgid "Projects past their end date"
+msgstr "Proxectos máis aló da súa data de fin"
+
+#. module: mail_bot_odooclaw_project
+#: model:mail.odooclaw.area,name:mail_bot_odooclaw_project.area_projects_tasks
+msgid "Project tasks"
+msgstr "Tarefas do proxecto"

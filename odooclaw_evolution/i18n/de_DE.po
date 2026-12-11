@@ -1,0 +1,1197 @@
+Translation for odooclaw_evolution.
+This file is distributed under the same license as the odooclaw_evolution module.
+msgid ""
+msgstr "Project-Id-Version: odooclaw_evolution 18.0\nReport-Msgid-Bugs-To: \nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nLanguage: de\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Action code contains a forbidden token: %s"
+msgstr "Aktionscode enthält ein verbotenes Token: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Action payload requires model and code."
+msgstr "Aktions-Nutzdaten erfordern Modell und Code."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__active
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__active
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_overlay__mode__active
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_search
+msgid "Active"
+msgstr "Aktiv"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Active automations on %s: %s. Enable automations to allow it."
+msgstr "Aktive Automatisierungen auf %s: %s. Aktivieren Sie Automatisierungen, um es zu erlauben."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__allow_automations
+msgid "Allow Automations"
+msgstr "Automatisierungen erlauben"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_overlay__allow_automations
+msgid "Allow writes that can trigger tracked fields or active automations."
+msgstr "Schreibvorgänge erlauben, die nachverfolgte Felder oder aktive Automatisierungen auslösen können."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__applied
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_plan__state__applied
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
+msgid "Applied"
+msgstr "Angewendet"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__applied_at
+msgid "Applied At"
+msgstr "Angewendet am"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
+msgid "Apply"
+msgstr "Anwenden"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__approved_by
+msgid "Approved By"
+msgstr "Genehmigt von"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__artifact_hash
+msgid "Artifact Hash"
+msgstr "Artefakt-Hash"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Artifact missing: %(missing)s. Change %(reference)s is marked applied, the artifact is gone and no payload is stored to apply it again."
+msgstr "Artefakt fehlt: %(missing)s. Änderung %(reference)s ist als angewendet markiert, das Artefakt ist weg und keine Nutzdaten gespeichert, um es erneut anzuwenden."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "At most %s records."
+msgstr "Maximal %s Datensätze."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_overlay__user_id
+msgid "Business operations run with this user, never with sudo()."
+msgstr "Geschäftsvorgänge werden mit diesem Benutzer ausgeführt, niemals mit sudo()."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Call to %(name)s is not allowed in generated code (%(file)s)."
+msgstr "Aufruf von %(name)s ist in generiertem Code nicht erlaubt (%(file)s)."
+
+#. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_run_form
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. module: odooclaw_evolution
+#: model:ir.actions.act_window,name:odooclaw_evolution.action_odooclaw_change
+#: model:ir.ui.menu,name:odooclaw_evolution.menu_odooclaw_change
+msgid "Changes"
+msgstr "Änderungen"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
+msgid "Check"
+msgstr "Prüfung"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__code
+msgid "Code"
+msgstr "Code"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_overlay_run__res_ids
+msgid "Comma-separated record ids."
+msgstr "Kommagetrennte Datensatz-IDs."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_change__repo_commit
+msgid "Commit in the bot repository holding the generated module, when a repository is configured."
+msgstr "Commit im Bot-Repository, der das generierte Modul enthält, wenn ein Repository konfiguriert ist."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__company_id
+msgid "Company"
+msgstr "Unternehmen"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Company not allowed: %s"
+msgstr "Firma nicht erlaubt: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Create does not accept ids."
+msgstr "Create akzeptiert keine IDs."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__create_uid
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__create_uid
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__create_uid
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__create_uid
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__create_uid
+msgid "Created by"
+msgstr "Erstellt von"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__create_date
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__create_date
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__create_date
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__create_date
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__create_date
+msgid "Created on"
+msgstr "Erstellt am"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Dependency %s is not installed."
+msgstr "Abhängigkeit %s ist nicht installiert."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__description
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
+msgid "Description"
+msgstr "Beschreibung"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Directory already exists: %s"
+msgstr "Verzeichnis existiert bereits: %s"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_forge__workspace
+msgid "Directory that is already in the Odoo addons path."
+msgstr "Verzeichnis, das bereits im Odoo-Addons-Pfad liegt."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_overlay__mode__disabled
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_search
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__display_name
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__display_name
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__display_name
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__display_name
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__display_name
+msgid "Display Name"
+msgstr "Anzeigename"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__draft
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__draft
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
+msgid "Draft"
+msgstr "Entwurf"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Each selection value must be a [value, label] pair."
+msgstr "Jeder Auswahlwert muss ein [Wert, Bezeichnung]-Paar sein."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__endpoint
+msgid "Endpoint"
+msgstr "Endpoint"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__failed
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_plan__state__failed
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__failure_count
+msgid "Failure Count"
+msgstr "Anzahl Fehler"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__kind__field
+msgid "Field"
+msgstr "Feld"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Field %(field)s in %(file)s needs a help text: whoever uses it has to know what it is for."
+msgstr "Feld %(field)s in %(file)s benötigt einen Hilfetext: Wer es verwendet, muss wissen, wofür es da ist."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Field %(model)s.%(name)s already exists."
+msgstr "Feld %(model)s.%(name)s existiert bereits."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Field %(model)s.%(name)s needs a help text: whoever uses it has to know what it is for. Add it, or turn off \"Require help on created fields\" in the OdooClaw settings."
+msgstr "Feld %(model)s.%(name)s benötigt einen Hilfetext: Wer es verwendet, muss wissen, wofür es da ist. Fügen Sie es hinzu, oder deaktivieren Sie 'Hilfetext für erstellte Felder erforderlich' in den OdooClaw-Einstellungen."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Field %s is tracked and can post a message. Enable automations to allow it."
+msgstr "Feld %s wird nachverfolgt und kann eine Nachricht posten. Aktivieren Sie Automatisierungen, um es zu erlauben."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Field not allowed: %s"
+msgstr "Feld nicht erlaubt: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Field payload requires at least one field."
+msgstr "Feld-Nutzdaten erfordern mindestens ein Feld."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Field payload requires model, name and ttype."
+msgstr "Feld-Nutzdaten erfordern Modell, Name und ttype."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Field type %s is not allowed for N1 changes."
+msgstr "Feldtyp %s ist für N1-Änderungen nicht erlaubt."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "File %s must be text."
+msgstr "Datei %s muss Text sein."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__removed
+msgid "Files removed"
+msgstr "Dateien entfernt"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Files removed: %s"
+msgstr "Dateien entfernt: %s"
+
+#. module: odooclaw_evolution
+#: model:ir.actions.act_window,name:odooclaw_evolution.action_odooclaw_forge
+#: model:ir.ui.menu,name:odooclaw_evolution.menu_odooclaw_forge
+msgid "Forge"
+msgstr "Schmiede"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
+msgid "Generate"
+msgstr "Generieren"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Generate the module first."
+msgstr "Generieren Sie zuerst das Modul."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__generated
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_search
+msgid "Generated"
+msgstr "Generiert"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Generated at %s"
+msgstr "Generiert am %s"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_search
+msgid "Group by"
+msgstr "Gruppieren nach"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_overlay__endpoint
+msgid "HTTP endpoint of the overlay host."
+msgstr "HTTP-Endpunkt des Overlay-Hosts."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__id
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__id
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__id
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__id
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__id
+msgid "ID"
+msgstr "ID"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Ids must be integers."
+msgstr "IDs müssen Ganzzahlen sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Import not allowed in %(file)s: %(mod)s"
+msgstr "Import in %(file)s: %(mod)s nicht erlaubt"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Inherited view arch must be a <data> element."
+msgstr "Geerbter View-Arch muss ein <data>-Element sein."
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
+msgid "Install"
+msgstr "Installieren"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__installed
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_search
+msgid "Installed"
+msgstr "Installiert"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Installed: %s"
+msgstr "Installiert: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Invalid module file path: %s"
+msgstr "Ungültiger Modul-Dateipfad: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Invalid payload JSON: %s"
+msgstr "Ungültiges Nutzdaten-JSON: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Invalid plan version."
+msgstr "Ungültige Plan-Version."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__kind
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
+msgid "Kind"
+msgstr "Art"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__last_error
+msgid "Last Error"
+msgstr "Letzter Fehler"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__write_uid
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__write_uid
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__write_uid
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__write_uid
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__write_uid
+msgid "Last Updated by"
+msgstr "Zuletzt aktualisiert von"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__write_date
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__write_date
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__write_date
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__write_date
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__write_date
+msgid "Last Updated on"
+msgstr "Zuletzt aktualisiert am"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_form
+msgid "Last error"
+msgstr "Letzter Fehler"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__level
+msgid "Level"
+msgstr "Level"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__log
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
+msgid "Log"
+msgstr "Protokoll"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Manifest depends must be a list."
+msgstr "Manifest depends muss eine Liste sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Manifest must be a Python literal dict."
+msgstr "Manifest muss ein Python-Literal-Dict sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Manifest must be a dict."
+msgstr "Manifest muss ein Dict sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Manifest version must start with 18.0."
+msgstr "Manifest-Version muss mit 18.0 beginnen."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__max_failures
+msgid "Max Failures"
+msgstr "Max. Fehler"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__kind__menu
+msgid "Menu"
+msgstr "Menü"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Menu payload requires name."
+msgstr "Menü-Nutzdaten erfordern einen Namen."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__mode
+msgid "Mode"
+msgstr "Modus"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__model
+msgid "Model"
+msgstr "Modell"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__model_name
+msgid "Model Name"
+msgstr "Modellname"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Model name must start with x_ and use lowercase letters, digits and underscores."
+msgstr "Modelname muss mit x_ beginnen und Kleinbuchstaben, Ziffern und Unterstriche verwenden."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Model not allowed: %s"
+msgstr "Modell nicht erlaubt: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Module %(name)s did not reach the installed state (%(state)s)."
+msgstr "Modul %(name)s hat den Installationsstatus (%(state)s) nicht erreicht."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Module %s already exists."
+msgstr "Modul %s existiert bereits."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Module %s not found. Is the workspace in the addons path?"
+msgstr "Modul %s nicht gefunden. Befindet sich der Workspace im Addons-Pfad?"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Module %s was not found after update_list."
+msgstr "Modul %s wurde nach update_list nicht gefunden."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__module_name
+msgid "Module Name"
+msgstr "Modulname"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__module_path
+msgid "Module Path"
+msgstr "Modul-Pfad"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_change__target_module
+msgid "Module being modified by an N3 change; must be installed."
+msgstr "Modul, das durch eine N3-Änderung geändert wird; muss installiert sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Module exceeds the %s byte limit."
+msgstr "Modul überschreitet das %s-Byte-Limit."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Module is missing %s."
+msgstr "Modul fehlt %s."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Module must be installable."
+msgstr "Modul muss installierbar sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Module name must match [a-z][a-z0-9_]{2,24}."
+msgstr "Modulname muss [a-z][a-z0-9_]{2,24} entsprechen."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Module name must match oc_<slug>."
+msgstr "Modulname muss oc_<slug> entsprechen."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Module path escapes the workspace."
+msgstr "Modul-Pfad verlässt den Workspace."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Module payload requires a files object."
+msgstr "Modul-Nutzdaten erfordern ein files-Objekt."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Module visible: %s"
+msgstr "Modul sichtbar: %s"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__level__n0
+msgid "N0 · Data"
+msgstr "N0 · Daten"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "N1 is metadata only. A module change must be N2 (new module) or N3 (existing module)."
+msgstr "N1 ist nur Metadaten. Eine Moduländerung muss N2 (neues Modul) oder N3 (bestehendes Modul) sein."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__level__n1
+msgid "N1 · Metadata"
+msgstr "N1 · Metadaten"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "N2 and N3 are for module changes only. Use N1 for field, view, action or menu changes."
+msgstr "N2 und N3 sind nur für Moduländerungen. Verwenden Sie N1 für Feld-, Ansicht-, Aktions- oder Menüänderungen."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "N2 creates a new module; leave target_module empty."
+msgstr "N2 erstellt ein neues Modul; lassen Sie target_module leer."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__level__n2
+msgid "N2 · New module"
+msgstr "N2 · Neues Modul"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "N3 requires target_module: the installed module whose logic is changed."
+msgstr "N3 erfordert target_module: das installierte Modul, dessen Logik geändert wird."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__level__n3
+msgid "N3 · Existing module"
+msgstr "N3 · Bestehendes Modul"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__name
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__name
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__name
+msgid "Name"
+msgstr "Name"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Name %(name)s is not allowed in generated code (%(file)s)."
+msgstr "Name %(name)s ist in generiertem Code nicht erlaubt (%(file)s)."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "No writable private addons path is configured."
+msgstr "Kein beschreibbarer privater Addons-Pfad ist konfiguriert."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__note
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
+msgid "Note"
+msgstr "Notiz"
+
+#. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+msgid "OdooClaw"
+msgstr "OdooClaw"
+
+#. module: odooclaw_evolution
+#: model:ir.ui.menu,name:odooclaw_evolution.menu_odooclaw_evolution_root
+msgid "OdooClaw Evolution"
+msgstr "OdooClaw Evolution"
+
+#. module: odooclaw_evolution
+#: model:res.groups,name:odooclaw_evolution.group_odooclaw_evolution_user
+msgid "OdooClaw Evolution / Technical"
+msgstr "OdooClaw Evolution / Technisch"
+
+#. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+msgid "OdooClaw Live"
+msgstr "OdooClaw Live"
+
+#. module: odooclaw_evolution
+#: model:ir.model,name:odooclaw_evolution.model_odooclaw_change
+msgid "OdooClaw change ledger"
+msgstr "OdooClaw Änderungsregister"
+
+#. module: odooclaw_evolution
+#: model:ir.model,name:odooclaw_evolution.model_odooclaw_forge
+msgid "OdooClaw module factory"
+msgstr "OdooClaw Modul-Factory"
+
+#. module: odooclaw_evolution
+#: model:ir.model,name:odooclaw_evolution.model_odooclaw_plan
+msgid "OdooClaw overlay plan"
+msgstr "OdooClaw Overlay-Plan"
+
+#. module: odooclaw_evolution
+#: model:ir.model,name:odooclaw_evolution.model_odooclaw_overlay
+msgid "OdooClaw overlay rule"
+msgstr "OdooClaw Overlay-Regel"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Only applied changes can be rolled back."
+msgstr "Nur angewendete Änderungen können zurückgesetzt werden."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Only installed modules can be uninstalled."
+msgstr "Nur installierte Module können deinstalliert werden."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Only validated changes can be applied."
+msgstr "Nur validierte Änderungen können angewendet werden."
+
+#. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+msgid "Open chat"
+msgstr "Chat öffnen"
+
+#. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+msgid "Opening..."
+msgstr "Wird geöffnet..."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Operation model must match the request model."
+msgstr "Operationsmodell muss mit dem Anfrage-Modell übereinstimmen."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Operation must be an object."
+msgstr "Operation muss ein Objekt sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Operation needs between 1 and %s ids."
+msgstr "Operation benötigt zwischen 1 und %s IDs."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Operation needs values."
+msgstr "Operation benötigt Werte."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Operation not allowed: %s"
+msgstr "Operation nicht erlaubt: %s"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__overlay_id
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__overlay_id
+msgid "Overlay"
+msgstr "Overlay"
+
+#. module: odooclaw_evolution
+#: model:ir.model.constraint,message:odooclaw_evolution.constraint_odooclaw_overlay_code_uniq
+msgid "Overlay code must be unique."
+msgstr "Overlay-Code muss eindeutig sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Overlay host error: %s"
+msgstr "Overlay-Host-Fehler: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Overlay is archived."
+msgstr "Overlay ist archiviert."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Overlay is disabled. Reset it before running again."
+msgstr "Overlay ist deaktiviert. Setzen Sie es zurück, bevor Sie es erneut ausführen."
+
+#. module: odooclaw_evolution
+#: model:ir.actions.act_window,name:odooclaw_evolution.action_odooclaw_overlay
+#: model:ir.ui.menu,name:odooclaw_evolution.menu_odooclaw_overlay
+msgid "Overlays"
+msgstr "Overlays"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__params
+msgid "Params"
+msgstr "Parameter"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Params must be a JSON object."
+msgstr "Parameter muss ein JSON-Objekt sein."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Params must be valid JSON."
+msgstr "Parameter müssen gültiges JSON sein."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__payload
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
+msgid "Payload"
+msgstr "Nutzdaten"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Payload must be a JSON object."
+msgstr "Nutzdaten müssen ein JSON-Objekt sein."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__plan_ids
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__plan
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_plan_form
+msgid "Plan"
+msgstr "Plan"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Plan must contain between 1 and %s operations."
+msgstr "Plan muss zwischen 1 und %s Operationen enthalten."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+#: model:ir.actions.act_window,name:odooclaw_evolution.action_odooclaw_plan
+#: model:ir.ui.menu,name:odooclaw_evolution.menu_odooclaw_plan
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_form
+msgid "Plans"
+msgstr "Pläne"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__kind__module
+msgid "Python module"
+msgstr "Python-Modul"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Raise needs a message up to 500 characters."
+msgstr "Raise benötigt eine Nachricht bis zu 500 Zeichen."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Reapplied: the previous artifact was missing (%s)."
+msgstr "Erneut angewendet: Das vorherige Artefakt fehlte (%s)."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Record %s belongs to company %s, not allowed for this user."
+msgstr "Datensatz %s gehört zur Firma %s, nicht erlaubt für diesen Benutzer."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Record ids must be integers."
+msgstr "Datensatz-IDs müssen Ganzzahlen sein."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__reference
+msgid "Reference"
+msgstr "Referenz"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Refusing to remove a path outside the workspace."
+msgstr "Verweigerung, einen Pfad außerhalb des Workspace zu entfernen."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_plan__state__rejected
+msgid "Rejected"
+msgstr "Abgelehnt"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
+msgid "Remove files"
+msgstr "Dateien entfernen"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
+msgid "Remove the generated files from disk?"
+msgstr "Die generierten Dateien von der Festplatte entfernen?"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__repo_commit
+msgid "Repo Commit"
+msgstr "Repo-Commit"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__request
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_plan_form
+msgid "Request"
+msgstr "Anfrage"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__request_text
+msgid "Request Text"
+msgstr "Anfragetext"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__requested_by
+msgid "Requested By"
+msgstr "Angefordert von"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__res_ids
+msgid "Res"
+msgstr "Res"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_form
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__result
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_plan_form
+msgid "Result"
+msgstr "Ergebnis"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
+msgid "Rollback"
+msgstr "Rollback"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__rolled_back_at
+msgid "Rolled Back At"
+msgstr "Zurückgesetzt am"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__rolled_back
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__rolled_back
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
+msgid "Rolled back"
+msgstr "Zurückgesetzt"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_form
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_run_form
+msgid "Run"
+msgstr "Ausführen"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Run Check first."
+msgstr "Führen Sie zuerst Run Check durch."
+
+#. module: odooclaw_evolution
+#: model:ir.model,name:odooclaw_evolution.model_odooclaw_overlay_run
+msgid "Run an overlay rule"
+msgstr "Eine Overlay-Regel ausführen"
+
+#. module: odooclaw_evolution
+#: model:ir.actions.act_window,name:odooclaw_evolution.action_odooclaw_overlay_run
+msgid "Run overlay"
+msgstr "Overlay ausführen"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Selection fields require a non-empty selection list."
+msgstr "Auswahlfelder erfordern eine nicht-leere Auswahlliste."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__kind__action
+msgid "Server action"
+msgstr "Serveraktion"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__shadow
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_overlay__mode__shadow
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_plan__state__shadow
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_search
+msgid "Shadow"
+msgstr "Schatten"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__snapshot
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
+msgid "Snapshot"
+msgstr "Snapshot"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Some records do not exist."
+msgstr "Einige Datensätze existieren nicht."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__state
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__state
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_search
+msgid "State"
+msgstr "Bundesland"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__status
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
+msgid "Status"
+msgstr "Status"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Syntax error in %(file)s: %(err)s"
+msgstr "Syntaxfehler in %(file)s: %(err)s"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__target_model
+msgid "Target Model"
+msgstr "Zielmodell"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__target_module
+msgid "Target Module"
+msgstr "Zielmodul"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Target module %s is not installed."
+msgstr "Zielmodul %s ist nicht installiert."
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_forge__model_name
+msgid "Technical model name, e.g. x_evo_demo_note"
+msgstr "Technischer Modellname, z. B. x_evo_demo_note"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_forge__module_name
+msgid "Technical module name, e.g. evo_demo_note"
+msgstr "Technischer Modulname, z. B. evo_demo_note"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "The N3 module must declare %s in its depends."
+msgstr "Das N3-Modul muss %s in seinen depends deklarieren."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "The view arch is not valid XML: %s"
+msgstr "Der View-Arch ist kein gültiges XML: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "The view arch references fields that do not exist: %(fields)s. No view was created."
+msgstr "Der View-Arch referenziert Felder, die nicht existieren: %(fields)s. Es wurde keine Ansicht erstellt."
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
+msgid "Uninstall"
+msgstr "Deinstallieren"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Uninstall the module before removing its files."
+msgstr "Deinstallieren Sie das Modul, bevor Sie seine Dateien entfernen."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Uninstalled: %s"
+msgstr "Deinstalliert: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Unknown field: %s"
+msgstr "Unbekanntes Feld: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Unknown model: %s"
+msgstr "Unbekanntes Modell: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Unknown snapshot kind: %s"
+msgstr "Unbekannte Snapshot-Art: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Unknown view xmlid: %s"
+msgstr "Unbekannte View-XML-ID: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Unknown xmlid in %(key)s: %(value)s"
+msgstr "Unbekannte XML-ID in %(key)s: %(value)s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "Unlink is not allowed in shadow mode."
+msgstr "Unlink ist im Schattenmodus nicht erlaubt."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "Unsupported change kind: %s"
+msgstr "Nicht unterstützte Änderungsart: %s"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__user_id
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__user_id
+msgid "User"
+msgstr "Benutzer"
+
+#. module: odooclaw_evolution
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
+msgid "Validate"
+msgstr "Validieren"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__validated
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_forge__state__validated
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
+msgid "Validated"
+msgstr "Validiert"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__kind__view
+msgid "View"
+msgstr "Ansicht"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "View payload requires model and arch."
+msgstr "View-Nutzdaten erfordern Modell und Arch."
+
+#. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+msgid "What do you want to change?"
+msgstr "Was möchten Sie ändern?"
+
+#. module: odooclaw_evolution
+#: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__workspace
+msgid "Workspace"
+msgstr "Workspace"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/forge.py:0
+msgid "Workspace does not exist: %s"
+msgstr "Workspace existiert nicht: %s"
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/change.py:0
+msgid "sudo() is not allowed in generated code."
+msgstr "sudo() ist in generiertem Code nicht erlaubt."
+
+#. module: odooclaw_evolution
+#. odoo-python
+#: code:addons/odooclaw_evolution/models/overlay.py:0
+msgid "sudo() is not allowed."
+msgstr "sudo() ist nicht erlaubt."
