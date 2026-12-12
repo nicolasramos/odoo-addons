@@ -4,28 +4,16 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261015\n"
+"Project-Id-Version: odooclaw_evolution 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 16:59+0000\n"
-"PO-Revision-Date: 2026-12-04 16:59+0000\n"
+"POT-Creation-Date: 2026-12-09 02:46+0000\n"
+"PO-Revision-Date: 2026-12-09 02:46+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: odooclaw_evolution
-#. odoo-javascript
-#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
-msgid "Abriendo..."
-msgstr ""
-
-#. module: odooclaw_evolution
-#. odoo-javascript
-#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
-msgid "Abrir chat"
-msgstr ""
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -116,14 +104,10 @@ msgid "Call to %(name)s is not allowed in generated code (%(file)s)."
 msgstr ""
 
 #. module: odooclaw_evolution
-#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_run_form
-msgid "Cancel"
-msgstr ""
-
-#. module: odooclaw_evolution
 #. odoo-javascript
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
-msgid "Cancelar"
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_run_form
+msgid "Cancel"
 msgstr ""
 
 #. module: odooclaw_evolution
@@ -770,6 +754,18 @@ msgid "Only validated changes can be applied."
 msgstr ""
 
 #. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+msgid "Open chat"
+msgstr ""
+
+#. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+msgid "Opening..."
+msgstr ""
+
+#. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/overlay.py:0
 msgid "Operation model must match the request model."
@@ -1203,6 +1199,12 @@ msgid "View payload requires model and arch."
 msgstr ""
 
 #. module: odooclaw_evolution
+#. odoo-javascript
+#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
+msgid "What do you want to change?"
+msgstr ""
+
+#. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_forge__workspace
 msgid "Workspace"
 msgstr ""
@@ -1223,10 +1225,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/overlay.py:0
 msgid "sudo() is not allowed."
-msgstr ""
-
-#. module: odooclaw_evolution
-#. odoo-javascript
-#: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
-msgid "¿Qué quieres cambiar?"
 msgstr ""

@@ -1107,8 +1107,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_thread.py:0
 msgid ""
-"Sugerencias activadas. Te avisaré cuando vea algo útil en la pantalla en la "
-"que estés."
+"Suggestions enabled. I will let you know when I see something useful on the "
+"screen you are on."
 msgstr ""
 
 #. module: mail_bot_odooclaw
