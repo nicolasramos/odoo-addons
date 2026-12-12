@@ -12,6 +12,7 @@ This is not a chat widget. It is an auditable execution system for agent teams i
 - Stream logs and final results back into Odoo.
 - Configure engines, CLI commands, instructions, skills, MCP servers, timeouts, retries, and concurrency.
 - Delegate work to other agents from prompts with `@mentions`.
+- Assign an activity to the user linked to an agent: it runs the work and marks the activity done with its result.
 - Keep access controlled with Odoo groups, companies, Project visibility, and runtime-scoped API keys.
 
 ## Quick path

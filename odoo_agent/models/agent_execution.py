@@ -112,6 +112,7 @@ class AgentExecution(models.Model):
             ('manual', 'Manual'),
             ('mention', 'Chatter Mention'),
             ('stage', 'Stage Entry'),
+            ('activity', 'Activity'),
         ],
         string='Source',
         default='task',
@@ -126,6 +127,13 @@ class AgentExecution(models.Model):
         index=True,
         copy=False,
         check_company=True,
+    )
+    activity_id = fields.Many2one(
+        'mail.activity',
+        string='Source Activity',
+        ondelete='set null',
+        index=True,
+        copy=False,
     )
     chat_message_ids = fields.One2many(
         'odoo.agent.chat.message',
@@ -330,6 +338,8 @@ class AgentExecution(models.Model):
                 vals['result'] = result
             execution.write(vals)
             execution._create_chat_reply(result)
+            closed = execution._close_source_activity()
+            execution = execution.with_context(agent_activity_closed=bool(closed))
             execution._after_finished(Markup(_('<p>Agent <b>%s</b> completed execution <b>%s</b>.</p>')) % (
                 escape(execution.agent_id.display_name),
                 escape(execution.display_name),
@@ -347,6 +357,7 @@ class AgentExecution(models.Model):
                 vals['error_message'] = error_message
             execution.write(vals)
             execution._mark_chat_failed()
+            execution._note_source_activity_failure()
             execution._after_finished(Markup(_('<p>Agent <b>%s</b> failed execution <b>%s</b>.</p><p>%s</p>')) % (
                 escape(execution.agent_id.display_name),
                 escape(execution.display_name),
@@ -506,10 +517,35 @@ class AgentExecution(models.Model):
         record = self._agent_target_record()
         if record and hasattr(record, '_agent_post'):
             body = task_message if isinstance(task_message, Markup) else escape(task_message)
-            if self.result:
+            if self.result and not self.env.context.get('agent_activity_closed'):
                 body += Markup('<p><b>Result:</b></p><pre style="white-space:pre-wrap">%s</pre>') % escape(self.result)
             record._agent_post(body, subject=_('Agent execution finished'))
         self._notify_execution_event('execution_updated')
+
+    def _close_source_activity(self):
+        """Mark the source activity done; Odoo posts the feedback on its record."""
+        self.ensure_one()
+        activity = self.activity_id.exists()
+        if self.source != 'activity' or not activity:
+            return False
+        user = self.agent_id.user_id or activity.user_id
+        return activity.with_user(user).sudo().action_feedback(feedback=self.result or False)
+
+    def _note_source_activity_failure(self):
+        """Leave the activity open and tell its record why, when the mixin cannot."""
+        self.ensure_one()
+        activity = self.activity_id.exists()
+        if self.source != 'activity' or not activity:
+            return False
+        record = self._agent_target_record()
+        if not record or hasattr(record, '_agent_post') or not hasattr(record, 'message_post'):
+            return False
+        body = Markup(_('<p>Agent <b>%s</b> failed activity <b>%s</b>.</p><p>%s</p>')) % (
+            escape(self.agent_id.display_name),
+            escape(activity.display_name),
+            escape(self.error_message or ''),
+        )
+        return record.sudo().message_post(body=body, subtype_xmlid='mail.mt_note')
 
     def _create_chat_reply(self, result=None):
         self.ensure_one()
