@@ -137,6 +137,7 @@ UNTRANSLATED_WHITELIST = frozenset(
         'Menu',
         'Message',
         'Mode',
+        'Session',  # fr_FR: la session se llama 'Session' (msgstr == msgid)
         'Model',
         'Module',
         'Name',
@@ -189,7 +190,9 @@ DISTINCT_TERM_PAIRS = (('State', 'Estado'), ('Status', 'Situación'))
 # module is the only disambiguator and these are exempt from the cross-module
 # uniformity check. "Run": noun «Ejecución» (mail_bot pipeline run record) vs
 # button «Ejecutar» (odooclaw_evolution overlay action) — spec §4.2.
-CONTEXT_DEPENDENT_TERMS = frozenset({'Run'})
+# "Check": noun «Verificación» (artifact role: a check that ran) vs button
+# «Comprobar» (odooclaw_evolution overlay action).
+CONTEXT_DEPENDENT_TERMS = frozenset({'Run', 'Check'})
 
 # Words that mark a source string as Spanish. A msgid containing one of these
 # is a defect: en_US is served from the msgid, so a Spanish source ships
