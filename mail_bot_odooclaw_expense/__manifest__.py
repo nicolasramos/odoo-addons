@@ -10,7 +10,7 @@
     'license': 'AGPL-3',
     'depends': ['mail_bot_odooclaw',
     'hr_expense'],
-    'data': ['data/odooclaw_proactive_expense_data.xml'],
+    'data': ['data/odooclaw_pipeline_data.xml', 'data/odooclaw_proactive_expense_data.xml'],
     'installable': True,
     'application': False,
     'auto_install': False,

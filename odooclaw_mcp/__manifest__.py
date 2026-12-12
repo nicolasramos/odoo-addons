@@ -16,6 +16,7 @@ Odoo API key does not open this endpoint.
     'depends': ['base', 'web'],
     'data': [
         'security/ir.model.access.csv',
+        'data/odooclaw_mcp_tools.xml',
         'views/odooclaw_mcp_key_views.xml',
         'views/odooclaw_mcp_tool_views.xml',
         'views/menu.xml',
