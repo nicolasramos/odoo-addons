@@ -1166,3 +1166,159 @@ msgstr "OdooClaw: Reenviar ejecuciones de pipeline perdidas por el motor"
 
 msgid "Uses"
 msgstr "Usa"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "A proof is always applied; it cannot be %s."
+msgstr "Una prueba siempre está aplicada; no puede estar %s."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "A proof must name the change it proves (the change reference is required)."
+msgstr "Una prueba debe nombrar el cambio que demuestra (la referencia del cambio es obligatoria)."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "An artifact must belong to a company."
+msgstr "Un artefacto debe pertenecer a una compañía."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__applied
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Applied"
+msgstr "Aplicado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__proof
+msgid "Apply proof"
+msgstr "Prueba de apply"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
+msgid "Change"
+msgstr "Cambio"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__check
+msgid "Check"
+msgstr "Verificación"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+msgid "Company the artifact belongs to. Artifacts never cross companies."
+msgstr "Compañía a la que pertenece el artefacto. Los artefactos nunca cruzan compañías."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__session_id
+msgid "Engine session this artifact belongs to. The session lives in the gateway, not here, so this is a reference and not a link: Odoo neither creates nor closes sessions."
+msgstr "Sesión del motor a la que pertenece este artefacto. La sesión vive en el gateway, no aquí, así que esto es una referencia y no un enlace: Odoo no crea ni cierra sesiones."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Expire"
+msgstr "Caducar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__expired
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Expired"
+msgstr "Caducado"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "From a change"
+msgstr "De un cambio"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__proof
+msgid "JSON evidence of what was applied (module, version, and rows when the ledger records them). This module stores it and passes it on; it does not interpret it."
+msgstr "Prueba JSON de lo que se aplicó (módulo, versión y filas cuando el registro las anota). Este módulo la guarda y la reenvía; no la interpreta."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
+msgid "Ledger change this artifact came from, when it did."
+msgstr "Cambio del registro del que nació este artefacto, cuando nació de uno."
+
+#. module: mail_bot_odooclaw
+#: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_archive_expired_artifacts_ir_actions_server
+msgid "OdooClaw: Archive expired artifacts"
+msgstr "OdooClaw: Archivar artefactos caducados"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "Only a proposed artifact can be rejected; this one is %s."
+msgstr "Solo un artefacto propuesto puede rechazarse; este está %s."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__proof
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Proof"
+msgstr "Prueba"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__proposed
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Proposed"
+msgstr "Propuesto"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__change
+msgid "Proposed change"
+msgstr "Cambio propuesto"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__document
+msgid "Record the session was working on, when there is one (for example sale.order_21)."
+msgstr "Registro en el que estaba trabajando la sesión, cuando hay uno (por ejemplo sale.order_21)."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Reject"
+msgstr "Rechazar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__rejected
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Rejected"
+msgstr "Rechazado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__artifact_role
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Role"
+msgstr "Rol"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Session"
+msgstr "Sesión"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
+msgid "State changed at"
+msgstr "Estado cambiado el"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__artifact_role
+msgid "What the artifact means in the flow: a document, a change still to be approved, a check that ran, or the proof of what was applied. Independent of the artifact type."
+msgstr "Qué representa el artefacto en el flujo: un documento, un cambio aún por aprobar, una verificación ejecutada o la prueba de lo que se aplicó. Independiente del tipo de artefacto."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
+msgid "When the state last changed. The retention cron reads this."
+msgstr "Cuándo cambió el estado por última vez. Lo lee el cron de retención."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state
+msgid "Where the artifact stands. Set from the role when not given: a proposal waits for a decision, a document is already delivered."
+msgstr "En qué punto está el artefacto. Se define a partir del rol cuando no se indica: una propuesta espera una decisión, un documento ya se ha entregado."

@@ -13,6 +13,18 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "A proof is always applied; it cannot be %s."
+msgstr "Unha proba sempre está aplicada; non pode estar %s."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "A proof must name the change it proves (the change reference is required)."
+msgstr "Unha proba ten que nomear o cambio que demostra (a referencia do cambio é obrigatoria)."
+
+#. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_pipeline_form
 msgid "A stage rule wins over the area mode. Use it to answer\n                                only while the ticket is open, or to hand a closed\n                                ticket straight to a person."
 msgstr "Unha regra de etapa ten prioridade sobre o modo da área. Úsaa para responder só mentres o ticket estea aberto, ou para pasar directamente un ticket pechado a unha persoa."
@@ -37,6 +49,12 @@ msgid "Allows the OdooClaw technical user to execute ORM calls under the permiss
 msgstr "Permite ao usuario técnico OdooClaw executar chamadas ORM baixo as permisos do usuario Odoo solicitante."
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "An artifact must belong to a company."
+msgstr "Un artefacto ten que pertencer a unha compañía."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_audience__include_inactive
 msgid "An offboarded employee must not receive new messages."
 msgstr "Un empregado saído da empresa non debe recibir novas mensaxes."
@@ -47,6 +65,17 @@ msgstr "Un empregado saído da empresa non debe recibir novas mensaxes."
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__mail_odooclaw_pipeline_stage__mode__auto
 msgid "Answer directly"
 msgstr "Responder directamente"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__applied
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Applied"
+msgstr "Aplicado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__proof
+msgid "Apply proof"
+msgstr "Proba de aplicación"
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_audience_form
@@ -112,6 +141,11 @@ msgid "Audiences"
 msgstr "Públicos"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
+msgid "Change"
+msgstr "Cambio"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__chart
 msgid "Chart"
 msgstr "Gráfico"
@@ -128,6 +162,11 @@ msgid "Chat with OdooClaw"
 msgstr "Conversa con OdooClaw"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__check
+msgid "Check"
+msgstr "Comprobar"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__code
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
 msgid "Code"
@@ -137,6 +176,16 @@ msgstr "Código"
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__tag_list
 msgid "Comma-separated tags to find the artifact later: customer, invoice, q3..."
 msgstr "Etiquetas separadas por comas para atopar o artefacto máis tarde: cliente, factura, q3..."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+msgid "Company the artifact belongs to. Artifacts never cross companies."
+msgstr "Compañía á que pertence o artefacto. Os artefactos nunca pasan dunha compañía a outra."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_res_config_settings
@@ -228,6 +277,8 @@ msgid "Display name of the record at the time of the run, kept as a snapshot so 
 msgstr "Nome de visualización do rexistro no momento da execución, mantido como instantánea para que a historia sobreviva a unha_renameación ou eliminação."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__document
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__document
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__document
 msgid "Document"
 msgstr "Documento"
@@ -263,6 +314,11 @@ msgstr "Thread de correo electrónico"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__enabled
 msgid "Enabled"
 msgstr "Activado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__session_id
+msgid "Engine session this artifact belongs to. The session lives in the gateway, not here, so this is a reference and not a link: Odoo neither creates nor closes sessions."
+msgstr "Sesión do motor á que pertence este artefacto. A sesión vive no gateway, non aquí, así que isto é unha referencia e non unha ligazón: Odoo non crea nin pecha sesións."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__error
@@ -311,6 +367,17 @@ msgid "Exclude these groups"
 msgstr "Excluír estes grupos"
 
 #. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Expire"
+msgstr "Caducar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__expired
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Expired"
+msgstr "Caducado"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__expiry
 msgid "Expiry"
 msgstr "Caducidade"
@@ -329,6 +396,11 @@ msgstr "Fallido"
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__error
 msgid "Failure detail when the run ended in error."
 msgstr "Detalle do fracaso cando a execución terminou en erro."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "From a change"
+msgstr "Dun cambio"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_area__area
@@ -417,6 +489,11 @@ msgid "Internal users only"
 msgstr "Só usuarios internos"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__proof
+msgid "JSON evidence of what was applied (module, version, and rows when the ledger records them). This module stores it and passes it on; it does not interpret it."
+msgstr "Proba JSON do que se aplicou (módulo, versión e filas cando o rexistro as anota). Este módulo gárdaa e pásaa; non a interpreta."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_area__signal_definition
 msgid "JSON object mapping a signal key to the count expression used to build the counters, e.g. {\"my_signal\": {\"model\": \"res.partner\", \"domain\": [[\"active\", \"=\", True]]}}. See the mail_bot_odooclaw_account module for real working examples."
 msgstr "Obxecto JSON mapeando una chave de sinal para a expresión de contaxe usada para construir os contadores, por ex. {\"my_signal\": {\"model\": \"res.partner\", \"domain\": [[\"active\", \"=\", True]]}}. Ver o módulo mail_bot_odooclaw_account para exemplos reais funcionais."
@@ -452,6 +529,11 @@ msgstr "Última actualización en"
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__mode
 msgid "Leave empty to inherit the pipeline's mode."
 msgstr "Deixar baleiro para herdar o modo do pipeline."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
+msgid "Ledger change this artifact came from, when it did."
+msgstr "Cambio do rexistro de onde vén este artefacto, cando vén dun."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_mail_message
@@ -627,6 +709,11 @@ msgid "OdooClaw proactive audience"
 msgstr "Público proactivo OdooClaw"
 
 #. module: mail_bot_odooclaw
+#: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_archive_expired_artifacts_ir_actions_server
+msgid "OdooClaw: Archive expired artifacts"
+msgstr "OdooClaw: Arquivar os artefactos caducados"
+
+#. module: mail_bot_odooclaw
 #: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_cleanup_reply_tokens_ir_actions_server
 msgid "OdooClaw: Clean up expired reply tokens"
 msgstr "OdooClaw: Limpar tokens de resposta caducados"
@@ -651,6 +738,12 @@ msgstr "Un pipeline por área. O modo indica se o bot observa, redacta un borrad
 #: model:ir.model.constraint,message:mail_bot_odooclaw.constraint_mail_odooclaw_pipeline_area_unique
 msgid "One pipeline per area. Use the stage rules for finer behaviour."
 msgstr "Un pipeline por área. Use as regras de etapa para un comportamento máis refinado."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "Only a proposed artifact can be rejected; this one is %s."
+msgstr "Só se pode rexeitar un artefacto proposto; este está %s."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__template_id
@@ -753,9 +846,42 @@ msgid "Process incoming messages"
 msgstr "Procesar mensaxes entrantes"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__proof
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Proof"
+msgstr "Proba"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__proposed
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Proposed"
+msgstr "Proposto"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__change
+msgid "Proposed change"
+msgstr "Cambio proposto"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__mail_odooclaw_pipeline_run__state__queued
 msgid "Queued"
 msgstr "En cola"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__document
+msgid "Record the session was working on, when there is one (for example sale.order_21)."
+msgstr "Rexistro no que traballaba a sesión, cando existe (por exemplo sale.order_21)."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Reject"
+msgstr "Rexeitar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__rejected
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Rejected"
+msgstr "Rexeitado"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__res_id
@@ -777,6 +903,12 @@ msgstr "Restrixir a estas empresas"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__group_ids
 msgid "Restrict to these groups"
 msgstr "Restrixir a estes grupos"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__artifact_role
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Role"
+msgstr "Rol"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__run_ids
@@ -815,6 +947,12 @@ msgstr "Enviado"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__sequence
 msgid "Sequence"
 msgstr "Secuencia"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Session"
+msgstr "Sesión"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_mail__odooclaw_proactive
@@ -880,8 +1018,15 @@ msgstr "Etapas"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__state
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
 msgid "State"
 msgstr "Estado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
+msgid "State changed at"
+msgstr "Estado cambiado o"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
@@ -1048,6 +1193,11 @@ msgid "What the artifact is, in the words of whoever asked for it."
 msgstr "Que é o artefacto, nas palabras de quen o pediu."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__artifact_role
+msgid "What the artifact means in the flow: a document, a change still to be approved, a check that ran, or the proof of what was applied. Independent of the artifact type."
+msgstr "Que representa o artefacto no fluxo: un documento, un cambio aínda por aprobar, unha comprobación executada ou a proba do que se aplicou. Independente do tipo de artefacto."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__attachment_text
 msgid "What the multimodal model read from the images and voice notes of the message: text for a person to check, not a customer field."
 msgstr "O que o modelo multimodal leu das imaxes e notas de voz da mensaxe: texto para unha persoa comprobar, non un campo de cliente."
@@ -1078,6 +1228,11 @@ msgid "When the assistant builds something in a chat (a summary, a table,\n     
 msgstr "Cando o asistente constrúe algo nunha conversa (un resumo, unha táboa, un fragmento), pídeallo que o garda. Chega aquí: nomeado, propiedade súa e buscable."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
+msgid "When the state last changed. The retention cron reads this."
+msgstr "Cando cambiou o estado por última vez. Léoo o cron de retención."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_area__enabled
 msgid "When unchecked, entering this area never triggers a suggestion."
 msgstr "Cando desmarcado, a entrada nesta área nunca activa una suxerencia."
@@ -1086,6 +1241,11 @@ msgstr "Cando desmarcado, a entrada nesta área nunca activa una suxerencia."
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__enabled
 msgid "When unchecked, incoming messages in this area are never processed even if the global switch is on."
 msgstr "Cando desmarcado, as mensaxes entrantes nesta área nunca se procesan mesmo se o interruptor global está activo."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state
+msgid "Where the artifact stands. Set from the role when not given: a proposal waits for a decision, a document is already delivered."
+msgstr "En que punto está o artefacto. Defínese a partir do rol cando non se indica: unha proposta agarda unha decisión, un documento xa se entregou."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__escalate_user_id

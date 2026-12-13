@@ -8,3 +8,5 @@ from . import test_pipeline
 from . import test_pipeline_trigger
 from . import test_pipeline_finish
 from . import test_artifact
+from . import test_artifact_lifecycle
+from . import test_artifact_api
