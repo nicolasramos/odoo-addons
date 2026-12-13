@@ -149,6 +149,58 @@ def check_no_forbidden_branding(addon):
                 )
 
 
+def _manifest_mapping(addon):
+    """Return the addon manifest as a dict, parsed without importing Odoo."""
+    path = addon / '__manifest__.py'
+    text = _decode_bytes(_read_bytes(path), path)
+    tree = ast.parse(text, filename=str(path))
+    for node in tree.body:
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Dict):
+            return ast.literal_eval(node.value)
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == '__manifest__'
+            for target in node.targets
+        ):
+            return ast.literal_eval(node.value)
+    raise AssertionError(f'{path} does not define a manifest mapping')
+
+
+MODEL_REF = re.compile(r'ref="([a-z0-9_]+)\.(model_[a-z0-9_.]+)"')
+
+# Present in every database, so referencing their models never needs a dependency.
+ALWAYS_AVAILABLE_MODULES = {'base', 'web'}
+
+
+def check_declared_dependencies(addon):
+    """Check that models referenced from loaded data come from declared modules.
+
+    A `<field ref="sale.model_sale_order"/>` in a file listed under 'data' is
+    resolved while the module is being installed. If 'sale' is not in
+    'depends' the model is not in the registry yet and the install aborts with
+    "External ID not found". Installing the addon together with others that
+    pull those modules hides the defect, so it is checked statically here
+    instead of being left to a shared test database.
+    """
+    manifest = _manifest_mapping(addon)
+    depends = set(manifest.get('depends') or [])
+    undeclared = set()
+    for relative in manifest.get('data') or []:
+        if not relative.endswith('.xml'):
+            continue
+        path = addon / relative
+        if not path.exists():
+            continue
+        content = _decode_bytes(_read_bytes(path), path)
+        for module, model in MODEL_REF.findall(content):
+            if module in ALWAYS_AVAILABLE_MODULES or module == addon.name or module in depends:
+                continue
+            undeclared.add(f'{relative}: ref="{module}.{model}" needs \'{module}\' in depends')
+    if undeclared:
+        raise AssertionError(
+            'undeclared model references: ' + '; '.join(sorted(undeclared))
+        )
+
+
 def main():
     addons = discover_addons()
     if not addons:
@@ -159,6 +211,7 @@ def main():
         check_python(addon)
         check_xml(addon)
         check_access_csv(addon)
+        check_declared_dependencies(addon)
         check_i18n_files(addon)
         check_no_forbidden_branding(addon)
         print(f'{addon.name} static validation passed')
