@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20261123\n"
+"Project-Id-Version: odooclaw_evolution\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 16:59+0000\n"
 "PO-Revision-Date: 2026-12-04 16:59+0000\n"
