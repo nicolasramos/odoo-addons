@@ -27,5 +27,7 @@ jobs:
         run: python3 .github/scripts/validate_i18n.py
       - name: Run i18n gate tests
         run: python3 .github/scripts/test_validate_i18n.py
+      - name: Run addon validator tests
+        run: python3 .github/scripts/test_validate_addon.py
       - name: Run i18n generator tests
         run: python3 .github/scripts/test_generate_i18n_catalogs.py
