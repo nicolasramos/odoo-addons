@@ -15,7 +15,7 @@ Odoo API key does not open this endpoint.
     'website': 'https://nicolasramos.es',
     'depends': ['base', 'web'],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/odooclaw_mcp_key_views.xml',
         'views/odooclaw_mcp_tool_views.xml',
         'views/menu.xml',

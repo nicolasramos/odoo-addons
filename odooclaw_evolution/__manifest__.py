@@ -13,7 +13,7 @@ fields, views, server actions and menus, with logical snapshot and rollback.
     'depends': ['base', 'web', 'mail', 'sale_management'],
     'data': [
         'security/evolution_security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'data/ir_sequence.xml',
         'views/change_views.xml',
         'views/forge_views.xml',

@@ -399,21 +399,21 @@ class TestOdooClawChange(TransactionCase):
         # access rules when the module does not ship a CSV.
         change = self._change('module', self._module_payload(), level='n2')
         normalized = change._ensure_module_acl(change._parse_payload())
-        csv = normalized['files']['security/ir.model.access.csv']
+        csv = normalized['files']['security/ir.access.csv']
         self.assertIn('access_oc_qa_acl_user', csv)
-        self.assertIn('model_oc_qa_acl', csv)
+        self.assertIn('oc.qa.acl', csv)
         manifest = ast.literal_eval(normalized['files']['__manifest__.py'])
-        self.assertIn('security/ir.model.access.csv', manifest['data'])
+        self.assertIn('security/ir.access.csv', manifest['data'])
 
     def test_module_keeps_its_own_acl(self):
-        own = 'id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink\n'
+        own = 'id,name,model_id,group_id/id,operation,domain\n'
         change = self._change(
             'module',
-            self._module_payload({'security/ir.model.access.csv': own}),
+            self._module_payload({'security/ir.access.csv': own}),
             level='n2',
         )
         normalized = change._ensure_module_acl(change._parse_payload())
-        self.assertEqual(normalized['files']['security/ir.model.access.csv'], own)
+        self.assertEqual(normalized['files']['security/ir.access.csv'], own)
 
     def test_module_without_models_needs_no_acl(self):
         payload = {
@@ -428,7 +428,7 @@ class TestOdooClawChange(TransactionCase):
         }
         change = self._change('module', payload, level='n2')
         normalized = change._ensure_module_acl(change._parse_payload())
-        self.assertNotIn('security/ir.model.access.csv', normalized['files'])
+        self.assertNotIn('security/ir.access.csv', normalized['files'])
 
     # An applied change is only as true as the artifact it points at: these
     # tests cover the ledger after someone deletes that artifact outside it.

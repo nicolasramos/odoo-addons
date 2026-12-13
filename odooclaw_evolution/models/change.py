@@ -318,18 +318,18 @@ class OdooClawChange(models.Model):
         return names
 
     def _acl_csv(self, models):
-        rows = ['id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink']
+        rows = ['id,name,model_id,group_id/id,operation,domain']
         for model in sorted(models):
             key = model.replace('.', '_')
             rows.append(
-                'access_%s_user,access %s user,model_%s,base.group_user,1,1,1,1'
-                % (key, model, key)
+                'access_%s_user,access %s user,%s,base.group_user,crud,'
+                % (key, model, model)
             )
         return '\n'.join(rows) + '\n'
 
     def _ensure_module_acl(self, payload):
         files = payload.get('files') or {}
-        acl_rel = 'security/ir.model.access.csv'
+        acl_rel = 'security/ir.access.csv'
         models = self._module_new_models(files)
         if not models or acl_rel in files:
             return payload

@@ -8,7 +8,7 @@
     "depends": ["mail", "base_setup", "odooclaw_mcp"],
     "data": [
         "security/odooclaw_security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/odooclaw_bot_data.xml",
         "data/odooclaw_audience_data.xml",
         "data/odooclaw_cron.xml",
