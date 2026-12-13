@@ -1105,6 +1105,12 @@ msgstr "O pipeline está ativo para %(areas)s mas %(modules)s não está instala
 
 #. module: mail_bot_odooclaw
 #. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "The proof of an applied change is evidence: it cannot be rewritten or erased."
+msgstr "A prova de uma alteração aplicada é evidência: não pode ser reescrita nem apagada."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_pipeline.py:0
 msgid "The record id must be positive, got %(value)s."
 msgstr "O ID do registo deve ser positivo, recebido %(value)s."
