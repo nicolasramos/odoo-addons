@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 {
     "name": "OdooClaw AI Bot - Helpdesk",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "After-Sales",
     "summary": "Helpdesk areas and counters for OdooClaw proactive assistance",
     "author": "Nicolás Ramos",

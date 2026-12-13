@@ -103,7 +103,7 @@ class OdooClawForge(models.Model):
         self._write(module_path, '__manifest__.py', (
             "{\n"
             "    'name': %r,\n"
-            "    'version': '19.0.1.0.0',\n"
+            "    'version': '20.0.1.0.0',\n"
             "    'category': 'Technical',\n"
             "    'summary': %r,\n"
             "    'depends': ['base'],\n"

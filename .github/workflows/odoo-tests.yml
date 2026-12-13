@@ -1,4 +1,4 @@
-name: Odoo 19 Tests
+name: Odoo 20 Tests
 
 on:
   pull_request:
@@ -10,7 +10,7 @@ on:
       - '.github/workflows/odoo-tests.yml'
   push:
     branches:
-      - '19.0'
+      - '20.0'
     paths:
       - 'mail_bot_odooclaw*/**'
       - 'odooclaw_mcp/**'
@@ -57,18 +57,18 @@ jobs:
             odoo-src
             oca-helpdesk
             oca-knowledge
-          key: odoo-19-${{ runner.os }}-${{ hashFiles('.github/workflows/odoo-tests.yml') }}
+          key: odoo-20-${{ runner.os }}-${{ hashFiles('.github/workflows/odoo-tests.yml') }}
 
-      - name: Fetch Odoo 19 and the OCA dependencies
+      - name: Fetch Odoo 20 and the OCA dependencies
         run: |
           if [ ! -d odoo-src/.git ]; then
-            git clone --depth 1 -b 19.0 https://github.com/odoo/odoo.git odoo-src
+            git clone --depth 1 -b 20.0 https://github.com/odoo/odoo.git odoo-src
           fi
           if [ ! -d oca-helpdesk/.git ]; then
-            git clone --depth 1 -b 19.0 https://github.com/OCA/helpdesk.git oca-helpdesk
+            git clone --depth 1 -b 20.0 https://github.com/OCA/helpdesk.git oca-helpdesk
           fi
           if [ ! -d oca-knowledge/.git ]; then
-            git clone --depth 1 -b 19.0 https://github.com/OCA/knowledge.git oca-knowledge
+            git clone --depth 1 -b 20.0 https://github.com/OCA/knowledge.git oca-knowledge
           fi
 
       - name: Install system dependencies

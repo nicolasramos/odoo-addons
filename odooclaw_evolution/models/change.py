@@ -1055,7 +1055,7 @@ class OdooClawChange(models.Model):
             return content
         if not isinstance(manifest, dict):
             return content
-        version = str(manifest.get('version') or '19.0.1.0.0')
+        version = str(manifest.get('version') or '20.0.1.0.0')
         parts = version.split('.')
         try:
             parts[-1] = str(int(parts[-1]) + 1)
