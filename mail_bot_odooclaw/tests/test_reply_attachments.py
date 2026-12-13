@@ -50,9 +50,10 @@ class TestReplyDeliversAttachments(TransactionCase):
     def setUp(self):
         super().setUp()
         self.channel = self.env["discuss.channel"].create({"name": "oc-test"})
+        # Odoo 20 removed ir.attachment.datas; "raw" takes the raw bytes.
         self.attachment = self.env["ir.attachment"].sudo().create({
             "name": "report.txt",
-            "datas": b"cmVwb3J0",  # base64 "report"
+            "raw": b"report",
             "res_model": "discuss.channel",
             "res_id": self.channel.id,
         })

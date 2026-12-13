@@ -60,7 +60,8 @@ class TestArtifact(TransactionCase):
         self.env["odooclaw.artifact"].create(
             {"name": "Table", "artifact_type": "table"}
         )
-        groups = self.env["odooclaw.artifact"].read_group(
-            [], ["artifact_type"], ["artifact_type"]
-        )
-        self.assertTrue(any(g.get("artifact_type") == "table" for g in groups))
+        # Odoo 20: read_group(domain, groupby=(), aggregates=(), ...) — the
+        # third positional argument is AGGREGATES and a bare field name there
+        # raises "Aggregate method is mandatory". Rows are flat tuples.
+        groups = self.env["odooclaw.artifact"].read_group([], ["artifact_type"])
+        self.assertTrue(any(row[0] == "table" for row in groups))
