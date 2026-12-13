@@ -3,7 +3,7 @@
 
 {
     'name': 'OdooClaw AI Bot - Fleet',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Fleet',
     'summary': 'Fleet areas and counters for OdooClaw proactive assistance',
     'author': 'Nicolás Ramos',

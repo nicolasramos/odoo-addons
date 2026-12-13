@@ -8,14 +8,14 @@ server action. Nothing is exposed by default, write tools stay disabled unless
 their record says otherwise, and the key carries its own MCP scope: a normal
 Odoo API key does not open this endpoint.
     """,
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Technical',
     'license': 'LGPL-3',
     'author': 'Nicolás Ramos',
     'website': 'https://nicolasramos.es',
     'depends': ['base', 'web'],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/odooclaw_mcp_key_views.xml',
         'views/odooclaw_mcp_tool_views.xml',
         'views/menu.xml',

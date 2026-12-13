@@ -23,6 +23,16 @@ class TestExpenseAreaCounters(TestAreaCounters):
             employee = self.env["hr.employee"].create({"name": "Expense Owner"})
         return employee
 
+    def _product(self):
+        # Odoo 20's _check_required_fields demands a product on every
+        # non-draft expense. Without it the ValidationError surfaces during
+        # the flush triggered by the counter search, gets swallowed by the
+        # area's degradation and the count silently stays 0.
+        product = self.env["product.product"].search([], limit=1)
+        if not product:
+            product = self.env["product.product"].create({"name": "Counter Item"})
+        return product
+
     def _create_matching(self):
         # A freshly created expense starts in draft: "To Report".
         self.env["hr.expense"].create(
@@ -35,12 +45,13 @@ class TestExpenseAreaCounters(TestAreaCounters):
         )
 
     def _create_non_matching(self):
-        # On 19 `state` is computed from `approval_state`; a submitted expense
-        # is no longer waiting for the employee to report it.
+        # `state` is computed from `approval_state`; a submitted expense is
+        # no longer waiting for the employee to report it (same on 20).
         expense = self.env["hr.expense"].create(
             {
                 "name": "Submitted expense",
                 "employee_id": self._employee().id,
+                "product_id": self._product().id,
                 "total_amount": 100.0,
                 "payment_mode": "own_account",
             }
@@ -63,18 +74,28 @@ class TestExpenseApprovalCounters(TestAreaCounters):
             employee = self.env["hr.employee"].create({"name": "Expense Owner"})
         return employee
 
+    def _product(self):
+        # Odoo 20's _check_required_fields demands a product on every
+        # non-draft expense; see the note in TestExpenseAreaCounters.
+        product = self.env["product.product"].search([], limit=1)
+        if not product:
+            product = self.env["product.product"].create({"name": "Counter Item"})
+        return product
+
     def _new_expense(self):
         return self.env["hr.expense"].create(
             {
                 "name": "Expense",
                 "employee_id": self._employee().id,
+                # harmless on the draft (non-matching) record too
+                "product_id": self._product().id,
                 "total_amount": 50.0,
                 "payment_mode": "own_account",
             }
         )
 
     def _create_matching(self):
-        # On 19 the approval state drives the visible state.
+        # The approval state drives the visible state (same on 20).
         self._new_expense().write({"approval_state": "submitted"})
 
     def _create_non_matching(self):

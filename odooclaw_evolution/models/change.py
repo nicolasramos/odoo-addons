@@ -17,6 +17,22 @@ from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
+
+def _invalidate_metadata_caches(env):
+    """Force ormcache refresh after dynamic field/view/module changes.
+
+    Odoo 20 removed ``Registry.clear_cache()`` (19: odoo/modules/registry.py).
+    ormcache layers are now invalidated by name on the transaction. Sweep the
+    three that hold what this module changes: 'default' (what 19's no-arg
+    ``clear_cache()`` cleared), 'stable' (model/field metadata — what
+    ``ir.model.fields`` invalidates on its own since 20) and 'templates'
+    (views). Unknown names are a no-op, so this stays safe if a layer is
+    ever renamed.
+    """
+    for cache_name in ('default', 'stable', 'templates'):
+        env.transaction.invalidate_ormcache(cache_name)
+
+
 LEVELS = [
     ('n0', 'N0 · Data'),
     ('n1', 'N1 · Metadata'),
@@ -318,18 +334,18 @@ class OdooClawChange(models.Model):
         return names
 
     def _acl_csv(self, models):
-        rows = ['id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink']
+        rows = ['id,name,model_id,group_id/id,operation,domain']
         for model in sorted(models):
             key = model.replace('.', '_')
             rows.append(
-                'access_%s_user,access %s user,model_%s,base.group_user,1,1,1,1'
-                % (key, model, key)
+                'access_%s_user,access %s user,%s,base.group_user,crud,'
+                % (key, model, model)
             )
         return '\n'.join(rows) + '\n'
 
     def _ensure_module_acl(self, payload):
         files = payload.get('files') or {}
-        acl_rel = 'security/ir.model.access.csv'
+        acl_rel = 'security/ir.access.csv'
         models = self._module_new_models(files)
         if not models or acl_rel in files:
             return payload
@@ -592,7 +608,7 @@ class OdooClawChange(models.Model):
             _logger.exception('odooclaw: could not remove the views of a failed apply')
             return
         self.env['ir.ui.view'].flush_model()
-        self.env.registry.clear_cache()
+        _invalidate_metadata_caches(self.env)
 
     def _mark_apply_failed(self, error):
         """Leave the change saying why it failed, so the ledger tells the truth."""
@@ -813,7 +829,7 @@ class OdooClawChange(models.Model):
             'priority': 99,
         })
         self.env['ir.ui.view'].flush_model()
-        self.env.registry.clear_cache()
+        _invalidate_metadata_caches(self.env)
         return new_view
 
     def _apply_view(self, payload, created_views=None):
@@ -837,7 +853,7 @@ class OdooClawChange(models.Model):
             if created_views is not None:
                 created_views.append(view.id)
             self.env['ir.ui.view'].flush_model()
-            self.env.registry.clear_cache()
+            _invalidate_metadata_caches(self.env)
             # A field change auto-places its field after a default anchor. When an
             # explicit view change places the same field, drop that auto view so
             # the field is not rendered twice.
@@ -848,7 +864,7 @@ class OdooClawChange(models.Model):
                 if auto:
                     auto.unlink()
                     self.env['ir.ui.view'].flush_model()
-                    self.env.registry.clear_cache()
+                    _invalidate_metadata_caches(self.env)
         return {'kind': 'view', 'view_id': view.id, 'existed': False}
 
     def _check_view_fields(self, payload):
@@ -1055,7 +1071,7 @@ class OdooClawChange(models.Model):
             return content
         if not isinstance(manifest, dict):
             return content
-        version = str(manifest.get('version') or '19.0.1.0.0')
+        version = str(manifest.get('version') or '20.0.1.0.0')
         parts = version.split('.')
         try:
             parts[-1] = str(int(parts[-1]) + 1)
@@ -1145,7 +1161,7 @@ class OdooClawChange(models.Model):
                 module.button_immediate_upgrade()
         else:
             module.button_immediate_install()
-        self.env.registry.clear_cache()
+        _invalidate_metadata_caches(self.env)
         if module.state != 'installed':
             raise UserError(
                 _('Module %(name)s did not reach the installed state (%(state)s).', name=module_name, state=module.state)
@@ -1181,7 +1197,7 @@ class OdooClawChange(models.Model):
                 view = self.env['ir.ui.view'].sudo().browse(snapshot['view_id']).exists()
                 if view:
                     view.unlink()
-                self.env.registry.clear_cache()
+                _invalidate_metadata_caches(self.env)
             field = self.env['ir.model.fields'].sudo().browse(snapshot['field_id']).exists()
             if field:
                 field.unlink()
@@ -1202,13 +1218,13 @@ class OdooClawChange(models.Model):
             if path and os.path.isdir(path):
                 shutil.rmtree(path)
             self.env['ir.module.module'].update_list()
-            self.env.registry.clear_cache()
+            _invalidate_metadata_caches(self.env)
             return
         if kind == 'view':
             view = self.env['ir.ui.view'].sudo().browse(snapshot['view_id']).exists()
             if view:
                 view.unlink()
-            self.env.registry.clear_cache()
+            _invalidate_metadata_caches(self.env)
             return
         if kind == 'action':
             action = self.env['ir.actions.server'].sudo().browse(snapshot['action_id']).exists()

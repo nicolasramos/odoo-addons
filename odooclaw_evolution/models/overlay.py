@@ -13,7 +13,7 @@ SENSITIVE_MODELS = (
     'ir.model',
     'ir.model.fields',
     'ir.ui.view',
-    'ir.rule',
+    'ir.access',
     'ir.config_parameter',
     'ir.actions.server',
     'ir.module.module',

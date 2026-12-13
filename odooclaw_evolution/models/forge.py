@@ -103,12 +103,12 @@ class OdooClawForge(models.Model):
         self._write(module_path, '__manifest__.py', (
             "{\n"
             "    'name': %r,\n"
-            "    'version': '19.0.1.0.0',\n"
+            "    'version': '20.0.1.0.0',\n"
             "    'category': 'Technical',\n"
             "    'summary': %r,\n"
             "    'depends': ['base'],\n"
             "    'data': [\n"
-            "        'security/ir.model.access.csv',\n"
+            "        'security/ir.access.csv',\n"
             "        'views/%s_views.xml',\n"
             "    ],\n"
             "    'installable': True,\n"
@@ -129,9 +129,9 @@ class OdooClawForge(models.Model):
             "    note = fields.Text()\n"
             "    active = fields.Boolean(default=True)\n"
         ) % (class_name, model, description))
-        self._write(module_path, 'security/ir.model.access.csv', (
-            "id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink\n"
-            "access_%(model)s,access_%(model)s,model_%(model)s,base.group_user,1,1,1,1\n"
+        self._write(module_path, 'security/ir.access.csv', (
+            "id,name,model_id,group_id/id,operation,domain\n"
+            "access_%(model)s,access %(model)s,%(model)s,base.group_user,crud,\n"
         ) % {'model': model})
         self._write(module_path, 'views/%s_views.xml' % xml_root, (
             '<?xml version="1.0" encoding="utf-8"?>\n'

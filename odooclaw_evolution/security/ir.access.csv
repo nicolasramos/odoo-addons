@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_odooclaw_change_user,odooclaw.change user,odooclaw.change,group_odooclaw_evolution_user,crud,
+access_odooclaw_forge_user,odooclaw.forge user,odooclaw.forge,group_odooclaw_evolution_user,crud,
+access_odooclaw_overlay_user,odooclaw.overlay user,odooclaw.overlay,group_odooclaw_evolution_user,crud,
+access_odooclaw_plan_user,odooclaw.plan user,odooclaw.plan,group_odooclaw_evolution_user,crud,
+access_odooclaw_overlay_run_user,odooclaw.overlay.run user,odooclaw.overlay.run,group_odooclaw_evolution_user,crud,

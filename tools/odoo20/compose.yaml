@@ -1,0 +1,52 @@
+# Reproducible Odoo 20 test environment for the OdooClaw modules (NRA-6289).
+#
+# Exact commands, database name and published port: tools/odoo20/README.md.
+#
+# Required variable (export it or put it in a .env file next to this compose
+# file): NRA6289_HOME — the directory holding the three addons clones created
+# by the commands in README.md: odoo-addons (branch 20.0), oca-helpdesk
+# (branch 20.0) and oca-knowledge (branch 20.0). Nothing is hardcoded here.
+
+name: nra6289
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    volumes:
+      - nra6289-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  odoo:
+    image: odoo:20.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "28069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ${NRA6289_HOME:?Set NRA6289_HOME to the directory with the addons clones (see tools/odoo20/README.md)}/odoo-addons:/mnt/addons-odooclaw:ro
+      - ${NRA6289_HOME:?Set NRA6289_HOME to the directory with the addons clones (see tools/odoo20/README.md)}/oca-helpdesk:/mnt/addons-helpdesk:ro
+      - ${NRA6289_HOME:?Set NRA6289_HOME to the directory with the addons clones (see tools/odoo20/README.md)}/oca-knowledge:/mnt/addons-knowledge:ro
+      - nra6289-filestore:/var/lib/odoo
+    # Server mode against the installed database. One-shot commands (clean
+    # install, test suite) override this command with `docker compose run`.
+    command: >-
+      odoo
+      --addons-path=/mnt/addons-odooclaw,/mnt/addons-helpdesk,/mnt/addons-knowledge
+      -d nra6289
+
+volumes:
+  nra6289-pgdata:
+  nra6289-filestore:

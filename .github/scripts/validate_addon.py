@@ -61,27 +61,47 @@ def check_xml(addon):
 
 
 def check_access_csv(addon):
-    """Check that ir.model.access.csv has all required columns and valid permissions."""
-    path = addon / 'security' / 'ir.model.access.csv'
-    if not path.exists():
-        return
-    with path.open(newline='', encoding='utf-8', errors='ignore') as csvfile:
-        rows = list(csv.DictReader(csvfile))
-    if not rows:
-        return
-    required = {
-        'id', 'name', 'model_id:id', 'group_id:id',
-        'perm_read', 'perm_write', 'perm_create', 'perm_unlink',
-    }
-    missing = required - set(rows[0])
-    if missing:
-        raise AssertionError(f'{path} missing columns: {sorted(missing)}')
-    for row in rows:
-        for column in ('perm_read', 'perm_write', 'perm_create', 'perm_unlink'):
-            if row.get(column, '') not in {'0', '1'}:
-                raise AssertionError(
-                    f'{path}: {row.get("id", "unknown")} has invalid {column}={row.get(column, "unknown")}'
-                )
+    """Check that access CSV files have all required columns and valid values.
+
+    Two formats coexist in this repository: the legacy ir.model.access.csv
+    (pre-20.0 branches, kept by modules not ported to 20.0) and the Odoo 20
+    ir.access.csv, whose operations are a subset of 'crud' and which may carry
+    an optional record domain.
+    """
+    legacy = addon / 'security' / 'ir.model.access.csv'
+    if legacy.exists():
+        with legacy.open(newline='', encoding='utf-8', errors='ignore') as csvfile:
+            rows = list(csv.DictReader(csvfile))
+        if rows:
+            required = {
+                'id', 'name', 'model_id:id', 'group_id:id',
+                'perm_read', 'perm_write', 'perm_create', 'perm_unlink',
+            }
+            missing = required - set(rows[0])
+            if missing:
+                raise AssertionError(f'{legacy} missing columns: {sorted(missing)}')
+            for row in rows:
+                for column in ('perm_read', 'perm_write', 'perm_create', 'perm_unlink'):
+                    if row.get(column, '') not in {'0', '1'}:
+                        raise AssertionError(
+                            f'{legacy}: {row.get("id", "unknown")} has invalid {column}={row.get(column, "unknown")}'
+                        )
+
+    modern = addon / 'security' / 'ir.access.csv'
+    if modern.exists():
+        with modern.open(newline='', encoding='utf-8', errors='ignore') as csvfile:
+            rows = list(csv.DictReader(csvfile))
+        if rows:
+            required = {'id', 'name', 'model_id', 'group_id/id', 'operation'}
+            missing = required - set(rows[0])
+            if missing:
+                raise AssertionError(f'{modern} missing columns: {sorted(missing)}')
+            for row in rows:
+                operation = row.get('operation', '')
+                if not operation or len(set(operation)) != len(operation) or set(operation) - set('crud'):
+                    raise AssertionError(
+                        f'{modern}: {row.get("id", "unknown")} has invalid operation={operation!r}'
+                    )
 
 
 def check_i18n_files(addon):
