@@ -17,3 +17,5 @@ jobs:
           python-version: '3.11'
       - name: Validate Odoo addons statically
         run: python3 .github/scripts/validate_addon.py
+      - name: Run addon validator tests
+        run: python3 .github/scripts/test_validate_addon.py
