@@ -96,6 +96,9 @@ class Agent(models.Model):
         help='Queue an execution automatically when a record is assigned to this agent. '
              'Disable it for agents that must only run on demand.',
     )
+    dispatch_on_activity = fields.Boolean(
+        help='Queue an execution when an activity is assigned to the linked user.',
+    )
     user_id = fields.Many2one(
         'res.users',
         string='Linked User',

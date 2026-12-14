@@ -1,0 +1,499 @@
+{
+  "Accounting": {
+    "de_DE": "Buchhaltung",
+    "fr_FR": "Comptabilité",
+    "it_IT": "Contabilità",
+    "pt_PT": "Contabilidade",
+    "pt_BR": "Financeiro",
+    "ca_ES": "Comptabilitat"
+  },
+  "Action": {
+    "de_DE": "Aktion",
+    "fr_FR": "Action",
+    "it_IT": "Azione",
+    "pt_PT": "Ação",
+    "pt_BR": "Ação",
+    "ca_ES": "Acció"
+  },
+  "Actions": {
+    "de_DE": "Aktionen",
+    "fr_FR": "Actions",
+    "it_IT": "Azioni",
+    "pt_PT": "Ações",
+    "pt_BR": "Ações",
+    "ca_ES": "Accions"
+  },
+  "Active": {
+    "de_DE": "Aktiv",
+    "fr_FR": "Actif",
+    "it_IT": "Attivo",
+    "pt_PT": "Ativo",
+    "pt_BR": "Ativo",
+    "ca_ES": "Actiu"
+  },
+  "Apply": {
+    "de_DE": "Anwenden",
+    "fr_FR": "Appliquer",
+    "it_IT": "Applica",
+    "pt_PT": "Aplicar",
+    "pt_BR": "Aplicar",
+    "ca_ES": "Aplica"
+  },
+  "Archived": {
+    "de_DE": "Archiviert",
+    "fr_FR": "Archivé",
+    "it_IT": "In archivio",
+    "pt_PT": "Arquivados",
+    "pt_BR": "Arquivado",
+    "ca_ES": "Arxivat"
+  },
+  "CRM": {
+    "de_DE": "CRM",
+    "fr_FR": "CRM",
+    "it_IT": "CRM",
+    "pt_PT": "CRM",
+    "pt_BR": "CRM",
+    "ca_ES": "CRM"
+  },
+  "Cancel": {
+    "de_DE": "Abbrechen",
+    "fr_FR": "Annuler",
+    "it_IT": "Annulla",
+    "pt_PT": "Cancelar",
+    "pt_BR": "Cancelar",
+    "ca_ES": "Cancel·la",
+    "gl_ES": "Cancelar"
+  },
+  "Check": {
+    "de_DE": "Prüfung",
+    "fr_FR": "Contrôle",
+    "it_IT": "Controlla",
+    "pt_PT": "Cheque",
+    "pt_BR": "Verificação",
+    "ca_ES": "Comprovar"
+  },
+  "Code": {
+    "de_DE": "Code",
+    "fr_FR": "Code",
+    "it_IT": "Codice",
+    "pt_PT": "Código",
+    "pt_BR": "Código",
+    "ca_ES": "Codi"
+  },
+  "Company": {
+    "de_DE": "Unternehmen",
+    "fr_FR": "Société",
+    "it_IT": "Azienda",
+    "pt_PT": "Empresa",
+    "pt_BR": "Empresa",
+    "ca_ES": "Empresa",
+    "gl_ES": "Compañía"
+  },
+  "Config Settings": {
+    "de_DE": "Konfigurationseinstellungen",
+    "fr_FR": "Paramètres de configuration",
+    "it_IT": "Impostazioni di configurazione",
+    "pt_PT": "Definições de Configuração",
+    "pt_BR": "Configurações",
+    "ca_ES": "Paràmetres de configuració"
+  },
+  "Contact": {
+    "de_DE": "Kontakt",
+    "fr_FR": "Contact",
+    "it_IT": "Contatto",
+    "pt_PT": "Contacto",
+    "pt_BR": "Contato",
+    "ca_ES": "Contacte"
+  },
+  "Created by": {
+    "de_DE": "Erstellt von",
+    "fr_FR": "Créé par",
+    "it_IT": "Creato da",
+    "pt_PT": "Criado por",
+    "pt_BR": "Criado por",
+    "ca_ES": "Creat per",
+    "gl_ES": "Creado por"
+  },
+  "Created on": {
+    "de_DE": "Erstellt am",
+    "fr_FR": "Créé le",
+    "it_IT": "Data creazione",
+    "pt_PT": "Criado em",
+    "pt_BR": "Criado em",
+    "ca_ES": "Creat el",
+    "gl_ES": "Creado o"
+  },
+  "Description": {
+    "de_DE": "Beschreibung",
+    "fr_FR": "Description",
+    "it_IT": "Descrizione",
+    "pt_PT": "Descrição",
+    "pt_BR": "Descrição",
+    "ca_ES": "Descripció",
+    "gl_ES": "Descrición"
+  },
+  "Display Name": {
+    "de_DE": "Anzeigename",
+    "fr_FR": "Nom d'affichage",
+    "it_IT": "Nome visualizzato",
+    "pt_PT": "Nome a Exibir",
+    "pt_BR": "Nome exibido",
+    "ca_ES": "Nom mostrat"
+  },
+  "Document": {
+    "de_DE": "Dokument",
+    "fr_FR": "Document",
+    "it_IT": "Documento",
+    "pt_PT": "Documento",
+    "pt_BR": "Documento",
+    "ca_ES": "Document"
+  },
+  "Documents": {
+    "de_DE": "Dokumente",
+    "fr_FR": "Documents",
+    "it_IT": "Documenti",
+    "pt_PT": "Documentos",
+    "pt_BR": "Documentos",
+    "ca_ES": "Documents"
+  },
+  "Error": {
+    "de_DE": "Fehler",
+    "fr_FR": "Erreur",
+    "it_IT": "Errore",
+    "pt_PT": "Erro",
+    "pt_BR": "Erro",
+    "ca_ES": "Error"
+  },
+  "Expenses": {
+    "de_DE": "Spesenabrechnung",
+    "fr_FR": "Charges",
+    "it_IT": "Note spese",
+    "pt_PT": "Despesas",
+    "pt_BR": "Despesas",
+    "ca_ES": "Despeses"
+  },
+  "Failed": {
+    "de_DE": "Fehlgeschlagen",
+    "fr_FR": "Échec",
+    "it_IT": "Non riuscito",
+    "pt_PT": "Falhou",
+    "pt_BR": "Falhou",
+    "ca_ES": "Fallits"
+  },
+  "Failure Count": {
+    "de_DE": "Anzahl Fehler",
+    "fr_FR": "Nombre d'échecs",
+    "it_IT": "Numero errori",
+    "pt_BR": "Contagem de falhas"
+  },
+  "Field": {
+    "de_DE": "Feld",
+    "fr_FR": "Champ",
+    "it_IT": "Campo",
+    "pt_PT": "Campo",
+    "pt_BR": "Campo",
+    "ca_ES": "Camp"
+  },
+  "Fleet": {
+    "de_DE": "Fuhrpark",
+    "fr_FR": "Parc automobile",
+    "it_IT": "Parco veicoli",
+    "pt_PT": "Frota",
+    "pt_BR": "Frota",
+    "ca_ES": "Parc automobilístic"
+  },
+  "Helpdesk": {
+    "de_DE": "Kundendienst",
+    "fr_FR": "Assistance",
+    "it_IT": "Helpdesk",
+    "pt_PT": "Apoio ao Cliente",
+    "pt_BR": "Central de Ajuda",
+    "ca_ES": "Helpdesk"
+  },
+  "Human Resources": {
+    "de_DE": "Personalwesen",
+    "fr_FR": "Ressources humaines",
+    "it_IT": "Risorse umane",
+    "pt_PT": "Recursos Humanos",
+    "pt_BR": "Recursos Humanos",
+    "ca_ES": "Recursos humans"
+  },
+  "ID": {
+    "de_DE": "ID",
+    "fr_FR": "ID",
+    "it_IT": "ID",
+    "pt_PT": "ID",
+    "pt_BR": "ID",
+    "ca_ES": "ID",
+    "gl_ES": "ID"
+  },
+  "Install": {
+    "de_DE": "Installieren",
+    "fr_FR": "Installer",
+    "it_IT": "Installa",
+    "pt_PT": "Instalar",
+    "pt_BR": "Instalar",
+    "ca_ES": "Instal·lar "
+  },
+  "Installed": {
+    "de_DE": "Installiert",
+    "fr_FR": "Installé",
+    "it_IT": "Installato",
+    "pt_PT": "Instalado",
+    "pt_BR": "Instalado",
+    "ca_ES": "Instal·lat"
+  },
+  "Inventory": {
+    "de_DE": "Lager",
+    "fr_FR": "Inventaire",
+    "it_IT": "Magazzino",
+    "pt_PT": "Inventário",
+    "pt_BR": "Inventário",
+    "ca_ES": "Inventari"
+  },
+  "Last Updated by": {
+    "de_DE": "Zuletzt aktualisiert von",
+    "fr_FR": "Mis à jour par",
+    "it_IT": "Ultimo aggiornamento di",
+    "pt_PT": "Última Atualização por",
+    "pt_BR": "Última atualização por",
+    "ca_ES": "Última actualització per",
+    "gl_ES": "Última actualización de"
+  },
+  "Last Updated on": {
+    "de_DE": "Zuletzt aktualisiert am",
+    "fr_FR": "Mis à jour le",
+    "it_IT": "Ultimo aggiornamento il",
+    "pt_PT": "Última Atualização em",
+    "pt_BR": "Última atualização em",
+    "ca_ES": "Última actualització el",
+    "gl_ES": "Última actualización en"
+  },
+  "Level": {
+    "de_DE": "Level",
+    "fr_FR": "Niveau",
+    "it_IT": "Livello",
+    "pt_PT": "Nivel",
+    "pt_BR": "Nível",
+    "ca_ES": "Nivell"
+  },
+  "Log": {
+    "de_DE": "Protokoll",
+    "fr_FR": "Publier",
+    "it_IT": "Log",
+    "pt_PT": "Registo",
+    "pt_BR": "Salvar",
+    "ca_ES": "Registre"
+  },
+  "Menu": {
+    "de_DE": "Menü",
+    "fr_FR": "Menu",
+    "it_IT": "Menù",
+    "pt_PT": "Menu",
+    "pt_BR": "Menu",
+    "ca_ES": "Menú"
+  },
+  "Message": {
+    "de_DE": "Nachricht",
+    "fr_FR": "Message",
+    "it_IT": "Messaggio",
+    "pt_PT": "Mensagem",
+    "pt_BR": "Mensagem",
+    "ca_ES": "Missatge"
+  },
+  "Model": {
+    "de_DE": "Modell",
+    "fr_FR": "Modèle",
+    "it_IT": "Modello",
+    "pt_PT": "Modelo",
+    "pt_BR": "Modelo",
+    "ca_ES": "Model"
+  },
+  "Model Name": {
+    "de_DE": "Modellname",
+    "fr_FR": "Nom de modèle",
+    "it_IT": "Nome modello",
+    "pt_PT": "Nome do Modelo",
+    "pt_BR": "Nome do modelo",
+    "ca_ES": "Nom del model"
+  },
+  "Module": {
+    "de_DE": "Modul",
+    "fr_FR": "Module",
+    "it_IT": "Modulo",
+    "pt_PT": "Módulo",
+    "pt_BR": "Módulo",
+    "ca_ES": "Mòdul"
+  },
+  "Module Name": {
+    "de_DE": "Modulname",
+    "fr_FR": "Nom de module",
+    "it_IT": "Nome modulo",
+    "pt_PT": "Nome do Módulo",
+    "pt_BR": "Nome do módulo",
+    "ca_ES": "Nom del mòdul"
+  },
+  "Name": {
+    "de_DE": "Name",
+    "fr_FR": "Nom",
+    "it_IT": "Nome",
+    "pt_PT": "Nome",
+    "pt_BR": "Nome",
+    "ca_ES": "Nom"
+  },
+  "Notes": {
+    "de_DE": "Notizen",
+    "fr_FR": "Notes",
+    "it_IT": "Note",
+    "pt_PT": "Notas",
+    "pt_BR": "Notas",
+    "ca_ES": "Notes"
+  },
+  "Other": {
+    "de_DE": "Andere",
+    "fr_FR": "Autre",
+    "it_IT": "Altro",
+    "pt_PT": "Outros",
+    "pt_BR": "Outro",
+    "ca_ES": "Altres"
+  },
+  "Owner": {
+    "de_DE": "Besitzer",
+    "fr_FR": "Détenteur",
+    "it_IT": "Proprietario",
+    "pt_PT": "Dono",
+    "pt_BR": "Proprietário",
+    "ca_ES": "Propietari"
+  },
+  "Purchase": {
+    "de_DE": "Einkauf",
+    "fr_FR": "Achats",
+    "it_IT": "Acquisti",
+    "pt_PT": "Compras",
+    "pt_BR": "Compras",
+    "ca_ES": "Compres"
+  },
+  "Reference": {
+    "de_DE": "Referenz",
+    "fr_FR": "Référence",
+    "it_IT": "Riferimento",
+    "pt_PT": "Referência",
+    "pt_BR": "Referência",
+    "ca_ES": "Referència"
+  },
+  "Request": {
+    "de_DE": "Anfrage",
+    "fr_FR": "Demande",
+    "it_IT": "Richiesta",
+    "pt_PT": "Requisição",
+    "pt_BR": "Solicitação",
+    "ca_ES": "Sol·licitud"
+  },
+  "Run": {
+    "de_DE": "Ausführen",
+    "fr_FR": "Exécuter",
+    "it_IT": "Esegui",
+    "pt_PT": "Executar",
+    "pt_BR": "Executar",
+    "ca_ES": "Executa"
+  },
+  "Sales": {
+    "de_DE": "Verkauf",
+    "fr_FR": "Ventes",
+    "it_IT": "Vendite",
+    "pt_PT": "Vendas",
+    "pt_BR": "Vendas",
+    "ca_ES": "Vendes",
+    "gl_ES": "Vendas"
+  },
+  "Sequence": {
+    "de_DE": "Sequenz",
+    "fr_FR": "Séquence",
+    "it_IT": "Sequenza",
+    "pt_PT": "Sequência",
+    "pt_BR": "Sequência",
+    "ca_ES": "Seqüència",
+    "gl_ES": "Secuencia"
+  },
+  "Server action": {
+    "de_DE": "Serveraktion",
+    "fr_FR": "Action de serveur",
+    "it_IT": "Azione server",
+    "pt_PT": "Ação de servidor",
+    "pt_BR": "Ação de servidor",
+    "ca_ES": "Acció de servidor"
+  },
+  "State": {
+    "de_DE": "Bundesland",
+    "fr_FR": "État",
+    "it_IT": "Stato/Provincia",
+    "pt_PT": "Estado",
+    "pt_BR": "Estado",
+    "ca_ES": "Estat"
+  },
+  "Status": {
+    "de_DE": "Status",
+    "fr_FR": "Statut",
+    "it_IT": "Stato",
+    "pt_PT": "Estado",
+    "pt_BR": "Status",
+    "ca_ES": "Estat",
+    "gl_ES": "Estado"
+  },
+  "System Parameter": {
+    "de_DE": "Systemparameter",
+    "fr_FR": "Paramètres système",
+    "it_IT": "Parametro di sistema",
+    "pt_PT": "Parâmetro de Sistema",
+    "pt_BR": "Parâmetro do sistema",
+    "ca_ES": "Paràmetres del sistema"
+  },
+  "Tags": {
+    "de_DE": "Stichwörter",
+    "fr_FR": "Étiquettes",
+    "it_IT": "Etichette",
+    "pt_PT": "Etiquetas",
+    "pt_BR": "Marcadores",
+    "ca_ES": "Etiquetes"
+  },
+  "Type": {
+    "de_DE": "Typ",
+    "fr_FR": "Type",
+    "it_IT": "Tipologia",
+    "pt_PT": "Tipo",
+    "pt_BR": "Tipo",
+    "ca_ES": "Tipus"
+  },
+  "Uninstall": {
+    "de_DE": "Deinstallieren",
+    "fr_FR": "Désinstaller",
+    "it_IT": "Disinstalla",
+    "pt_PT": "Desinstalar",
+    "pt_BR": "Desinstalar",
+    "ca_ES": "Desinstal·lar"
+  },
+  "User": {
+    "de_DE": "Benutzer",
+    "fr_FR": "Utilisateur",
+    "it_IT": "Utente",
+    "pt_PT": "Utilizador",
+    "pt_BR": "Usuário",
+    "ca_ES": "Usuari"
+  },
+  "View": {
+    "de_DE": "Ansicht",
+    "fr_FR": "Vue",
+    "it_IT": "Vista",
+    "pt_PT": "Ver",
+    "pt_BR": "Visualização",
+    "ca_ES": "Vista"
+  },
+  "Views": {
+    "de_DE": "Ansichten",
+    "fr_FR": "Vues",
+    "it_IT": "Viste",
+    "pt_PT": "Vistas",
+    "pt_BR": "Visualizações",
+    "ca_ES": "Vistes"
+  }
+}

@@ -12,3 +12,4 @@ from . import agent_stage_map
 from . import project_task_type
 from . import odoo_agent_mixin
 from . import project_task_inherit
+from . import mail_activity

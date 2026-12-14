@@ -16,13 +16,13 @@ msgstr ""
 #. module: odooclaw_evolution
 #. odoo-javascript
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
-msgid "Abriendo..."
+msgid "Opening..."
 msgstr "Abriendo..."
 
 #. module: odooclaw_evolution
 #. odoo-javascript
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
-msgid "Abrir chat"
+msgid "Open chat"
 msgstr "Abrir chat"
 
 #. module: odooclaw_evolution
@@ -49,9 +49,7 @@ msgstr "Activo"
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/overlay.py:0
 msgid "Active automations on %s: %s. Enable automations to allow it."
-msgstr ""
-"Hay automatizaciones activas en %s: %s. Activa la opción de automatizaciones"
-" para permitirlo."
+msgstr "Hay automatizaciones activas en %s: %s. Activa la opción de automatizaciones para permitirlo."
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__allow_automations
@@ -61,9 +59,7 @@ msgstr "Permitir automatizaciones"
 #. module: odooclaw_evolution
 #: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_overlay__allow_automations
 msgid "Allow writes that can trigger tracked fields or active automations."
-msgstr ""
-"Permite escrituras que pueden disparar campos con seguimiento o "
-"automatizaciones activas."
+msgstr "Permite escrituras que pueden disparar campos con seguimiento o automatizaciones activas."
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__status__applied
@@ -75,7 +71,7 @@ msgstr "Aplicado"
 #. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__applied_at
 msgid "Applied At"
-msgstr "Fecha de aplicación"
+msgstr "Aplicado el"
 
 #. module: odooclaw_evolution
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_form
@@ -95,13 +91,8 @@ msgstr "Hash del artefacto"
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid ""
-"Artifact missing: %(missing)s. Change %(reference)s is marked applied, the "
-"artifact is gone and no payload is stored to apply it again."
-msgstr ""
-"Falta el artefacto: %(missing)s. El cambio %(reference)s está marcado como "
-"aplicado, el artefacto ha desaparecido y no hay carga guardada para volver a"
-" aplicarlo."
+msgid "Artifact missing: %(missing)s. Change %(reference)s is marked applied, the artifact is gone and no payload is stored to apply it again."
+msgstr "Falta el artefacto: %(missing)s. El cambio %(reference)s está marcado como aplicado, el artefacto ha desaparecido y no hay carga guardada para volver a aplicarlo."
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -112,8 +103,7 @@ msgstr "Como máximo %s registros."
 #. module: odooclaw_evolution
 #: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_overlay__user_id
 msgid "Business operations run with this user, never with sudo()."
-msgstr ""
-"Las operaciones de negocio se ejecutan con este usuario, nunca con sudo()."
+msgstr "Las operaciones de negocio se ejecutan con este usuario, nunca con sudo()."
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -122,14 +112,10 @@ msgid "Call to %(name)s is not allowed in generated code (%(file)s)."
 msgstr "No se permite llamar a %(name)s en código generado (%(file)s)."
 
 #. module: odooclaw_evolution
-#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_run_form
-msgid "Cancel"
-msgstr "Cancelar"
-
-#. module: odooclaw_evolution
 #. odoo-javascript
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
-msgid "Cancelar"
+#: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_run_form
+msgid "Cancel"
 msgstr "Cancelar"
 
 #. module: odooclaw_evolution
@@ -155,12 +141,8 @@ msgstr "Ids de registro separados por comas."
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields,help:odooclaw_evolution.field_odooclaw_change__repo_commit
-msgid ""
-"Commit in the bot repository holding the generated module, when a repository"
-" is configured."
-msgstr ""
-"Commit del repositorio del bot que contiene el módulo generado, cuando hay "
-"un repositorio configurado."
+msgid "Commit in the bot repository holding the generated module, when a repository is configured."
+msgstr "Commit del repositorio del bot que contiene el módulo generado, cuando hay un repositorio configurado."
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__company_id
@@ -272,12 +254,8 @@ msgstr "Campo"
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid ""
-"Field %(field)s in %(file)s needs a help text: whoever uses it has to know "
-"what it is for."
-msgstr ""
-"El campo %(field)s de %(file)s necesita un texto de ayuda: quien lo use "
-"tiene que saber para qué sirve."
+msgid "Field %(field)s in %(file)s needs a help text: whoever uses it has to know what it is for."
+msgstr "El campo %(field)s de %(file)s necesita un texto de ayuda: quien lo use tiene que saber para qué sirve."
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -288,23 +266,14 @@ msgstr "El campo %(model)s.%(name)s ya existe."
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid ""
-"Field %(model)s.%(name)s needs a help text: whoever uses it has to know what"
-" it is for. Add it, or turn off \"Require help on created fields\" in the "
-"OdooClaw settings."
-msgstr ""
-"El campo %(model)s.%(name)s necesita un texto de ayuda: quien lo use tiene "
-"que saber para qué sirve. Añádelo o desactiva «Exigir ayuda en los campos "
-"creados» en los ajustes de OdooClaw."
+msgid "Field %(model)s.%(name)s needs a help text: whoever uses it has to know what it is for. Add it, or turn off \"Require help on created fields\" in the OdooClaw settings."
+msgstr "El campo %(model)s.%(name)s necesita un texto de ayuda: quien lo use tiene que saber para qué sirve. Añádelo o desactiva «Exigir ayuda en los campos creados» en los ajustes de OdooClaw."
 
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/overlay.py:0
-msgid ""
-"Field %s is tracked and can post a message. Enable automations to allow it."
-msgstr ""
-"El campo %s tiene seguimiento y puede publicar un mensaje. Activa la opción "
-"de automatizaciones para permitirlo."
+msgid "Field %s is tracked and can post a message. Enable automations to allow it."
+msgstr "El campo %s tiene seguimiento y puede publicar un mensaje. Activa la opción de automatizaciones para permitirlo."
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -467,7 +436,7 @@ msgstr "Último error"
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__write_uid
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__write_uid
 msgid "Last Updated by"
-msgstr "Actualizado por última vez por"
+msgstr "Última actualización por"
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__write_date
@@ -476,7 +445,7 @@ msgstr "Actualizado por última vez por"
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay_run__write_date
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_plan__write_date
 msgid "Last Updated on"
-msgstr "Actualizado por última vez el"
+msgstr "Última actualización el"
 
 #. module: odooclaw_evolution
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_overlay_form
@@ -552,12 +521,8 @@ msgstr "Nombre del modelo"
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/forge.py:0
-msgid ""
-"Model name must start with x_ and use lowercase letters, digits and "
-"underscores."
-msgstr ""
-"El nombre del modelo debe empezar por x_ y usar minúsculas, dígitos y "
-"guiones bajos."
+msgid "Model name must start with x_ and use lowercase letters, digits and underscores."
+msgstr "El nombre del modelo debe empezar por x_ y usar minúsculas, dígitos y guiones bajos."
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -581,8 +546,7 @@ msgstr "El módulo %s ya existe."
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/forge.py:0
 msgid "Module %s not found. Is the workspace in the addons path?"
-msgstr ""
-"No se encontró el módulo %s. ¿Está el espacio de trabajo en el addons path?"
+msgstr "No se encontró el módulo %s. ¿Está el espacio de trabajo en el addons path?"
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -661,12 +625,8 @@ msgstr "N0 · Datos"
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid ""
-"N1 is metadata only. A module change must be N2 (new module) or N3 (existing"
-" module)."
-msgstr ""
-"N1 es solo metadatos. Un cambio de módulo debe ser N2 (módulo nuevo) o N3 "
-"(módulo existente)."
+msgid "N1 is metadata only. A module change must be N2 (new module) or N3 (existing module)."
+msgstr "N1 es solo metadatos. Un cambio de módulo debe ser N2 (módulo nuevo) o N3 (módulo existente)."
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__level__n1
@@ -676,12 +636,8 @@ msgstr "N1 · Metadatos"
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid ""
-"N2 and N3 are for module changes only. Use N1 for field, view, action or "
-"menu changes."
-msgstr ""
-"N2 y N3 son solo para cambios de módulo. Usa N1 para cambios de campo, "
-"vista, acción o menú."
+msgid "N2 and N3 are for module changes only. Use N1 for field, view, action or menu changes."
+msgstr "N2 y N3 son solo para cambios de módulo. Usa N1 para cambios de campo, vista, acción o menú."
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -697,10 +653,8 @@ msgstr "N2 · Módulo nuevo"
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid ""
-"N3 requires target_module: the installed module whose logic is changed."
-msgstr ""
-"N3 requiere target_module: el módulo instalado cuya lógica se modifica."
+msgid "N3 requires target_module: the installed module whose logic is changed."
+msgstr "N3 requiere target_module: el módulo instalado cuya lógica se modifica."
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields.selection,name:odooclaw_evolution.selection__odooclaw_change__level__n3
@@ -724,8 +678,7 @@ msgstr "El nombre %(name)s no está permitido en código generado (%(file)s)."
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
 msgid "No writable private addons path is configured."
-msgstr ""
-"No hay configurada una ruta de addons privada con permiso de escritura."
+msgstr "No hay configurada una ruta de addons privada con permiso de escritura."
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__note
@@ -797,8 +750,7 @@ msgstr "Solo se pueden aplicar los cambios validados."
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/overlay.py:0
 msgid "Operation model must match the request model."
-msgstr ""
-"El modelo de la operación debe coincidir con el modelo de la petición."
+msgstr "El modelo de la operación debe coincidir con el modelo de la petición."
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -851,8 +803,7 @@ msgstr "El overlay está archivado."
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/overlay.py:0
 msgid "Overlay is disabled. Reset it before running again."
-msgstr ""
-"El overlay está desactivado. Restablécelo antes de volver a ejecutarlo."
+msgstr "El overlay está desactivado. Restablécelo antes de volver a ejecutarlo."
 
 #. module: odooclaw_evolution
 #: model:ir.actions.act_window,name:odooclaw_evolution.action_odooclaw_overlay
@@ -932,8 +883,7 @@ msgstr "Reaplicado: faltaba el artefacto anterior (%s)."
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/overlay.py:0
 msgid "Record %s belongs to company %s, not allowed for this user."
-msgstr ""
-"El registro %s pertenece a la compañía %s, no permitida para este usuario."
+msgstr "El registro %s pertenece a la compañía %s, no permitida para este usuario."
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -1086,7 +1036,7 @@ msgstr "Estado"
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_change__status
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_change_search
 msgid "Status"
-msgstr "Estado"
+msgstr "Situación"
 
 #. module: odooclaw_evolution
 #. odoo-python
@@ -1135,12 +1085,8 @@ msgstr "El arch de la vista no es XML válido: %s"
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid ""
-"The view arch references fields that do not exist: %(fields)s. No view was "
-"created."
-msgstr ""
-"El arch de la vista hace referencia a campos que no existen: %(fields)s. No "
-"se creó ninguna vista."
+msgid "The view arch references fields that do not exist: %(fields)s. No view was created."
+msgstr "El arch de la vista hace referencia a campos que no existen: %(fields)s. No se creó ninguna vista."
 
 #. module: odooclaw_evolution
 #: model_terms:ir.ui.view,arch_db:odooclaw_evolution.view_odooclaw_forge_form
@@ -1257,5 +1203,5 @@ msgstr "sudo() no está permitido."
 #. module: odooclaw_evolution
 #. odoo-javascript
 #: code:addons/odooclaw_evolution/static/src/xml/odooclaw_systray.xml:0
-msgid "¿Qué quieres cambiar?"
+msgid "What do you want to change?"
 msgstr "¿Qué quieres cambiar?"

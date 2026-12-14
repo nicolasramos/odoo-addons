@@ -10,7 +10,7 @@
     'license': 'AGPL-3',
     'depends': ['mail_bot_odooclaw',
     'purchase'],
-    'data': ['data/odooclaw_proactive_purchase_data.xml'],
+    'data': ['data/odooclaw_pipeline_data.xml', 'data/odooclaw_proactive_purchase_data.xml'],
     'installable': True,
     'application': False,
     'auto_install': False,

@@ -13,9 +13,10 @@ Odoo API key does not open this endpoint.
     'license': 'LGPL-3',
     'author': 'Nicolás Ramos',
     'website': 'https://nicolasramos.es',
-    'depends': ['base', 'web'],
+    'depends': ['base', 'web', 'sale', 'purchase', 'account', 'product', 'stock'],
     'data': [
         'security/ir.model.access.csv',
+        'data/odooclaw_mcp_tools.xml',
         'views/odooclaw_mcp_key_views.xml',
         'views/odooclaw_mcp_tool_views.xml',
         'views/menu.xml',

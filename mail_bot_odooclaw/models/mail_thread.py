@@ -606,8 +606,8 @@ class MailThread(models.AbstractModel):
             bot_user
         ).sudo().message_post(
             body=_(
-                "Sugerencias activadas. Te avisaré cuando vea algo útil en la "
-                "pantalla en la que estés."
+                "Suggestions enabled. I will let you know when I see something "
+                "useful on the screen you are on."
             ),
             author_id=bot_user.partner_id.id,
             message_type="comment",

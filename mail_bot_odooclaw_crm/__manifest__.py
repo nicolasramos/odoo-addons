@@ -10,7 +10,7 @@
     'license': 'AGPL-3',
     'depends': ['mail_bot_odooclaw',
     'crm'],
-    'data': ['data/odooclaw_proactive_crm_data.xml'],
+    'data': ['data/odooclaw_pipeline_data.xml', 'data/odooclaw_proactive_crm_data.xml'],
     'installable': True,
     'application': False,
     'auto_install': False,
