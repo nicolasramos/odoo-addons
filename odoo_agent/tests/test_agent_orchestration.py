@@ -70,6 +70,9 @@ class TestAgentOrchestration(AgentTestMixin):
             'company_id': self.company.id,
         })
 
+        # ``completed`` is not reachable from ``queued``: the execution has to be
+        # started first (single transition table, NRA-5853).
+        execution.action_start()
         execution.action_complete(result='Done.')
 
         self.assertEqual(self.task.stage_id, original_stage)
@@ -90,6 +93,7 @@ class TestAgentOrchestration(AgentTestMixin):
             'company_id': self.company.id,
         })
 
+        execution.action_start()
         execution.action_complete(result='Ready for review.')
 
         self.assertEqual(self.task.stage_id, review)
@@ -153,6 +157,7 @@ class TestAgentOrchestration(AgentTestMixin):
             'company_id': self.company.id,
         })
 
+        execution.action_start()
         execution.action_complete(result='Done.')
 
         self.assertEqual(task.stage_id, stage)
@@ -227,11 +232,14 @@ class TestAgentOrchestration(AgentTestMixin):
             'company_id': self.company.id,
         })
 
+        execution.action_start()
         execution.action_complete(result='First.')
+        completed_at = execution.completed_at
         messages = len(self.task.message_ids)
         execution.action_complete(result='Second.')
 
         self.assertEqual(execution.result, 'First.')
+        self.assertEqual(execution.completed_at, completed_at)
         self.assertEqual(len(self.task.message_ids), messages)
 
     # ------------------------------------------------------------------

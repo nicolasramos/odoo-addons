@@ -88,6 +88,9 @@ class TestAgentExecution(AgentTestMixin):
         })
         message.execution_id = execution.id
 
+        # ``completed`` is not reachable from ``queued``: start the execution first
+        # (single transition table, NRA-5853).
+        execution.action_start()
         execution.action_complete(result='Runtime answer.')
 
         agent_reply = self.env['odoo.agent.chat.message'].search([
@@ -170,6 +173,7 @@ class TestAgentExecution(AgentTestMixin):
             'company_id': self.company.id,
         })
 
+        execution.action_start()
         execution.action_complete(result='<script>alert("x")</script>')
 
         body = self.task.message_ids[:1].body

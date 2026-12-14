@@ -73,6 +73,8 @@
                         <group>
                             <field name="completed_at" readonly="1"/>
                             <field name="last_heartbeat_at" readonly="1"/>
+                            <field name="lease_until" readonly="1"/>
+                            <field name="claimed_by_runtime_id" readonly="1"/>
                         </group>
                     </group>
                     <notebook>
