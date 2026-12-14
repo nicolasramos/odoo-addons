@@ -202,6 +202,42 @@ class TestAgentOrchestration(AgentTestMixin):
         self.assertEqual(execution.status, 'failed')
         self.assertIn('heartbeat', execution.error_message)
 
+    def test_runtime_lease_matches_what_the_stale_cron_will_enforce(self):
+        # A runtime polling to_runtime_status() must see the exact same
+        # deadline the cron will later act on -- one definition of "stale",
+        # not two that could drift apart.
+        execution = self.env['odoo.agent.execution'].create({
+            'name': 'Leased',
+            'prompt': 'Still running.',
+            'agent_id': self.agent.id,
+            'task_id': self.task.id,
+            'company_id': self.company.id,
+            'timeout_seconds': 60,
+        })
+        execution.action_start()
+        execution.write({'last_heartbeat_at': fields.Datetime.now() - timedelta(seconds=1200)})
+
+        self.assertTrue(execution._runtime_lease_until() < fields.Datetime.now())
+        self.env['odoo.agent.execution']._cron_mark_stale()
+        self.assertEqual(execution.status, 'failed')
+
+    def test_runtime_status_reflects_an_execution_still_within_its_lease(self):
+        execution = self.env['odoo.agent.execution'].create({
+            'name': 'Fresh',
+            'prompt': 'Just started.',
+            'agent_id': self.agent.id,
+            'task_id': self.task.id,
+            'company_id': self.company.id,
+            'timeout_seconds': 60,
+        })
+        execution.action_start()
+
+        status = execution.to_runtime_status()
+
+        self.assertEqual(status['status'], 'running')
+        self.assertFalse(status['cancel_requested'])
+        self.assertTrue(status['lease_until'] > fields.Datetime.to_string(fields.Datetime.now()))
+
     def test_failed_execution_retries_until_the_limit(self):
         self.agent.retry_limit = 1
         execution = self.env['odoo.agent.execution'].create({
