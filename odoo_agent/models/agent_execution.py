@@ -197,7 +197,7 @@ class AgentExecution(models.Model):
     lease_until = fields.Datetime(
         string='Lease Until',
         copy=False,
-        help='Lease expiration time. Runtime must renew before this time or lose the claim.',
+        help='Lease expiration time (naive UTC). The owning runtime renews it with heartbeats while the execution is running. In any other state (e.g. cancel_requested) it is not renewed and the execution cannot be reclaimed: it waits for the runtime acknowledgement or a manual close.',
     )
     claimed_by_runtime_id = fields.Many2one(
         'odoo.agent.runtime',
@@ -801,6 +801,9 @@ class AgentExecution(models.Model):
             'source': self.source,
             'chat_message_id': self.chat_message_id.id if self.chat_message_id else None,
             'timeout_seconds': self.timeout_seconds,
+            # Lease deadline travels with the payload so a daemon can schedule
+            # its renewals against the real value (naive UTC), not its own clock.
+            'lease_until': fields.Datetime.to_string(self.lease_until) if self.lease_until else None,
             'retry_limit': self.retry_limit,
             'project_id': self.project_id.id if self.project_id else None,
             'task_id': self.task_id.id if self.task_id else None,

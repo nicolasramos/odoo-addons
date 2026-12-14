@@ -606,8 +606,8 @@ msgstr "Válido hasta"
 
 #. module: odoo_agent
 #: code:odoo_agent/models/agent_execution.py:200
-msgid "Lease expiration time. Runtime must renew before this time or lose the claim."
-msgstr "Momento de expiración del lease. El runtime debe renovarlo antes de este momento o pierde el reclamo."
+msgid "Lease expiration time (naive UTC). The owning runtime renews it with heartbeats while the execution is running. In any other state (e.g. cancel_requested) it is not renewed and the execution cannot be reclaimed: it waits for the runtime acknowledgement or a manual close."
+msgstr "Momento de expiración del lease (UTC sin zona horaria). El runtime dueño lo renueva con heartbeats mientras la ejecución está en running. En cualquier otro estado (p. ej. cancel_requested) no se renueva y la ejecución no puede volver a reclamarse: espera el ack del runtime o un cierre manual."
 
 #. module: odoo_agent
 #: code:odoo_agent/models/agent_execution.py:204
