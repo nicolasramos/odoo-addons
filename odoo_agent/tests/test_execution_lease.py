@@ -216,6 +216,43 @@ class TestExecutionLease(AgentTestMixin):
 
         self.assertGreater(execution.lease_until, fields.Datetime.now())
 
+    # ------------------------------------------------------------------
+    # Lease visibility (round-2 UX review, NRA-6316)
+    # ------------------------------------------------------------------
+    def test_runtime_payload_exposes_the_lease_deadline(self):
+        """A daemon reading the poll payload must be able to schedule its
+        renewals against the real deadline instead of guessing with its own
+        clock: ``lease_until`` travels with the execution."""
+        execution = self._new_execution('Payload lease deadline')
+
+        queued_payload = execution.to_runtime_payload()
+        self.assertIn('lease_until', queued_payload)
+        self.assertIsNone(queued_payload['lease_until'])
+
+        execution.claim(self.runtime)
+        payload = execution.to_runtime_payload()
+        self.assertEqual(
+            payload['lease_until'],
+            fields.Datetime.to_string(execution.lease_until),
+        )
+
+    def test_cancel_requested_lease_is_neither_renewable_nor_reclaimable(self):
+        """Failure path pinned by the UX review: in ``cancel_requested`` nobody
+        renews the lease and nobody can reclaim the execution. The old field
+        help claimed the runtime "loses the claim"; that never happens."""
+        execution = self._new_execution('Cancel requested lease')
+        execution.claim(self.runtime)
+        execution.action_request_cancel()
+        stale = fields.Datetime.now() - timedelta(seconds=30)
+        execution.write({'lease_until': stale})
+
+        self.assertFalse(execution.extend_lease(self.runtime))
+        execution.invalidate_recordset()
+        self.assertEqual(execution.lease_until, stale)
+
+        with self.assertRaises(ExecutionConflictError):
+            execution.claim(self.runtime)
+
 
 @tagged('post_install', '-at_install')
 class TestExecutionLeaseApi(HttpCase):
@@ -340,3 +377,30 @@ class TestExecutionLeaseApi(HttpCase):
         self.execution.invalidate_recordset()
         self.assertEqual(self.execution.status, 'queued')
         self.assertFalse(self.execution.lease_until)
+
+    def test_poll_claim_response_carries_the_lease_deadline(self):
+        # Round-2 UX review: the daemon that claims through poll must receive
+        # the deadline with the execution, so it can schedule renewals against
+        # it instead of guessing with its own clock.
+        status, payload = self._json_request(
+            '/api/agent/runtime/poll', api_key=self.runtime.api_key, payload={'claim': True})
+        self.assertEqual(status, 200)
+        item = payload['executions'][0]
+        self.assertIn('lease_until', item)
+        self.assertTrue(item['lease_until'])
+
+    def test_status_endpoint_lease_expired_false_when_not_running(self):
+        # Documented combination: ``lease_expired`` is only true for ``running``
+        # rows. A ``cancel_requested`` execution with a past deadline reports
+        # ``lease_expired: false`` — nobody can reclaim it, it waits for ack.
+        self.execution.action_request_cancel()
+        self.execution.write({'lease_until': fields.Datetime.now() - timedelta(seconds=30)})
+
+        status, payload = self._json_request(
+            f'/api/agent/execution/{self.execution.id}/status',
+            api_key=self.runtime.api_key, method='GET')
+
+        self.assertEqual(status, 200)
+        self.assertEqual(payload['status'], 'cancel_requested')
+        self.assertTrue(payload['lease_until'])
+        self.assertFalse(payload['lease_expired'])
