@@ -353,6 +353,29 @@ class TestOdooClawBatch(TransactionCase):
             applied.action_discard()
         self.assertEqual(applied.status, 'applied')
 
+    def test_discard_is_refused_on_a_rolled_back_batch(self):
+        # B1 (Seguridad r2): discarding a completed rollback must not erase
+        # the change<->batch link, must not leave rolled_back_at set on a
+        # discarded batch, and must not orphan the member from the
+        # action_rollback guard. The rollback trail is the ledger's audit.
+        batch = self._batch([self._field_change(name='x_nra6016_rb_disc')])
+        batch.action_apply()
+        batch.action_rollback()
+        self.assertEqual(batch.status, 'rolled_back')
+        members = batch.change_ids
+        rolled_back_at = batch.rolled_back_at
+        self.assertTrue(rolled_back_at, 'the rollback must stamp its date')
+
+        with self.assertRaises(UserError):
+            batch.action_discard()
+
+        # The ledger keeps the audit trail of the rollback intact.
+        self.assertEqual(batch.status, 'rolled_back')
+        self.assertEqual(batch.rolled_back_at, rolled_back_at)
+        for change in members:
+            self.assertEqual(change.batch_id, batch, 'the member stays linked')
+            self.assertEqual(change.status, 'rolled_back')
+
     def test_a_member_of_a_failed_batch_can_join_a_new_batch(self):
         batch = self._failed_batch()
         failed = batch.change_ids.filtered(lambda c: c.status == 'failed')
@@ -622,3 +645,41 @@ class TestOdooClawBatchApi(HttpCase):
         })
         self.assertEqual(detail['status'], 'validated')
         self.assertEqual(detail['batch_id'], created['id'])
+
+    def test_discard_of_a_rolled_back_batch_is_a_structured_error(self):
+        # B1 (Seguridad r2) through the public route: the server guard is as
+        # strong as the Go tool's, which already refuses rolled_back. The
+        # endpoint answers a structured discard_failed and the ledger keeps
+        # the rollback trail (batch rolled_back, member still linked).
+        field = self._propose('field', {
+            'model': 'res.partner', 'name': 'x_nra6016_rbdisc', 'ttype': 'char',
+            'field_description': 'Rolled back then discarded',
+            'help': 'The rollback trail must stay intact.',
+        })
+        created = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'create', 'session_key': 'telegram:6016',
+            'name': 'Rollback trail batch', 'change_ids': [field['id']],
+        })
+        applied = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'apply', 'batch_id': created['id'],
+        })
+        self.assertEqual(applied['status'], 'applied')
+        rolled = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'rollback', 'batch_id': created['id'],
+        })
+        self.assertEqual(rolled['status'], 'rolled_back')
+
+        refused = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'discard', 'batch_id': created['id'],
+        })
+        self.assertEqual(refused.get('apply_error'), 'discard_failed')
+        self.assertIn('rollback', refused.get('message', '').lower())
+
+        detail = self._call('/odooclaw_evolution/api/batch', {
+            'action': 'detail', 'batch_id': created['id'],
+        })
+        self.assertEqual(detail['status'], 'rolled_back')
+        change_detail = self._call('/odooclaw_evolution/api/change', {
+            'action': 'detail', 'change_id': field['id'],
+        })
+        self.assertEqual(change_detail['batch_id'], created['id'])

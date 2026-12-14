@@ -20,6 +20,11 @@ BATCH_KINDS = [
     ('module', 'Single module'),
 ]
 
+# Only these statuses may be discarded: a batch that reached `applied` is
+# rolled back artifact by artifact, and a `rolled_back` batch keeps its
+# members linked as the audit trail of the rollback (B1, Seguridad r2).
+DISCARDABLE_STATUSES = ('draft', 'validated', 'failed')
+
 
 class OdooClawBatch(models.Model):
     """A set of changes applied as one unit and rolled back as one unit.
@@ -223,15 +228,27 @@ class OdooClawBatch(models.Model):
         batch itself is kept, marked discarded, as the audit trail of the
         failed attempt. Discarding is idempotent: a second call changes
         nothing. An applied batch is never discarded — that one is rolled
-        back, artifact by artifact.
+        back, artifact by artifact. A rolled-back batch is never discarded
+        either: its members stay linked to it as the audit trail of the
+        rollback, and releasing them would orphan them from the
+        action_rollback guard (B1, Seguridad r2).
         """
         for batch in self:
             if batch.status == 'discarded':
                 continue
-            if batch.status == 'applied':
+            if batch.status not in DISCARDABLE_STATUSES:
+                if batch.status == 'applied':
+                    raise UserError(_(
+                        'An applied batch is rolled back, not discarded: use '
+                        'the rollback to remove its artifacts.'
+                    ))
+                if batch.status == 'rolled_back':
+                    raise UserError(_(
+                        'A rolled-back batch keeps its changes linked as the '
+                        'audit trail of its rollback: it cannot be discarded.'
+                    ))
                 raise UserError(_(
-                    'An applied batch is rolled back, not discarded: use the '
-                    'rollback to remove its artifacts.'
+                    'Only draft, validated or failed batches can be discarded.'
                 ))
             for change in batch.change_ids:
                 vals = {'batch_id': False, 'batch_sequence': False}

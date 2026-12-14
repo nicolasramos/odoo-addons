@@ -1378,5 +1378,14 @@ msgid "An applied batch is rolled back, not discarded: use the rollback to"
 msgstr "Un lote aplicado se revierte, no se descarta: usa el rollback para eliminar sus artefactos."
 
 #. module: odooclaw_evolution
+msgid "A rolled-back batch keeps its changes linked as the audit trail of"
+" its rollback: it cannot be discarded."
+msgstr "Un lote revertido mantiene sus cambios vinculados como rastro de auditoría de su rollback: no puede descartarse."
+
+#. module: odooclaw_evolution
+msgid "Only draft, validated or failed batches can be discarded."
+msgstr "Solo los lotes en borrador, validados o fallidos pueden descartarse."
+
+#. module: odooclaw_evolution
 msgid "Batch %s failed; the change is free again."
 msgstr "El lote %s falló; el cambio vuelve a estar libre."
