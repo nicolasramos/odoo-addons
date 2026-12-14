@@ -430,6 +430,33 @@ class TestOdooClawChange(TransactionCase):
         normalized = change._ensure_module_acl(change._parse_payload())
         self.assertNotIn('security/ir.access.csv', normalized['files'])
 
+    # The series guard and the generator must not diverge (NRA-6289 r1 UX
+    # blocker): a module change carrying the series of the running Odoo has to
+    # validate, and a manifest from a foreign series has to be refused.
+
+    def test_module_manifest_current_series_passes_validation(self):
+        from odoo.release import series
+
+        files = self._module_files('name = fields.Char(help="Nombre del registro.")')
+        files['__manifest__.py'] = (
+            "{'name': 'Gate', 'version': '%s.1.0.0', "
+            "'depends': ['base'], 'installable': True}" % series
+        )
+        change = self._module_change(files)
+        change.action_validate()
+        self.assertEqual(change.status, "validated")
+
+    def test_module_manifest_foreign_series_is_refused(self):
+        files = self._module_files('name = fields.Char(help="Nombre del registro.")')
+        files['__manifest__.py'] = (
+            "{'name': 'Gate', 'version': '18.0.1.0.0', "
+            "'depends': ['base'], 'installable': True}"
+        )
+        change = self._module_change(files)
+        with self.assertRaises(ValidationError):
+            change.action_validate()
+        self.assertEqual(change.status, "draft")
+
     # An applied change is only as true as the artifact it points at: these
     # tests cover the ledger after someone deletes that artifact outside it.
 
