@@ -4,6 +4,7 @@ from shutil import which
 from unittest import mock, skipUnless
 
 from odoo.exceptions import UserError, ValidationError
+from odoo.release import series as ODOO_SERIES
 from odoo.tests.common import TransactionCase
 
 
@@ -350,7 +351,7 @@ class TestOdooClawChange(TransactionCase):
 
     def _module_files(self, field_line):
         return {
-            "__manifest__.py": "{'name': 'Gate', 'version': '19.0.1.0.0', 'depends': ['base'], 'installable': True}",
+            "__manifest__.py": "{'name': 'Gate', 'version': '%s.1.0.0', 'depends': ['base'], 'installable': True}" % ODOO_SERIES,
             "__init__.py": "from . import models\n",
             "models/__init__.py": "from . import demo\n",
             "models/demo.py": (
@@ -420,8 +421,8 @@ class TestOdooClawChange(TransactionCase):
             'module': 'oc_qa_no_model',
             'files': {
                 '__manifest__.py': (
-                    "{'name': 'QA', 'version': '19.0.1.0.0', "
-                    "'depends': ['base'], 'installable': True}"
+                    "{'name': 'QA', 'version': '%s.1.0.0', "
+                    "'depends': ['base'], 'installable': True}" % ODOO_SERIES
                 ),
                 '__init__.py': '',
             },
@@ -435,12 +436,10 @@ class TestOdooClawChange(TransactionCase):
     # validate, and a manifest from a foreign series has to be refused.
 
     def test_module_manifest_current_series_passes_validation(self):
-        from odoo.release import series
-
         files = self._module_files('name = fields.Char(help="Nombre del registro.")')
         files['__manifest__.py'] = (
             "{'name': 'Gate', 'version': '%s.1.0.0', "
-            "'depends': ['base'], 'installable': True}" % series
+            "'depends': ['base'], 'installable': True}" % ODOO_SERIES
         )
         change = self._module_change(files)
         change.action_validate()

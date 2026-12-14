@@ -509,8 +509,8 @@ msgstr "El manifiesto debe ser un dict."
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid "Manifest version must start with 19.0."
-msgstr "La versión del manifiesto debe empezar por 19.0."
+msgid "Manifest version must start with %s."
+msgstr "La versión del manifiesto debe empezar por %s."
 
 #. module: odooclaw_evolution
 #: model:ir.model.fields,field_description:odooclaw_evolution.field_odooclaw_overlay__max_failures

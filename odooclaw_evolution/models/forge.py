@@ -4,6 +4,7 @@ import shutil
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.release import series as ODOO_SERIES
 
 SLUG_RE = re.compile(r'^[a-z][a-z0-9_]{2,24}$')
 MODEL_RE = re.compile(r'^x_[a-z0-9_]+$')
@@ -100,10 +101,13 @@ class OdooClawForge(models.Model):
         xml_root = 'evo_%s' % module.replace('evo_', '', 1)
 
         self._write(module_path, '__init__.py', 'from . import models\n')
+        # The generated version carries the series of the running Odoo, the
+        # same source change.py validates against: generator and validator can
+        # never diverge again (NRA-6289 r1 UX blocker).
         self._write(module_path, '__manifest__.py', (
             "{\n"
             "    'name': %r,\n"
-            "    'version': '20.0.1.0.0',\n"
+            "    'version': '%s.1.0.0',\n"
             "    'category': 'Technical',\n"
             "    'summary': %r,\n"
             "    'depends': ['base'],\n"
@@ -115,7 +119,7 @@ class OdooClawForge(models.Model):
             "    'auto_install': False,\n"
             "    'license': 'LGPL-3',\n"
             "}\n"
-        ) % (label, description, xml_root))
+        ) % (label, ODOO_SERIES, description, xml_root))
         self._write(module_path, 'models/__init__.py', 'from . import %s\n' % xml_root)
         self._write(module_path, 'models/%s.py' % xml_root, (
             "from odoo import fields, models\n"
