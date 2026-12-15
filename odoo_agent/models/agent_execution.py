@@ -8,6 +8,12 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+# Safety margin added to an execution's own timeout before the heartbeat cron
+# considers it stale (``_cron_mark_stale``). Shared with ``_runtime_lease_until()``
+# so a runtime polling its own lease sees exactly the same deadline the cron
+# will eventually enforce -- one definition of "stale", not two that could drift.
+STALE_MARGIN_SECONDS = 600
+
 
 class AgentExecution(models.Model):
     _name = 'odoo.agent.execution'
@@ -290,19 +296,56 @@ class AgentExecution(models.Model):
         now = fields.Datetime.now()
         stale = self.browse()
         for execution in self.search([('status', '=', 'running')]):
-            margin = 600
-            reference = execution.last_heartbeat_at or execution.started_at or execution.create_date
-            deadline = (execution.timeout_seconds or 0) + margin
-            if reference and reference < now - timedelta(seconds=deadline):
+            lease_until = execution._runtime_lease_until()
+            if lease_until and lease_until < now:
                 stale |= execution
         for execution in stale:
             execution.with_context(agent_no_auto_retry=True).action_fail(
                 error_message=_(
                     'Runtime heartbeat timeout: no activity for more than %(seconds)s seconds.',
-                    seconds=(execution.timeout_seconds or 0) + 600,
+                    seconds=(execution.timeout_seconds or 0) + STALE_MARGIN_SECONDS,
                 )
             )
         return len(stale)
+
+    def _runtime_lease_until(self):
+        """Return the datetime after which this execution is considered stale.
+
+        Same formula ``_cron_mark_stale`` enforces, exposed so a runtime can
+        read its own deadline (``to_runtime_status()``) instead of guessing it
+        independently -- one definition of "stale", read by both sides.
+
+        Only meaningful while ``running``: ``_cron_mark_stale`` only ever
+        calls this on records matching that status (its own search domain),
+        and a lease has no meaning before a command has started or after it
+        has already finished one way or another. ``create_date`` is always
+        set on any persisted record, so without this guard a queued, done or
+        cancelled execution would get a lease that looks real but means
+        nothing -- the earlier version of this method had exactly that bug.
+        """
+        self.ensure_one()
+        if self.status != 'running':
+            return False
+        reference = self.last_heartbeat_at or self.started_at or self.create_date
+        if not reference:
+            return False
+        return reference + timedelta(seconds=(self.timeout_seconds or 0) + STALE_MARGIN_SECONDS)
+
+    def to_runtime_status(self):
+        """Minimal, frequently-polled status payload for a live runtime.
+
+        Deliberately narrow: just enough for a runtime to detect a
+        cancellation request or its own impending staleness while a command
+        is still running, without repeating the heavier ``to_runtime_payload()``
+        (consigns, skills, MCP servers) that does not change mid-execution.
+        """
+        self.ensure_one()
+        lease_until = self._runtime_lease_until()
+        return {
+            'status': self.status,
+            'cancel_requested': self.status == 'cancel_requested',
+            'lease_until': fields.Datetime.to_string(lease_until) if lease_until else None,
+        }
 
     @api.model
     def get_queued_for_runtime(self, runtime, limit=10):

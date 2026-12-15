@@ -52,6 +52,12 @@ class TestAgentRuntimeApi(HttpCase):
         data = json.loads(response.content)
         return response.status_code, data
 
+    def _get_request(self, path, api_key=None):
+        headers = {'X-API-Key': api_key} if api_key else {}
+        response = self.url_open(path, headers=headers)
+        data = json.loads(response.content)
+        return response.status_code, data
+
     def _form_request(self, path, payload=None):
         response = self.url_open(
             path,
@@ -155,6 +161,66 @@ class TestAgentRuntimeApi(HttpCase):
             api_key=self.other_runtime.api_key,
         )
         self.assertEqual(status, 403)
+        self.assertIn('error', payload)
+
+    def test_status_reports_queued_execution(self):
+        status, payload = self._get_request(
+            f'/api/agent/execution/{self.execution.id}/status',
+            api_key=self.runtime.api_key,
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload.get('status'), 'queued')
+        self.assertFalse(payload.get('cancel_requested'))
+        self.assertIsNone(payload.get('lease_until'))
+
+    def test_status_reports_lease_until_once_running(self):
+        self.execution.action_start()
+        status, payload = self._get_request(
+            f'/api/agent/execution/{self.execution.id}/status',
+            api_key=self.runtime.api_key,
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload.get('status'), 'running')
+        self.assertTrue(payload.get('lease_until'))
+
+    def test_status_reports_no_lease_once_completed(self):
+        # A finished execution has create_date/started_at like any other
+        # record: lease_until must still come back empty, not a stale-looking
+        # deadline computed from a command that is no longer running.
+        self.execution.action_start()
+        self.execution.action_complete(result='done')
+        status, payload = self._get_request(
+            f'/api/agent/execution/{self.execution.id}/status',
+            api_key=self.runtime.api_key,
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload.get('status'), 'completed')
+        self.assertIsNone(payload.get('lease_until'))
+
+    def test_status_reports_cancel_requested(self):
+        self.execution.action_start()
+        self.execution.action_request_cancel()
+        status, payload = self._get_request(
+            f'/api/agent/execution/{self.execution.id}/status',
+            api_key=self.runtime.api_key,
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload.get('status'), 'cancel_requested')
+        self.assertTrue(payload.get('cancel_requested'))
+
+    def test_cross_runtime_status_is_denied(self):
+        status, payload = self._get_request(
+            f'/api/agent/execution/{self.execution.id}/status',
+            api_key=self.other_runtime.api_key,
+        )
+        self.assertEqual(status, 403)
+        self.assertIn('error', payload)
+
+    def test_status_requires_a_valid_api_key(self):
+        status, payload = self._get_request(
+            f'/api/agent/execution/{self.execution.id}/status',
+        )
+        self.assertEqual(status, 401)
         self.assertIn('error', payload)
 
     def test_log_requires_message(self):

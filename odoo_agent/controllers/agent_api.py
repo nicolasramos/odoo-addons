@@ -223,6 +223,23 @@ class AgentApiController(http.Controller):
         execution.action_start()
         return self._json_response({'status': 'ok', 'execution_id': execution.id, 'new_status': execution.status})
 
+    @http.route('/api/agent/execution/<int:execution_id>/status', type='http', methods=['GET'], auth='public', csrf=False)
+    def get_execution_status(self, execution_id, **kwargs):
+        """Lightweight, frequently-pollable status: for a runtime to detect a
+        cancellation request or its own impending staleness while a command is
+        still running, without the cost of the heavier payload routes."""
+        runtime = self._authenticate_runtime()
+        if not runtime:
+            return self._error('Invalid API key', status=401, code='invalid_api_key')
+        execution, error = self._get_runtime_execution(runtime, execution_id)
+        if error:
+            return error
+        # No {'status': 'ok', ...} envelope here, unlike this controller's other
+        # routes: the runtime reads 'status' as the execution's own status
+        # (resp.json().get('cancel_requested') directly on the body), not as a
+        # call-succeeded flag -- the HTTP status code already carries that.
+        return self._json_response(execution.to_runtime_status())
+
     @http.route('/api/agent/execution/<int:execution_id>/log', type='http', methods=['POST'], auth='public', csrf=False)
     def add_execution_log(self, execution_id, **kwargs):
         runtime = self._authenticate_runtime()
