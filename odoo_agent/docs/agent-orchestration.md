@@ -67,6 +67,11 @@ Additional endpoints:
 | `GET /api/agent/execution/{id}/context` | Refresh the record payload during a long run |
 | `GET /api/agent/execution/{id}/attachment/{attachment_id}` | Download an attachment of the record |
 | `POST /api/agent/execution/{id}/message` | Post a progress message in the record chatter |
+| `GET /api/agent/execution/{id}/status` | Poll execution status, cancellation request and lease deadline |
+
+`/status` is the only route that answers without the `{'status': 'ok', ...}`
+envelope of the others: there, `status` carries the execution's own state, so a
+client reads `cancel_requested` and `lease_until` straight from the body.
 
 ## 5. Mentions in the chatter
 
