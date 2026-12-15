@@ -562,7 +562,8 @@ class AgentExecution(models.Model):
             body = task_message if isinstance(task_message, Markup) else escape(task_message)
             if self.result and not self.env.context.get('agent_activity_closed'):
                 body += Markup('<p><b>Result:</b></p><pre style="white-space:pre-wrap">%s</pre>') % escape(self.result)
-            record._agent_post(body, subject=_('Agent execution finished'))
+            author = self.agent_id.user_id.partner_id if self.agent_id.user_id else None
+            record._agent_post(body, subject=_('Agent execution finished'), author=author)
         self._notify_execution_event('execution_updated')
 
     def _close_source_activity(self):

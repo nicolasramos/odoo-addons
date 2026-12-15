@@ -271,6 +271,43 @@ class TestAgentOrchestration(AgentTestMixin):
         self.assertEqual(len(self.task.message_ids), messages)
 
     # ------------------------------------------------------------------
+    # Completion message authorship
+    # ------------------------------------------------------------------
+    def test_completion_message_is_authored_by_the_agent_linked_user(self):
+        agent_user = self.env['res.users'].create({
+            'name': 'Agent Linked User',
+            'login': 'agent-linked-user',
+        })
+        self.agent.user_id = agent_user
+        execution = self.env['odoo.agent.execution'].create({
+            'name': 'Authored',
+            'prompt': 'Run and report.',
+            'agent_id': self.agent.id,
+            'task_id': self.task.id,
+            'company_id': self.company.id,
+        })
+
+        execution.action_complete(result='Done.')
+
+        message = self.task.message_ids.sorted('id')[-1]
+        self.assertEqual(message.author_id, agent_user.partner_id)
+
+    def test_completion_message_falls_back_to_default_author_without_linked_user(self):
+        self.assertFalse(self.agent.user_id)
+        execution = self.env['odoo.agent.execution'].create({
+            'name': 'No linked user',
+            'prompt': 'Run and report.',
+            'agent_id': self.agent.id,
+            'task_id': self.task.id,
+            'company_id': self.company.id,
+        })
+
+        execution.action_complete(result='Done.')
+
+        message = self.task.message_ids.sorted('id')[-1]
+        self.assertEqual(message.author_id, self.env.user.partner_id)
+
+    # ------------------------------------------------------------------
     # Chatter mentions
     # ------------------------------------------------------------------
     def test_chatter_mention_dispatches_the_agent(self):
