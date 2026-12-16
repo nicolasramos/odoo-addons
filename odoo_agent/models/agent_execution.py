@@ -282,7 +282,7 @@ class AgentExecution(models.Model):
             return
         record._agent_post(
             Markup(_('Agent execution queued for <b>%s</b>.')) % escape(self.agent_id.display_name),
-            subject=_('Agent execution queued'),
+            subject=_('Agent execution queued'), agent=self.agent_id,
         )
 
     def _cron_mark_stale(self):
@@ -533,12 +533,12 @@ class AgentExecution(models.Model):
                 escape(self.agent_id.display_name),
                 Markup(', ').join(Markup('<b>%s</b>') % escape(agent.display_name) for agent in children.agent_id),
             )
-            record._agent_post(body, subject=_('Agent delegation created'))
+            record._agent_post(body, subject=_('Agent delegation created'), agent=self.agent_id)
         if record and skipped_agents and hasattr(record, '_agent_post'):
             body = Markup(_('<p>Skipped mentioned agents without runtime: %s.</p>')) % (
                 Markup(', ').join(Markup('<b>%s</b>') % escape(agent.display_name) for agent in skipped_agents)
             )
-            record._agent_post(body, subject=_('Agent delegation skipped'))
+            record._agent_post(body, subject=_('Agent delegation skipped'), agent=self.agent_id)
         return children
 
     def _build_delegated_prompt(self, agent):
@@ -563,7 +563,9 @@ class AgentExecution(models.Model):
             if self.result and not self.env.context.get('agent_activity_closed'):
                 body += Markup('<p><b>Result:</b></p><pre style="white-space:pre-wrap">%s</pre>') % escape(self.result)
             author = self.agent_id.user_id.partner_id if self.agent_id.user_id else None
-            record._agent_post(body, subject=_('Agent execution finished'), author=author)
+            record._agent_post(
+                body, subject=_('Agent execution finished'), author=author, agent=self.agent_id,
+            )
         self._notify_execution_event('execution_updated')
 
     def _close_source_activity(self):

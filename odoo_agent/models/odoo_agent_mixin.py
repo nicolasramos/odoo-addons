@@ -6,8 +6,8 @@ import re
 from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
-from odoo.tools import clean_context, html2plaintext
+from odoo.exceptions import AccessError, UserError
+from odoo.tools import clean_context, formataddr, html2plaintext
 
 _logger = logging.getLogger(__name__)
 
@@ -245,19 +245,62 @@ class AgentMixin(models.AbstractModel):
         )
         self.message_post(body=body, subject=_('Agent mention skipped'), subtype_xmlid='mail.mt_note')
 
-    def _agent_post(self, body, subject=None, author=None):
-        """Post a message in the record chatter without waking agents again."""
+    def _agent_post(self, body, subject=None, author=None, agent=None):
+        """Post a message in the record chatter without waking agents again.
+
+        Posted as ``agent``'s own real Odoo identity via with_user(), never
+        sudo(), whenever a specific agent is identified: being "the agent
+        this message is about" is a business fact, not a substitute for
+        the real native rights posting to this record actually requires --
+        same discipline already applied to the MCP tools of this project.
+        Falls back to sudo() only when no single agent applies (e.g. a
+        delegation summary mentioning several agents at once, where no one
+        agent's rights are the right thing to check).
+
+        An AccessError here is logged and swallowed, not raised: every
+        caller of this method is a side-effect notification on top of
+        already-completed work (an execution finishing, a delegation, a
+        queued notice) -- failing to leave a chatter note must never undo
+        or crash that work.
+        """
         self.ensure_one()
         if not hasattr(self, 'message_post'):
             return None
-        # subtype_xmlid='mail.mt_note': an internal note, never "Send
-        # message" -- the latter tries to email followers, which needs a
-        # resolvable email_from for the author. An agent's own linked
-        # partner has no email configured (nor should it need one).
-        return self.sudo().with_context(agent_skip_mentions=True).message_post(
-            body=body, subject=subject, author_id=author.id if author else None,
-            subtype_xmlid='mail.mt_note',
-        )
+        poster = self.with_user(agent.user_id) if agent and agent.user_id else self.sudo()
+        # mail.thread.message_post() resolves an author/email_from before it
+        # ever looks at subtype_xmlid (_message_compute_author,
+        # raise_on_email=True): with sudo() this never raised (env.su skips
+        # the check), but with_user() exposes it for every agent whose
+        # linked partner has no email -- the common, expected case here.
+        # An explicit email_from (never actually sent anywhere: the subtype
+        # below is always the internal mail.mt_note) avoids that raise
+        # without reintroducing sudo() for the write itself.
+        email_from = self._agent_post_email_from(agent) if agent and agent.user_id else None
+        try:
+            return poster.with_context(agent_skip_mentions=True).message_post(
+                body=body, subject=subject, author_id=author.id if author else None,
+                email_from=email_from, subtype_xmlid='mail.mt_note',
+            )
+        except AccessError:
+            _logger.warning(
+                "Agent %s could not post to %s,%s: real Odoo rights are missing.",
+                agent.display_name if agent else _('(unspecified)'), self._name, self.id,
+            )
+            return None
+
+    def _agent_post_email_from(self, agent):
+        """A non-empty ``email_from`` for ``_agent_post``'s ``message_post()``
+        call, so posting under ``with_user(agent.user_id)`` never raises
+        Odoo's "configure the sender's email address" guard just because the
+        agent's own linked partner has no email -- by this project's own
+        premise, it should not need one. Falls back to a placeholder address
+        built from the agent's own name, never a real mailbox: this value
+        only feeds the stored ``mail.message`` record, nothing is ever
+        actually sent to it (the subtype is always the internal
+        ``mail.mt_note``).
+        """
+        partner = agent.user_id.partner_id
+        return partner.email_formatted or formataddr((partner.name or agent.display_name, 'agent@noreply.invalid'))
 
     # ------------------------------------------------------------------
     # UI helpers

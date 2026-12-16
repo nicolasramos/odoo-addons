@@ -355,7 +355,7 @@ class AgentApiController(http.Controller):
                     escape(execution.agent_id.display_name),
                     escape(content),
                 ),
-                subject=_('Agent progress'),
+                subject=_('Agent progress'), agent=execution.agent_id,
             )
         return self._json_response({'status': 'ok', 'message_id': message.id})
 
