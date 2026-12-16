@@ -177,6 +177,58 @@ class TestAgentExecution(AgentTestMixin):
         self.assertIn('&lt;script&gt;', body)
         self.assertNotIn('<script>alert', body)
 
+    def test_agent_post_uses_the_agent_s_real_odoo_identity(self):
+        # Found by security review: _agent_post always used sudo(),
+        # bypassing whatever real Odoo rights the agent's own user does or
+        # does not have. With a real project.group_project_user granted,
+        # the completion note must still go through as that identity.
+        rightful_user = self.env['res.users'].create({
+            'name': 'Rightful Agent User', 'login': 'rightful-agent-user',
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+            'groups_id': [(4, self.env.ref('project.group_project_user').id)],
+        })
+        self.agent.user_id = rightful_user
+        execution = self.env['odoo.agent.execution'].create({
+            'name': 'Rightful Completion', 'prompt': 'Run.',
+            'agent_id': self.agent.id, 'task_id': self.task.id, 'company_id': self.company.id,
+        })
+
+        execution.action_complete(result='All good.')
+
+        message = self.task.message_ids.filtered(lambda m: 'All good.' in (m.body or ''))
+        self.assertEqual(len(message), 1)
+
+    def test_agent_post_is_silently_skipped_without_real_odoo_rights(self):
+        # Same scenario, but the agent's own user has no project group at
+        # all on a 'followers'-visibility project: real rights are missing,
+        # so the note must not be posted -- and, per _agent_post's own
+        # contract, this must not raise or interrupt the execution's own
+        # completion.
+        restricted_project = self.env['project.project'].create({
+            'name': 'Followers-only Agent Project', 'company_id': self.company.id,
+            'privacy_visibility': 'followers',
+        })
+        restricted_task = self.env['project.task'].with_context(agent_skip_auto_dispatch=True).create({
+            'name': 'Restricted Agent Task', 'project_id': restricted_project.id,
+            'company_id': self.company.id, 'agent_id': self.agent.id,
+        })
+        rightless_user = self.env['res.users'].create({
+            'name': 'Rightless Agent User', 'login': 'rightless-agent-user',
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+        })
+        self.agent.user_id = rightless_user
+        execution = self.env['odoo.agent.execution'].create({
+            'name': 'Rightless Completion', 'prompt': 'Run.',
+            'agent_id': self.agent.id, 'task_id': restricted_task.id, 'company_id': self.company.id,
+        })
+
+        execution.action_complete(result='Should not post.')
+
+        self.assertEqual(execution.status, 'completed')
+        self.assertFalse(
+            restricted_task.message_ids.filtered(lambda m: 'Should not post.' in (m.body or '')),
+        )
+
     def test_prompt_mentions_create_child_executions(self):
         qa_agent = self.env['odoo.agent'].create({
             'name': 'QA Agent',
