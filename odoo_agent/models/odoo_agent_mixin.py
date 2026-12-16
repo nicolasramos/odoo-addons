@@ -232,15 +232,20 @@ class AgentMixin(models.AbstractModel):
         body = Markup(_('<p>Mentioned agents without runtime were skipped: %s.</p>')) % (
             Markup(', ').join(Markup('<b>%s</b>') % escape(agent.display_name) for agent in agents)
         )
-        self.message_post(body=body, subject=_('Agent mention skipped'))
+        self.message_post(body=body, subject=_('Agent mention skipped'), subtype_xmlid='mail.mt_note')
 
     def _agent_post(self, body, subject=None, author=None):
         """Post a message in the record chatter without waking agents again."""
         self.ensure_one()
         if not hasattr(self, 'message_post'):
             return None
+        # subtype_xmlid='mail.mt_note': an internal note, never "Send
+        # message" -- the latter tries to email followers, which needs a
+        # resolvable email_from for the author. An agent's own linked
+        # partner has no email configured (nor should it need one).
         return self.sudo().with_context(agent_skip_mentions=True).message_post(
             body=body, subject=subject, author_id=author.id if author else None,
+            subtype_xmlid='mail.mt_note',
         )
 
     # ------------------------------------------------------------------

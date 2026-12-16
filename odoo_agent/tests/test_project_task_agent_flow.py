@@ -51,6 +51,39 @@ class TestProjectTaskAgentFlow(AgentTestMixin):
         self.assertIn('Check rollback.', legacy_task.description)
         self.assertNotIn('<p>', legacy_task.description)
 
+    def test_legacy_agent_task_completion_posts_an_internal_note(self):
+        # subtype_xmlid='mail.mt_note': "Send message" (the default) tries
+        # to email followers, which needs a resolvable email_from for the
+        # agent's own partner -- it has none, nor should it need one.
+        legacy_task = self.env['odoo.agent.task'].create({
+            'name': 'Legacy Completion Note',
+            'agent_id': self.agent.id,
+            'project_id': self.project.id,
+            'task_id': self.task.id,
+            'company_id': self.company.id,
+        })
+
+        legacy_task.action_complete(result='Done.')
+
+        message = self.task.message_ids.filtered(lambda m: 'completed task' in (m.body or ''))
+        self.assertEqual(len(message), 1)
+        self.assertEqual(message.subtype_id, self.env.ref('mail.mt_note'))
+
+    def test_legacy_agent_task_failure_posts_an_internal_note(self):
+        legacy_task = self.env['odoo.agent.task'].create({
+            'name': 'Legacy Failure Note',
+            'agent_id': self.agent.id,
+            'project_id': self.project.id,
+            'task_id': self.task.id,
+            'company_id': self.company.id,
+        })
+
+        legacy_task.action_fail(error_message='Boom.')
+
+        message = self.task.message_ids.filtered(lambda m: 'failed task' in (m.body or ''))
+        self.assertEqual(len(message), 1)
+        self.assertEqual(message.subtype_id, self.env.ref('mail.mt_note'))
+
     def test_send_to_agent_requires_agent_and_runtime(self):
         task_without_agent = self.env['project.task'].create({
             'name': 'No Agent Task',

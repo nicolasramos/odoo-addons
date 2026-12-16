@@ -172,10 +172,13 @@ class TestAgentExecution(AgentTestMixin):
 
         execution.action_complete(result='<script>alert("x")</script>')
 
-        body = self.task.message_ids[:1].body
-        self.assertIn('<b>Result:</b>', body)
-        self.assertIn('&lt;script&gt;', body)
-        self.assertNotIn('<script>alert', body)
+        message = self.task.message_ids[:1]
+        self.assertIn('<b>Result:</b>', message.body)
+        self.assertIn('&lt;script&gt;', message.body)
+        self.assertNotIn('<script>alert', message.body)
+        # _after_finished -> _agent_post: an internal note, never "Send
+        # message", since the agent's own partner has no email.
+        self.assertEqual(message.subtype_id, self.env.ref('mail.mt_note'))
 
     def test_prompt_mentions_create_child_executions(self):
         qa_agent = self.env['odoo.agent'].create({

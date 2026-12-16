@@ -129,6 +129,7 @@ class AgentTask(models.Model):
                     escape(self.name),
                 ),
                 subject=f'Task completed: {self.name}',
+                subtype_xmlid='mail.mt_note',
             )
 
     def action_fail(self, error_message=None):
@@ -148,6 +149,7 @@ class AgentTask(models.Model):
                     escape(self.name),
                 ),
                 subject=f'Task failed: {self.name}',
+                subtype_xmlid='mail.mt_note',
             )
 
     def _sync_project_task_stage(self):
