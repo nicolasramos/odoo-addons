@@ -6,7 +6,7 @@ import re
 from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools import html2plaintext
 
 _logger = logging.getLogger(__name__)
@@ -234,14 +234,39 @@ class AgentMixin(models.AbstractModel):
         )
         self.message_post(body=body, subject=_('Agent mention skipped'))
 
-    def _agent_post(self, body, subject=None, author=None):
-        """Post a message in the record chatter without waking agents again."""
+    def _agent_post(self, body, subject=None, author=None, agent=None):
+        """Post a message in the record chatter without waking agents again.
+
+        Posted as ``agent``'s own real Odoo identity via with_user(), never
+        sudo(), whenever a specific agent is identified: being "the agent
+        this message is about" is a business fact, not a substitute for
+        the real native rights posting to this record actually requires --
+        same discipline already applied to the MCP tools of this project.
+        Falls back to sudo() only when no single agent applies (e.g. a
+        delegation summary mentioning several agents at once, where no one
+        agent's rights are the right thing to check).
+
+        An AccessError here is logged and swallowed, not raised: every
+        caller of this method is a side-effect notification on top of
+        already-completed work (an execution finishing, a delegation, a
+        queued notice) -- failing to leave a chatter note must never undo
+        or crash that work.
+        """
         self.ensure_one()
         if not hasattr(self, 'message_post'):
             return None
-        return self.sudo().with_context(agent_skip_mentions=True).message_post(
-            body=body, subject=subject, author_id=author.id if author else None,
-        )
+        poster = self.with_user(agent.user_id) if agent and agent.user_id else self.sudo()
+        try:
+            return poster.with_context(agent_skip_mentions=True).message_post(
+                body=body, subject=subject, author_id=author.id if author else None,
+                subtype_xmlid='mail.mt_note',
+            )
+        except AccessError:
+            _logger.warning(
+                "Agent %s could not post to %s,%s: real Odoo rights are missing.",
+                agent.display_name if agent else _('(unspecified)'), self._name, self.id,
+            )
+            return None
 
     # ------------------------------------------------------------------
     # UI helpers
