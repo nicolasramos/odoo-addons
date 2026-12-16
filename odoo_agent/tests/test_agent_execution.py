@@ -232,3 +232,28 @@ class TestAgentExecution(AgentTestMixin):
 
         self.assertIn(qa_agent, child.mentioned_agent_ids)
         self.assertFalse(child.child_ids)
+
+    def test_dispatch_on_assign_is_not_corrupted_by_an_inherited_default_parent_id(self):
+        # Odoo's own "Create sub-task" UI action sets context
+        # default_parent_id=<parent task id> for project.task's own
+        # parent_id. odoo.agent.execution has its own, unrelated parent_id
+        # (the parent execution): without clean_context(), that ambient
+        # default leaks into the execution create() triggered by
+        # dispatch_on_assign, pointing it at a task id that is never a
+        # valid execution id.
+        subtask = self.env['project.task'].with_context(
+            default_parent_id=self.task.id,
+        ).create({
+            'name': 'Sub-task Test',
+            'project_id': self.project.id,
+            'company_id': self.company.id,
+            'agent_id': self.agent.id,
+        })
+
+        execution = self.env['odoo.agent.execution'].search([
+            ('task_id', '=', subtask.id),
+        ])
+
+        self.assertTrue(execution)
+        self.assertFalse(execution.parent_id)
+        self.assertEqual(subtask.parent_id, self.task)
