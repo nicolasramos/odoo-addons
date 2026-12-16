@@ -1,0 +1,2 @@
+# Files or globs allowed to call sudo(), one per line.
+# Everything else is blocking. Keep this list short and justified.
