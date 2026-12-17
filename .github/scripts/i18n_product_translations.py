@@ -2869,6 +2869,15 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "O pipeline está activo para %(areas)s pero %(modules)s non está instalado. Instálelo ou desactive primeiro estas áreas.",
         "gl_ES": "O pipeline está activo para %(areas)s pero %(modules)s non está instalado. Instálelo ou desactive primeiro estas áreas.",
     },
+    "The proof of an applied change is evidence: it cannot be rewritten or erased.": {
+        "de_DE": "Der Nachweis einer angewandten Änderung ist Beweismaterial: er kann nicht überschrieben oder gelöscht werden.",
+        "fr_FR": "La preuve d'une modification appliquée est une pièce à conviction : elle ne peut être réécrite ni effacée.",
+        "it_IT": "La prova di una modifica applicata è evidenza: non può essere riscritta né cancellata.",
+        "pt_PT": "A prova de uma alteração aplicada é evidência: não pode ser reescrita nem apagada.",
+        "pt_BR": "A prova de uma alteração aplicada é evidência: não pode ser reescrita nem apagada.",
+        "ca_ES": "La prova d'un canvi aplicat és evidència: no es pot reescriure ni esborrar.",
+        "gl_ES": "A proba dun cambio aplicado é evidencia: non se pode reescribir nin borrar.",
+    },
     "The record id must be positive, got %(value)s.": {
         "de_DE": "Die Datensatz-ID muss positiv sein, erhalten %(value)s.",
         "fr_FR": "L'identifiant d'enregistrement doit être positif, reçu %(value)s.",

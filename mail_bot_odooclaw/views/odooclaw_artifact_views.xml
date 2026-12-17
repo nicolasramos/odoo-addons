@@ -59,7 +59,7 @@
                         </group>
                     </group>
                     <group string="Proof">
-                        <field name="proof" nolabel="1" colspan="2" />
+                        <field name="proof" nolabel="1" colspan="2" readonly="1" />
                     </group>
                     <field name="content" />
                 </sheet>
