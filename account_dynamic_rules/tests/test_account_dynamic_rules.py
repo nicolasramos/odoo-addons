@@ -67,6 +67,25 @@ class TestAccountDynamicRules(TransactionCase):
             'company_id': self.env.company.id,
         })
 
+        # Payable account: Odoo 14's invoice autocomplete generates a payable
+        # line for vendor bills, and the partner-property lookup returns
+        # property_account_payable_id directly (it does not fall back to an
+        # internal_type search when a partner is set). Without it the payable
+        # line is created with account_id NULL and violates the
+        # check_accountable_required_fields SQL constraint. reconcile is set
+        # explicitly because _onchange_user_type_id (which would set it) does
+        # not run during create().
+        payable_type = self.env.ref('account.data_account_type_payable')
+        self.account_payable = self.env['account.account'].create({
+            'name': 'Payable Account',
+            'code': '400000.TEST',
+            'user_type_id': payable_type.id,
+            'reconcile': True,
+            'company_id': self.env.company.id,
+        })
+        self.partner_a.property_account_payable_id = self.account_payable
+        self.partner_b.property_account_payable_id = self.account_payable
+
         # Initial config for product
         self.product_generic.property_account_expense_id = self.account_start
         self.product_generic.property_account_income_id = self.account_income
@@ -112,7 +131,7 @@ class TestAccountDynamicRules(TransactionCase):
         # Create line with Generic Product and Partner A.
         # Odoo 14 does not derive account_id from the product, so set the default
         # account explicitly; the rule should override it.
-        line = self.env['account.move.line'].create({
+        line = self.env['account.move.line'].with_context(check_move_validity=False).create({
             'move_id': move.id,
             'product_id': self.product_generic.id,
             'account_id': self.account_start.id,
@@ -131,7 +150,7 @@ class TestAccountDynamicRules(TransactionCase):
             'invoice_date': '2026-01-01',
         })
 
-        line = self.env['account.move.line'].create({
+        line = self.env['account.move.line'].with_context(check_move_validity=False).create({
             'move_id': move.id,
             'product_id': self.product_generic.id,
             'account_id': self.account_start.id,
@@ -151,7 +170,7 @@ class TestAccountDynamicRules(TransactionCase):
         })
 
         # Create line with Generic Product
-        line = self.env['account.move.line'].create({
+        line = self.env['account.move.line'].with_context(check_move_validity=False).create({
             'move_id': move.id,
             'product_id': self.product_generic.id,  # Matches Rule 1 Product
             'account_id': self.account_income.id,
@@ -165,7 +184,7 @@ class TestAccountDynamicRules(TransactionCase):
 
     def test_rule_does_not_override_tax_line_account(self):
         """Tax lines (VAT) must keep their own configured tax account."""
-        move = self.env["account.move"].create(
+        move = self.env["account.move"].with_context(check_move_validity=False).create(
             {
                 "move_type": "in_invoice",
                 "partner_id": self.partner_a.id,
@@ -246,7 +265,7 @@ class TestAccountDynamicRules(TransactionCase):
             'partner_id': self.partner_a.id,
             'invoice_date': '2026-01-01',
         })
-        line = self.env['account.move.line'].create({
+        line = self.env['account.move.line'].with_context(check_move_validity=False).create({
             'move_id': move.id,
             'product_id': self.product_generic.id,  # Matches BOTH rules
             'account_id': self.account_start.id,
@@ -286,7 +305,7 @@ class TestAccountDynamicRules(TransactionCase):
                 "invoice_date": "2026-01-01",
             }
         )
-        line = self.env["account.move.line"].create(
+        line = self.env["account.move.line"].with_context(check_move_validity=False).create(
             {
                 "move_id": move.id,
                 "product_id": self.product_generic.id,
@@ -331,7 +350,7 @@ class TestAccountDynamicRules(TransactionCase):
                 "invoice_date": "2026-01-01",
             }
         )
-        line = self.env["account.move.line"].create(
+        line = self.env["account.move.line"].with_context(check_move_validity=False).create(
             {
                 "move_id": move.id,
                 "product_id": self.product_generic.id,
@@ -373,7 +392,7 @@ class TestAccountDynamicRules(TransactionCase):
                 "invoice_date": "2026-01-01",
             }
         )
-        line = self.env["account.move.line"].create(
+        line = self.env["account.move.line"].with_context(check_move_validity=False).create(
             {
                 "move_id": move.id,
                 "product_id": self.product_generic.id,
@@ -397,7 +416,7 @@ class TestAccountDynamicRules(TransactionCase):
             }
         )
 
-        move = self.env["account.move"].create(
+        move = self.env["account.move"].with_context(check_move_validity=False).create(
             {
                 "move_type": "in_invoice",
                 "partner_id": self.partner_a.id,
