@@ -27,7 +27,7 @@
                     name="web_ribbon"
                     title="Archived"
                     bg_color="bg-danger"
-                    invisible="active"
+                    attrs="{'invisible': [('active', '=', True)]}"
                 />
                 <sheet>
                     <group>
@@ -140,7 +140,7 @@
                     <group string="Decision">
                         <field name="decision" nolabel="1" />
                     </group>
-                    <group string="Error" invisible="not error">
+                    <group string="Error" attrs="{'invisible': [('error', '=', False)]}">
                         <field name="error" nolabel="1" />
                     </group>
                 </sheet>

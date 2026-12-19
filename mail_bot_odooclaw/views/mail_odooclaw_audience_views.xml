@@ -27,7 +27,7 @@
                         name="web_ribbon"
                         title="Archived"
                         bg_color="bg-danger"
-                        invisible="active"
+                        attrs="{'invisible': [('active', '=', True)]}"
                     />
                     <group>
                         <group>
