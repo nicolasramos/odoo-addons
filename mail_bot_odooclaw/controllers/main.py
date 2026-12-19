@@ -13,7 +13,7 @@ def _normalize_x2many_ids(value, field_name):
 
     Odoo's ``mail.thread.message_post`` validates ``attachment_ids`` (and
     ``voice_ids``) as a literal list of ints and raises ``ValueError`` on
-    anything else — before the message exists. According to the core 14.0 source:
+    anything else: before the message exists. According to the core 14.0 source:
 
         attachment_ids=[(6, 0, [48341])]  -> ValueError, nothing created
         attachment_ids=[48341]            -> message created, attachment linked
@@ -26,7 +26,7 @@ def _normalize_x2many_ids(value, field_name):
     if value is None:
         return []
 
-    # x2many command form: (6, 0, [ids]) / [6, 0, [ids]] — take the last element.
+    # x2many command form: (6, 0, [ids]) / [6, 0, [ids]]: take the last element.
     if (
         isinstance(value, (list, tuple))
         and len(value) == 3
@@ -98,7 +98,7 @@ class OdooClawController(http.Controller):
             if not message_body and not attachment_ids:
                 raise _error("Missing message or attachments")
 
-            # Validate reply token — ensures this reply was solicited by a human message
+            # Validate reply token: ensures this reply was solicited by a human message
             if not reply_token:
                 raise _error("Missing reply_token", status=401)
             token_valid = (
@@ -141,7 +141,7 @@ class OdooClawController(http.Controller):
             # Perform action as the bot user to circumvent public access rights
             record = request.env[model_name].sudo().browse(res_id)
             if record.exists():
-                # Add @mention to notify the sender — chatter and group channels only
+                # Add @mention to notify the sender: chatter and group channels only
                 sender_partner = (
                     token_valid.message_id.author_id
                     if token_valid.message_id and token_valid.message_id.author_id

@@ -6,9 +6,9 @@ Odoo 14 picks the request class from the Content-Type *before* routing: a body
 sent as ``application/json`` always becomes a ``JsonRequest``. Two consequences
 the 16+ branch does not have:
 
-* a ``type="http"`` route is never reached — ``JsonRequest._call_function``
+* a ``type="http"`` route is never reached: ``JsonRequest._call_function``
   raises ``BadRequest`` because the route declares another type;
-* a ``type="json"`` route cannot choose its status code or body — whatever the
+* a ``type="json"`` route cannot choose its status code or body: whatever the
   controller returns is wrapped in the JSON-RPC envelope and answered with 200.
 
 Our endpoints are called by the OdooClaw engine with ``application/json`` and

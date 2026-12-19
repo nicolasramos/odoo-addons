@@ -7,7 +7,7 @@ These tests verify the two core acceptance criteria:
 2. The message_post override works correctly against a real installation.
 
 Odoo 14 uses `mail.channel` (not `discuss.channel` from 16+) and
-`message_post` is already keyword-only — the override uses **kwargs
+`message_post` is already keyword-only: the override uses **kwargs
 so it passes cleanly through the core.
 """
 

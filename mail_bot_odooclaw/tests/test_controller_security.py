@@ -20,7 +20,7 @@ class TestSecurityHelpers(TransactionCase):
 
     def test_default_deny_no_config(self):
         """Without any config, authorize() should reject the request."""
-        from ..controllers.security import authorize, ResponseCarrier
+        from ..controllers.security import authorize, _abort
 
         with patch("odoo.addons.mail_bot_odooclaw.controllers.security.request",
                         new=MagicMock()) as mock_request:
@@ -30,14 +30,15 @@ class TestSecurityHelpers(TransactionCase):
             )
             mock_request.httprequest.remote_addr = "10.0.0.1"
             mock_request.httprequest.headers.get = lambda key, default="": ""
-            with self.assertRaises(ResponseCarrier) as ctx:
+            with self.assertRaises(Exception) as ctx:
                 authorize()
-            # The reason lives in the carried response body, not in
-            # str(exception).
+            # The reason lives in the response carrier's body, not in
+            # str(exception): authorize() raises the carrier via _abort.
             exc = ctx.exception
-            self.assertIsNotNone(exc.odooclaw_response)
+            self.assertTrue(hasattr(exc, "odooclaw_response") and exc.odooclaw_response is not None,
+                            "authorize() must raise the response carrier")
             body = json.loads(exc.odooclaw_response.data)
-            self.assertEqual(body.get("reason"), "Unauthorized: no security configuration. Set odooclaw.reply_token or odooclaw.allowed_ips")
+            self.assertEqual(body.get("reason"), "Unauthorized: no security configuration. Set odooclaw.reply_token, odooclaw.service_secret or odooclaw.allowed_ips")
 
     def test_ip_allowed_cidr(self):
         """Test that IPs within allowed CIDR ranges pass."""
@@ -117,31 +118,23 @@ class TestSecurityHelpers(TransactionCase):
 
     def test_error_response_sanitized(self):
         """Test that error responses don't leak internals."""
-        from ..controllers.security import json_response
+        from ..controllers.security import error_response, ResponseCarrier
 
-        with patch("odoo.addons.mail_bot_odooclaw.controllers.security.request",
-                   new=MagicMock()) as mock_req:
-            result = json_response(
-                {"status": "error", "reason": "Something went wrong"}, status=500
-            ).odooclaw_response
-        data = json.loads(result.data)
+        with self.assertRaises(ResponseCarrier) as ctx:
+            error_response("Something went wrong", status=500)
+        resp = ctx.exception.odooclaw_response
+        data = json.loads(resp.data)
         self.assertEqual(data["status"], "error")
         self.assertEqual(data["reason"], "Something went wrong")
-        self.assertEqual(result.status_code, 500)
+        self.assertEqual(resp.status_code, 500)
 
     def test_error_response_default_status(self):
-        """Test default status code is 200 for json_response, 401 for _abort."""
-        from ..controllers.security import _abort, ResponseCarrier
+        """Test default status code is 400."""
+        from ..controllers.security import error_response, ResponseCarrier
 
-        with patch("odoo.addons.mail_bot_odooclaw.controllers.security.request",
-                   new=MagicMock()) as mock_req:
-            with self.assertRaises(ResponseCarrier) as ctx:
-                _abort(401, "Bad request")
-            result = ctx.exception.odooclaw_response
-        data = json.loads(result.data)
-        self.assertEqual(data["status"], "error")
-        self.assertEqual(data["reason"], "Bad request")
-        self.assertEqual(result.status_code, 401)
+        with self.assertRaises(ResponseCarrier) as ctx:
+            error_response("Bad request")
+        self.assertEqual(ctx.exception.odooclaw_response.status_code, 400)
 
     def test_authorize_passes_with_token_only(self):
         """authorize() should pass when only token is configured and valid."""
