@@ -7,12 +7,12 @@ import re
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import SavepointCase, TransactionCase, tagged
 from odoo.tools import mute_logger
 
 
 @tagged("post_install", "-at_install")
-class TestPipeline(TransactionCase):
+class TestPipeline(SavepointCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

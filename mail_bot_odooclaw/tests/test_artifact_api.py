@@ -15,11 +15,11 @@ Two things matter here and neither is obvious from the code:
 
 import json
 
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpSavepointCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestArtifactApi(HttpCase):
+class TestArtifactApi(HttpSavepointCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

@@ -11,11 +11,11 @@ too WIDE leaks business figures (unposted invoices, bank lines) to someone
 outside the company: a data leak wearing the costume of a helpful message.
 """
 
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import SavepointCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestOdooclawAudience(TransactionCase):
+class TestOdooclawAudience(SavepointCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

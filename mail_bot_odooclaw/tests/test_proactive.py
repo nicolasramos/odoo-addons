@@ -3,11 +3,11 @@
 
 import json
 
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpSavepointCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestProactive(HttpCase):
+class TestProactive(HttpSavepointCase):
     """Proactive routes: delivery, refusals and the area resolver.
 
     The invariant under test is that proactivity cannot be used to write to a

@@ -81,7 +81,11 @@ class TestReplyDeliversAttachments(TransactionCase):
         Without this, someone could "fix" a later refactor by removing the
         helper and the suite would still be green.
         """
-        with self.assertRaises(ValueError):
+        # Odoo 14 hands attachment_ids straight to browse(), which hashes the
+        # ids, so a raw (6, 0, [...]) command (it carries a list) raises
+        # TypeError there; Odoo 18 rejects the command form earlier with
+        # ValueError. Either way the raw form must not slip through.
+        with self.assertRaises((ValueError, TypeError)):
             self.channel.sudo().message_post(
                 body="raw", attachment_ids=[(6, 0, [self.attachment.id])]
             )

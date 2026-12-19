@@ -5,11 +5,11 @@ import time
 from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import SavepointCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestPipelineTrigger(TransactionCase):
+class TestPipelineTrigger(SavepointCase):
     """A comment on a pipelined record becomes a queued run and one job."""
 
     @classmethod

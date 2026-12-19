@@ -1,11 +1,11 @@
 # Copyright 2026 Nicolás Ramos
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import SavepointCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestPipelineFinish(TransactionCase):
+class TestPipelineFinish(SavepointCase):
     """The run applies the mode it was told to, on the real record."""
 
     @classmethod

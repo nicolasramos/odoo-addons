@@ -17,11 +17,11 @@ Three invariants are under test here, and each one has to survive a plain
 from datetime import timedelta
 
 from odoo import exceptions, fields
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import SavepointCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestArtifactLifecycle(TransactionCase):
+class TestArtifactLifecycle(SavepointCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -243,7 +243,7 @@ class TestArtifactLifecycle(TransactionCase):
             artifact.with_user(self.user_a).unlink()
 
 @tagged("post_install", "-at_install")
-class TestArtifactTranslation(TransactionCase):
+class TestArtifactTranslation(SavepointCase):
     """The new labels are read in Spanish on the server, not in the file.
 
     The check is made through ``fields_get`` with ``lang='es_ES'`` because that
@@ -286,7 +286,7 @@ class TestArtifactTranslation(TransactionCase):
 
 
 @tagged("post_install", "-at_install")
-class TestArtifactViews(TransactionCase):
+class TestArtifactViews(SavepointCase):
     """The list shows the two new axes and the search offers the filters.
 
     Read through ``get_view`` rather than by looking at the XML: a filter

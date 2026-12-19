@@ -3,11 +3,11 @@
 
 from unittest.mock import patch
 
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import SavepointCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestProactiveOptIn(TransactionCase):
+class TestProactiveOptIn(SavepointCase):
     """The invitation asks once; a "sí" in the bot's private chat is the answer.
 
     The opt-in itself lives in the Go engine (it owns the policy, the cooldown
