@@ -7,7 +7,7 @@ from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import html2plaintext
+from odoo.tools import clean_context, html2plaintext
 
 _logger = logging.getLogger(__name__)
 
@@ -169,7 +169,18 @@ class AgentMixin(models.AbstractModel):
             )
             return self.env['odoo.agent.execution']
         vals = self._prepare_agent_execution_vals(agent, prompt=prompt, source=source)
-        return self.env['odoo.agent.execution'].create(vals)
+        # clean_context: this record's own creation may have come from a UI
+        # action carrying its own 'default_<field>' context keys (e.g.
+        # creating a sub-task sets 'default_parent_id' for project.task's
+        # own parent task). Odoo applies 'default_<field>' generically, by
+        # field name, to whatever model create() runs in that context --
+        # odoo.agent.execution has its own, unrelated 'parent_id' (the
+        # parent execution, not a parent task), so an inherited
+        # 'default_parent_id' silently misassigns it to a record that does
+        # not exist, failing the foreign key constraint.
+        return self.env['odoo.agent.execution'].with_context(
+            clean_context(self.env.context),
+        ).create(vals)
 
     def action_send_to_agent(self):
         for record in self:
