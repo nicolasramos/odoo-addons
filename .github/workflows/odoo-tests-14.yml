@@ -34,6 +34,7 @@ on:
     paths:
       - 'mail_bot_odooclaw/**'
       - 'account_dynamic_rules/**'
+      - 'odooclaw_mcp/**'
       - '.github/workflows/odoo-tests-14.yml'
   push:
     branches:
@@ -41,6 +42,7 @@ on:
     paths:
       - 'mail_bot_odooclaw/**'
       - 'account_dynamic_rules/**'
+      - 'odooclaw_mcp/**'
       - '.github/workflows/odoo-tests-14.yml'
   workflow_dispatch:
 
@@ -80,7 +82,7 @@ jobs:
       # Every module whose 14.0 tests must run in this gate, space separated.
       # Adding a module here is all that is needed: the install list, the
       # --test-tags filter and the guard below are all derived from it.
-      ODOO_MODULES: mail_bot_odooclaw account_dynamic_rules
+      ODOO_MODULES: mail_bot_odooclaw account_dynamic_rules odooclaw_mcp
 
     steps:
       - uses: actions/checkout@v4
