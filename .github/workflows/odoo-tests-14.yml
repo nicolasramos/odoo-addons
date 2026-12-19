@@ -4,7 +4,7 @@ name: Odoo 14 Tests
 #
 # Before this file existed, 14.0 only ran Quality (static validation), so a
 # regression in Odoo 14 could land with nothing objecting. This job installs
-# mail_bot_odooclaw on a clean database and runs its 41 test methods.
+# the real 14.0 modules on a clean database and runs their test methods.
 #
 # Why this job does not look like the 18.0 one
 # -------------------------------------------
@@ -26,19 +26,21 @@ name: Odoo 14 Tests
 # odoo_agent on the 14.0 branch declares version 18.0.1.8.0: it is a copy of the
 # 18.0 module sitting on a 14.0 branch, not a port, and it carries 36 test
 # methods written for 18.0. Installing it here would turn #70 into an odoo_agent
-# port, which is separate work (tracked as GitHub #36 for 19.0). Only
-# mail_bot_odooclaw is a real 14.0 module, so only its tests are gated.
+# port, which is separate work (tracked as GitHub #36 for 19.0). Only the real
+# 14.0 modules are gated; see ODOO_MODULES below.
 
 on:
   pull_request:
     paths:
       - 'mail_bot_odooclaw/**'
+      - 'account_dynamic_rules/**'
       - '.github/workflows/odoo-tests-14.yml'
   push:
     branches:
       - '14.0'
     paths:
       - 'mail_bot_odooclaw/**'
+      - 'account_dynamic_rules/**'
       - '.github/workflows/odoo-tests-14.yml'
   workflow_dispatch:
 
@@ -52,8 +54,8 @@ jobs:
     # workflow registry. GitHub indexes a workflow file by path and takes its
     # display name from the default branch (18.0), so a file at odoo-tests.yml
     # is published as "Odoo 18 Tests" even on 14.0. The explicit job name keeps
-    # the gate unambiguous about the version and module regardless of that.
-    name: mail_bot_odooclaw tests (Odoo 14)
+    # the gate unambiguous about the version and the modules it covers.
+    name: Odoo 14 tests (mail_bot_odooclaw, account_dynamic_rules)
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -75,6 +77,10 @@ jobs:
     env:
       ODOO_IMAGE: odoo:14.0
       ODOO_BUILTIN_ADDONS: /usr/lib/python3/dist-packages/odoo/addons
+      # Every module whose 14.0 tests must run in this gate, space separated.
+      # Adding a module here is all that is needed: the install list, the
+      # --test-tags filter and the guard below are all derived from it.
+      ODOO_MODULES: mail_bot_odooclaw account_dynamic_rules
 
     steps:
       - uses: actions/checkout@v4
@@ -92,9 +98,17 @@ jobs:
       # No '#' inside this continued command: a comment line in the middle of a
       # backslash continuation swallows the rest of the flags and odoo starts as
       # an eternal server instead (paid for in NRA-5552).
-      - name: Install mail_bot_odooclaw and run its tests
+      - name: Install the 14.0 modules and run their tests
         run: |
           set -o pipefail
+          MODULES=""
+          TAGS=""
+          for MODULE in $ODOO_MODULES; do
+            MODULES="$MODULES,$MODULE"
+            TAGS="$TAGS,/$MODULE"
+          done
+          MODULES="${MODULES#,}"
+          TAGS="${TAGS#,}"
           docker run --rm --network host \
             -v "$GITHUB_WORKSPACE":/src:ro \
             --entrypoint odoo \
@@ -105,9 +119,9 @@ jobs:
             --db_user=odoo \
             --db_password=odoo \
             -d odoo14_ci \
-            -i mail_bot_odooclaw \
+            -i "$MODULES" \
             --test-enable \
-            --test-tags=/mail_bot_odooclaw \
+            --test-tags="$TAGS" \
             --stop-after-init \
             --without-demo=all \
             --log-level=test 2>&1 | tee odoo-ci-tests.log
@@ -120,7 +134,6 @@ jobs:
         run: |
           fail() { echo "::error::$1"; exit 1; }
           LOG=odoo-ci-tests.log
-          TESTS_DIR="$GITHUB_WORKSPACE/mail_bot_odooclaw/tests"
           [ -f "$LOG" ] || fail "test log '$LOG' does not exist — the test step never wrote it"
           SUMMARY=$(grep -E 'failed, [0-9]+ error\(s\) of [0-9]+ tests' "$LOG" | tail -1 || true)
           if [ -z "$SUMMARY" ]; then
@@ -151,23 +164,32 @@ jobs:
             # red run with no explanation at all.
             DETAILS=$( (grep -oE '(FAIL|ERROR): [A-Za-z0-9_.]+' "$LOG" || true) | sort -u | head -20 | tr '\n' ' ' || true)
             if [ -n "$DETAILS" ]; then
-              fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo -- failing: ${DETAILS}"
+              fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo — failing: ${DETAILS}"
             fi
             fail "$FAILED failure(s) and $ERRORS error(s) reported by odoo (no FAIL:/ERROR: line found in $LOG)"
           fi
           echo "Tests executed: $TOTAL"
-          if ! grep -q 'odoo.addons.mail_bot_odooclaw.tests' "$LOG"; then
-            fail "no mail_bot_odooclaw test appears in the log — the module's tests did not run"
-          fi
-          echo "mail_bot_odooclaw tests were executed."
-          if ! ls "$TESTS_DIR"/test_*.py >/dev/null 2>&1; then
-            fail "no test files found in '$TESTS_DIR'"
-          fi
-          DECLARED=$(cat "$TESTS_DIR"/test_*.py | grep -Ec '^[[:space:]]*def test_' || true)
-          if [ "$DECLARED" -eq 0 ]; then
-            fail "no test methods declared in '$TESTS_DIR'"
-          fi
+          # Every gated module must have actually contributed tests, and the sum of
+          # its declared test methods must equal the executed count. A module that
+          # silently runs zero tests (bad tests/__init__.py, class tagged out) must
+          # fail the gate, not read as green.
+          DECLARED=0
+          for MODULE in $ODOO_MODULES; do
+            if ! grep -q "odoo.addons.$MODULE.tests" "$LOG"; then
+              fail "no $MODULE test appears in the log — the module's tests did not run"
+            fi
+            TESTS_DIR="$GITHUB_WORKSPACE/$MODULE/tests"
+            if ! ls "$TESTS_DIR"/test_*.py >/dev/null 2>&1; then
+              fail "no test files found in '$TESTS_DIR'"
+            fi
+            N=$(cat "$TESTS_DIR"/test_*.py | grep -Ec '^[[:space:]]*def test_' || true)
+            if [ "$N" -eq 0 ]; then
+              fail "no test methods declared in '$TESTS_DIR'"
+            fi
+            DECLARED=$((DECLARED + N))
+            echo "$MODULE: $N declared test method(s)."
+          done
           if [ "$TOTAL" -ne "$DECLARED" ]; then
-            fail "$TOTAL test(s) executed but $DECLARED declared in $TESTS_DIR — a test file is not wired into tests/__init__.py, or a class is tagged out of the run"
+            fail "$TOTAL test(s) executed but $DECLARED declared across $ODOO_MODULES — a test file is not wired into tests/__init__.py, or a class is tagged out of the run"
           fi
           echo "Declared test methods: $DECLARED — matches the executed count."
