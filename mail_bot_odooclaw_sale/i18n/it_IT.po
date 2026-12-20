@@ -1,0 +1,23 @@
+#
+# Translation for mail_bot_odooclaw_sale.
+# This file is distributed under the same license as the mail_bot_odooclaw_sale module.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: mail_bot_odooclaw_sale 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: it_IT\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: mail_bot_odooclaw_sale
+#: model:mail.odooclaw.area,name:mail_bot_odooclaw_sale.area_sales
+msgid "Sales"
+msgstr "Vendite"
+
+#. module: mail_bot_odooclaw_sale
+#: model:mail.odooclaw.area,name:mail_bot_odooclaw_sale.area_sales_crm
+msgid "Sales: CRM"
+msgstr "Vendite: CRM"
