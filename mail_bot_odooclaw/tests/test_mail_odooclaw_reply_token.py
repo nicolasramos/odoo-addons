@@ -51,8 +51,12 @@ class TestMailOdooClawReplyToken(TransactionCase):
         result = self.Token.sudo()._validate("test-uuid-1234", "res.partner", 1)
         self.assertTrue(result)
 
-    def test_validate_single_use(self):
+    def test_validate_is_use_bounded(self):
+        # One answer per human message was not enough: a chat reply and a
+        # pipeline note share the same token. It stays valid for a few uses.
+        self.env["ir.config_parameter"].sudo().set_param("odooclaw.reply_token_max_uses", "2")
         self._make_token()
+        self.assertTrue(self.Token.sudo()._validate("test-uuid-1234", "res.partner", 1))
         self.assertTrue(self.Token.sudo()._validate("test-uuid-1234", "res.partner", 1))
         self.assertFalse(self.Token.sudo()._validate("test-uuid-1234", "res.partner", 1))
 
@@ -78,6 +82,15 @@ class TestMailOdooClawReplyToken(TransactionCase):
         self._make_token(token="expired", offset_seconds=-1)
         self.Token.sudo()._cleanup_expired()
         self.assertFalse(self.Token.sudo().search([("token", "=", "expired")]))
+
+    def test_token_accepts_several_uses(self):
+        """One human message can produce more than one bot answer."""
+        rec = self._make_token()
+        first = self.Token._validate(rec.token, "res.partner", 1)
+        second = self.Token._validate(rec.token, "res.partner", 1)
+        self.assertTrue(first)
+        self.assertTrue(second)
+        self.assertFalse(rec.used)
 
     def test_cleanup_removes_used(self):
         self._make_token(token="used", used=True)
@@ -114,41 +127,41 @@ class TestMailOdooClawReplyToken(TransactionCase):
         mock.env = _EnvProxy()
         return mock
 
-    def _call_controller(self, mock_req):
-        """Run the endpoint and unwrap the response it carries.
-
-        On Odoo 14 the controller raises ``ResponseCarrier`` with the response
-        already built (see ``models/ir_http.py``), so the body lives in the
-        exception instead of in the return value.
-        """
+    def test_controller_no_token_rejected(self):
         from ..controllers.main import OdooClawController
         from ..controllers.security import ResponseCarrier
-
-        with patch("odoo.addons.mail_bot_odooclaw.controllers.main.request", new=mock_req), \
-             patch("odoo.addons.mail_bot_odooclaw.controllers.security.request", new=mock_req):
-            try:
-                OdooClawController.odooclaw_reply.__wrapped__(OdooClawController())
-            except ResponseCarrier as carrier:
-                return json.loads(carrier.odooclaw_response.data)
-        self.fail("the endpoint must always carry a response")
-
-    def test_controller_no_token_rejected(self):
         mock_req = self._mock_request({"model": "res.partner", "res_id": 1,
                                        "message": "hi"})
-        data = self._call_controller(mock_req)
-        self.assertEqual(data["reason"], "Missing reply_token")
+        with patch("odoo.addons.mail_bot_odooclaw.controllers.main.request", new=mock_req), \
+             patch("odoo.addons.mail_bot_odooclaw.controllers.security.request", new=mock_req):
+            with self.assertRaises(ResponseCarrier) as ctx:
+                OdooClawController.odooclaw_reply.__wrapped__(OdooClawController())
+            data = json.loads(ctx.exception.odooclaw_response.data)
+            self.assertEqual(data["reason"], "Missing reply_token")
 
     def test_controller_expired_token_rejected(self):
         rec = self._make_token(offset_seconds=-1)
+        from ..controllers.main import OdooClawController
+        from ..controllers.security import ResponseCarrier
         mock_req = self._mock_request({"model": "res.partner", "res_id": 1,
                                        "message": "hi", "reply_token": rec.token})
-        data = self._call_controller(mock_req)
-        self.assertEqual(data["reason"], "Invalid or expired reply_token")
+        with patch("odoo.addons.mail_bot_odooclaw.controllers.main.request", new=mock_req), \
+             patch("odoo.addons.mail_bot_odooclaw.controllers.security.request", new=mock_req):
+            with self.assertRaises(ResponseCarrier) as ctx:
+                OdooClawController.odooclaw_reply.__wrapped__(OdooClawController())
+            data = json.loads(ctx.exception.odooclaw_response.data)
+            self.assertEqual(data["reason"], "Invalid or expired reply_token")
 
     def test_controller_valid_token_passes_validation(self):
         rec = self._make_token()
+        from ..controllers.main import OdooClawController
+        from ..controllers.security import ResponseCarrier
         mock_req = self._mock_request({"model": "res.partner", "res_id": 1,
                                        "message": "hi", "reply_token": rec.token})
-        data = self._call_controller(mock_req)
-        self.assertNotEqual(data.get("reason"), "Invalid or expired reply_token")
-        self.assertNotEqual(data.get("reason"), "Missing reply_token")
+        with patch("odoo.addons.mail_bot_odooclaw.controllers.main.request", new=mock_req), \
+             patch("odoo.addons.mail_bot_odooclaw.controllers.security.request", new=mock_req):
+            with self.assertRaises(ResponseCarrier) as ctx:
+                OdooClawController.odooclaw_reply.__wrapped__(OdooClawController())
+            data = json.loads(ctx.exception.odooclaw_response.data)
+            self.assertNotEqual(data.get("reason"), "Invalid or expired reply_token")
+            self.assertNotEqual(data.get("reason"), "Missing reply_token")

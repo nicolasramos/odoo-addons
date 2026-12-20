@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nicolás Ramos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <data noupdate="0">
+        <!-- Baseline read-only catalogue.
+
+             The endpoint is empty by design: every tool is a server action, and
+             a fresh install used to show nothing at all. These five are the
+             floor: look-ups a person would expect to work before configuring
+             anything. They are read-only, so they stay visible with writes
+             disabled, and every call runs as the key's user, which means Odoo
+             applies that user's ACLs and record rules.
+
+             Writes are deliberately not seeded: enabling one is a decision, not
+             a default. -->
+
+        <record id="action_mcp_search_partners" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search partners</field>
+            <field name="model_id" ref="base.model_res_partner" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = ['|', ('name', 'ilike', query), ('vat', 'ilike', query)] if query else []
+records = env['res.partner'].search_read(domain, ['name', 'email', 'phone', 'vat'], limit=limit)
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_partners" model="odooclaw.mcp.tool">
+            <field name="name">search_partners</field>
+            <field name="description">Find customers and suppliers by name or VAT. Returns name, email, phone and VAT, up to 50 records. Read-only.</field>
+            <field name="model_name">res.partner</field>
+            <field name="action_id" ref="action_mcp_search_partners" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">10</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Text to match against the name or the VAT number."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+        </record>
+
+        <record id="action_mcp_search_sale_orders" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search sale orders</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = [('name', 'ilike', query)] if query else []
+records = env['sale.order'].search_read(domain, ['name', 'partner_id', 'state', 'amount_total', 'date_order'], limit=limit)
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_sale_orders" model="odooclaw.mcp.tool">
+            <field name="name">search_sale_orders</field>
+            <field name="description">Find quotations and sale orders by reference. Returns reference, customer, status, total and order date. Read-only.</field>
+            <field name="model_name">sale.order</field>
+            <field name="action_id" ref="action_mcp_search_sale_orders" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">20</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Order reference or part of it, for example S00021."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+        </record>
+
+        <record id="action_mcp_search_purchase_orders" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search purchase orders</field>
+            <field name="model_id" ref="purchase.model_purchase_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = [('name', 'ilike', query)] if query else []
+records = env['purchase.order'].search_read(domain, ['name', 'partner_id', 'state', 'amount_total', 'date_order'], limit=limit)
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_purchase_orders" model="odooclaw.mcp.tool">
+            <field name="name">search_purchase_orders</field>
+            <field name="description">Find purchase orders by reference. Returns reference, supplier, status, total and order date. Read-only.</field>
+            <field name="model_name">purchase.order</field>
+            <field name="action_id" ref="action_mcp_search_purchase_orders" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">30</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Purchase order reference or part of it, for example P00042."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+        </record>
+
+        <record id="action_mcp_search_invoices" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search invoices</field>
+            <field name="model_id" ref="account.model_account_move" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = [('name', 'ilike', query)] if query else []
+records = env['account.move'].search_read(domain, ['name', 'partner_id', 'move_type', 'state', 'amount_total', 'invoice_date'], limit=limit)
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_invoices" model="odooclaw.mcp.tool">
+            <field name="name">search_invoices</field>
+            <field name="description">Find customer invoices and vendor bills by number. Returns number, partner, type, status, total and invoice date. Read-only.</field>
+            <field name="model_name">account.move</field>
+            <field name="action_id" ref="action_mcp_search_invoices" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">40</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Invoice or bill number, for example INV/2026/0001."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+        </record>
+
+        <record id="action_mcp_search_products" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search products</field>
+            <field name="model_id" ref="product.model_product_product" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = ['|', ('name', 'ilike', query), ('default_code', 'ilike', query)] if query else []
+records = env['product.product'].search_read(domain, ['name', 'default_code', 'list_price', 'qty_available'], limit=limit)
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_products" model="odooclaw.mcp.tool">
+            <field name="name">search_products</field>
+            <field name="description">Find products and services by name or internal reference. Returns name, reference, sale price and quantity on hand. Read-only.</field>
+            <field name="model_name">product.product</field>
+            <field name="action_id" ref="action_mcp_search_products" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">50</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Product name or internal reference."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+        </record>
+    </data>
+</odoo>

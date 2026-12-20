@@ -7,10 +7,10 @@ from ..controllers.main import _normalize_x2many_ids
 class TestNormalizeX2manyIds(TransactionCase):
     """The reply endpoint must hand message_post a flat list of ints.
 
-    Odoo 14 validates `attachment_ids` as a literal list of ints and raises
+    Odoo 17 validates `attachment_ids` as a literal list of ints and raises
     ValueError on anything else, before the message exists. The controller used
     to forward the x2many command form, so every attachment the agent tried to
-    post was silently dropped. The normalization helper fixes this.
+    post was silently dropped. See the GitHub issue for the measured matrix.
     """
 
     def test_flat_list_of_ints_is_preserved(self):
@@ -18,7 +18,7 @@ class TestNormalizeX2manyIds(TransactionCase):
                          [48341, 48342])
 
     def test_x2many_command_form_is_unwrapped(self):
-        """The form the controller used to send — rejected by Odoo 14."""
+        """The form the controller used to send: rejected by Odoo 17."""
         self.assertEqual(_normalize_x2many_ids([(6, 0, [48341])], "attachment_ids"),
                          [48341])
 
@@ -80,12 +80,11 @@ class TestReplyDeliversAttachments(TransactionCase):
 
         Without this, someone could "fix" a later refactor by removing the
         helper and the suite would still be green.
-
-        Odoo 14 raises TypeError ("unhashable type: 'list'") from the ORM cache
-        when the raw x2many command reaches message_post; 16+ raises
-        ValueError earlier. Both mean the raw form is rejected, which is the
-        point of the control.
         """
+        # Odoo 14 hands attachment_ids straight to browse(), which hashes the
+        # ids, so a raw (6, 0, [...]) command (it carries a list) raises
+        # TypeError there; Odoo 18 rejects the command form earlier with
+        # ValueError. Either way the raw form must not slip through.
         with self.assertRaises((ValueError, TypeError)):
             self.channel.sudo().message_post(
                 body="raw", attachment_ids=[(6, 0, [self.attachment.id])]

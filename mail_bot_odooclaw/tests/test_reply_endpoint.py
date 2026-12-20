@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 """HttpCase integration test for the /odooclaw/reply endpoint.
 
-This test actually hits the HTTP layer — not just mocked controllers — so it
+This test actually hits the HTTP layer: not just mocked controllers, so it
 catches bugs like the missing `make_json_response` that unit tests taint.
 """
 

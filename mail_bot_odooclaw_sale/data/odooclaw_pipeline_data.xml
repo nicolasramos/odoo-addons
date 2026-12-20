@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nicolás Ramos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <data noupdate="0">
+        <!-- Shipped default, so a fresh install has something to edit instead of
+             an empty screen. mode=draft plus the global switch off means nothing
+             reaches a customer until an administrator decides so. Stage rules are
+             not seeded on purpose: a stage id belongs to one database. -->
+        <record id="pipeline_sales" model="mail.odooclaw.pipeline">
+            <field name="area_id" ref="area_sales" />
+            <field name="enabled" eval="True" />
+            <field name="mode">draft</field>
+            <field name="instructions">Never confirm prices, discounts or delivery dates. Ask for the order reference before answering anything about an order. Draft only: a person sends it.</field>
+        </record>
+    </data>
+</odoo>
