@@ -15,6 +15,7 @@ Three invariants are under test here, and each one has to survive a plain
 """
 
 from datetime import timedelta
+from xml.etree import ElementTree
 
 from odoo import exceptions, fields
 from odoo.tests import SavepointCase, tagged
@@ -168,12 +169,12 @@ class TestArtifactLifecycle(SavepointCase):
         updating the column underneath it would be overwritten when that write
         reaches the database. The invalidation then drops the cached value.
         """
-        artifact.flush_recordset(["state_changed_at"])
+        artifact.flush(["state_changed_at"])
         self.env.cr.execute(
             "UPDATE odooclaw_artifact SET state_changed_at = %s WHERE id = %s",
             (fields.Datetime.now() - timedelta(days=days_ago), artifact.id),
         )
-        artifact.invalidate_recordset(["state_changed_at"])
+        artifact.invalidate_cache(["state_changed_at"])
 
     def test_cron_archives_old_expired_and_only_those(self):
         expired = self._make(name="Expired")
@@ -303,13 +304,16 @@ class TestArtifactViews(SavepointCase):
     def _view(self, view_type):
         """Resolve the combined architecture Odoo would hand the browser.
 
-        ``_get_view`` returns ``(arch, view_record)`` and resolves the view the
-        same way the client does, including every inherited view. Reading the
-        XML file directly would not catch a view that is never loaded.
+        Odoo 14 has no ``_get_view``; ``fields_view_get`` resolves the view the
+        same way the client does, including every inherited view, and returns
+        the merged arch as an XML string which we parse here. Odoo 14 calls the
+        list view "tree", not "list". Reading the XML file directly would not
+        catch a view that is never loaded.
         """
-        arch, _ = self.model._get_view(None, view_type)
-        self.assertTrue(arch, f"no {view_type} view resolved")
-        return arch
+        vt = "tree" if view_type == "list" else view_type
+        res = self.model.fields_view_get(view_type=vt)
+        self.assertTrue(res.get("arch"), f"no {vt} view resolved")
+        return ElementTree.fromstring(res["arch"])
 
     def test_list_shows_role_and_state(self):
         arch = self._view("list")

@@ -1,10 +1,10 @@
 import json
 
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpSavepointCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestMcpEndpoint(HttpCase):
+class TestMcpEndpoint(HttpSavepointCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

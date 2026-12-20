@@ -152,14 +152,14 @@ class TestProactiveOptIn(SavepointCase):
             self._post_as_user("sí")
 
         post.assert_called_once()
-        called_url = post.call_args.args[0]
+        called_url = post.call_args[0][0]
         self.assertTrue(
             called_url.endswith("/odooclaw/optin"),
             "the opt-in was not reported to the engine: %s" % called_url,
         )
-        self.assertEqual(post.call_args.kwargs["json"]["user_id"], self.user.id)
+        self.assertEqual(post.call_args[1]["json"]["user_id"], self.user.id)
         self.assertEqual(
-            post.call_args.kwargs["headers"].get("X-OdooClaw-Token"),
+            post.call_args[1]["headers"].get("X-OdooClaw-Token"),
             "test-secret",
         )
 
@@ -214,6 +214,6 @@ class TestProactiveOptIn(SavepointCase):
         optin_calls = [
             call
             for call in post.call_args_list
-            if call.args and str(call.args[0]).endswith("/odooclaw/optin")
+            if call[0] and str(call[0][0]).endswith("/odooclaw/optin")
         ]
         self.assertFalse(optin_calls, "a normal reply was mistaken for the opt-in")

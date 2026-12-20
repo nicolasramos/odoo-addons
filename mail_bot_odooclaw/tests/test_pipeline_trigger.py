@@ -101,7 +101,7 @@ class TestPipelineTrigger(SavepointCase):
             self.assertEqual(run.model_name, "res.partner")
             self.assertEqual(run.res_id, self.partner.id)
             self.assertTrue(self._wait_for(lambda: post.called))
-            payload = post.call_args.kwargs["json"]
+            payload = post.call_args[1]["json"]
             self.assertEqual(payload["run_id"], run.id)
             self.assertEqual(payload["message_id"], message.id)
             self.assertEqual(payload["model"], "res.partner")
@@ -176,7 +176,7 @@ class TestPipelineTrigger(SavepointCase):
         ) as post:
             message = self._post()
             self.assertTrue(self._wait_for(lambda: post.called))
-            payload = post.call_args.kwargs["json"]
+            payload = post.call_args[1]["json"]
             self.assertEqual(
                 payload["instructions"],
                 "Never promise dates. Always ask for the order number.",
@@ -206,7 +206,7 @@ class TestPipelineTrigger(SavepointCase):
                 attachment_ids=[attachment.id],
             )
             self.assertTrue(self._wait_for(lambda: post.called))
-            payload = post.call_args.kwargs["json"]
+            payload = post.call_args[1]["json"]
             self.assertEqual(len(payload["attachments"]), 1)
             self.assertEqual(payload["attachments"][0]["mimetype"], "image/png")
             self.assertTrue(payload["attachments"][0]["data"])
@@ -274,7 +274,7 @@ class TestPipelineTrigger(SavepointCase):
         ) as post:
             self._post()
             self.assertTrue(self._wait_for(lambda: post.called))
-            payload = post.call_args.kwargs["json"]
+            payload = post.call_args[1]["json"]
         self.assertEqual(
             payload["escalate_user_id"],
             escalation.id,
@@ -305,7 +305,7 @@ class TestPipelineTrigger(SavepointCase):
         ) as post:
             self._post()
             self.assertTrue(self._wait_for(lambda: post.called))
-            payload = post.call_args.kwargs["json"]
+            payload = post.call_args[1]["json"]
         self.assertEqual(payload["escalate_user_id"], own.id)
 
     def test_a_pdf_is_not_sent_to_the_model(self):
@@ -329,5 +329,5 @@ class TestPipelineTrigger(SavepointCase):
                 attachment_ids=[attachment.id],
             )
             self.assertTrue(self._wait_for(lambda: post.called))
-            payload = post.call_args.kwargs["json"]
+            payload = post.call_args[1]["json"]
             self.assertEqual(payload["attachments"], [])
