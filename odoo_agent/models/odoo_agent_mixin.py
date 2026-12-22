@@ -193,7 +193,13 @@ class AgentMixin(models.AbstractModel):
         if self.env.context.get('agent_skip_auto_dispatch'):
             return
         for record in self:
-            if record.agent_id and record.agent_id.dispatch_on_assign:
+            # sudo(): only dispatch_on_assign, a business flag on the
+            # agent, is read here -- never a substitute for the real
+            # rights _dispatch_agent_execution itself still requires. The
+            # caller that just set agent_id (e.g. a project manager
+            # assigning via a third-party tool) is not guaranteed to also
+            # hold read access to odoo.agent.
+            if record.agent_id and record.agent_id.sudo().dispatch_on_assign:
                 record._dispatch_agent_execution()
 
     def _agent_after_write(self, vals):
@@ -202,7 +208,8 @@ class AgentMixin(models.AbstractModel):
         if not vals.get('agent_id'):
             return
         for record in self:
-            if record.agent_id and record.agent_id.dispatch_on_assign:
+            # sudo(): see _agent_after_create.
+            if record.agent_id and record.agent_id.sudo().dispatch_on_assign:
                 record._dispatch_agent_execution()
 
     # ------------------------------------------------------------------

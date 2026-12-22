@@ -260,3 +260,26 @@ class TestAgentExecution(AgentTestMixin):
         self.assertTrue(execution)
         self.assertFalse(execution.parent_id)
         self.assertEqual(subtask.parent_id, self.task)
+
+    def test_dispatch_on_assign_does_not_require_read_access_to_odoo_agent(self):
+        # _agent_after_create/_agent_after_write read agent_id.dispatch_on_assign
+        # to decide whether to dispatch -- a caller with real project
+        # rights but no odoo_agent.group_agent_user (e.g. a plain project
+        # user, or a third-party tool assigning agent_id on its behalf)
+        # must still be able to trigger this, not hit an AccessError on a
+        # model it has no reason to read from directly.
+        project_user = self.env['res.users'].create({
+            'name': 'Project Only User', 'login': 'project-only-user',
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+            'groups_id': [(6, 0, [self.env.ref('project.group_project_user').id])],
+        })
+
+        task = self.env['project.task'].with_user(project_user).create({
+            'name': 'Assigned By A Project User',
+            'project_id': self.project.id,
+            'company_id': self.company.id,
+            'agent_id': self.agent.id,
+        })
+
+        execution = self.env['odoo.agent.execution'].search([('task_id', '=', task.id)])
+        self.assertTrue(execution)
