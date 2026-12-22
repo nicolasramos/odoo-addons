@@ -56,6 +56,10 @@ always `applied` and must name the change it proves.
 The engine writes the proof of an apply (module and version from the ledger
 snapshot). The module stores it and passes it on without interpreting it.
 
+The proof is evidence, not a note: the form shows it read-only, and a plain
+`write()` cannot rewrite or erase it. Only the system path (migrations, admin
+tooling) may file one after the fact; the normal path creates it.
+
 ### Retention
 
 Expired artifacts are archived by a daily cron after 90 days
