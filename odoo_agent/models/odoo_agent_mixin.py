@@ -178,7 +178,16 @@ class AgentMixin(models.AbstractModel):
         # parent execution, not a parent task), so an inherited
         # 'default_parent_id' silently misassigns it to a record that does
         # not exist, failing the foreign key constraint.
-        return self.env['odoo.agent.execution'].with_context(
+        # sudo(): odoo.agent.execution is only directly creatable by
+        # odoo_agent.group_agent_user/admin -- but dispatch here is an
+        # internal side effect of a write the caller was already allowed to
+        # make (assigning agent_id, entering a stage, ...), not a request
+        # to use the agent runtime API directly. Requiring the technical
+        # group just to trigger it would defeat dispatch_on_assign for any
+        # ordinary business user. The actual authorization decision (is
+        # this requester allowed to command this agent) is a separate,
+        # never-sudo'd check the caller already went through above.
+        return self.env['odoo.agent.execution'].sudo().with_context(
             clean_context(self.env.context),
         ).create(vals)
 
