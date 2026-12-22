@@ -1,0 +1,343 @@
+# Copyright 2026 Nicolás Ramos
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+"""NRA-6603: the Odoo mirror of the gateway's cron jobs.
+
+The gateway is the source of truth; these tests drive the model with a
+scripted gateway client (the HTTP contract itself lives in
+``test_cron_job_gateway.py``, which talks to a real local server).
+"""
+
+from unittest import mock
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mail_bot_odooclaw.models.odooclaw_cron_job import (
+    CronGatewayClient,
+    CronGatewayError,
+)
+
+
+def job_json(
+    job_id="job-7f3a",
+    name="Recordatorio presupuesto",
+    message="Revisa el presupuesto S00042",
+    enabled=True,
+    schedule=None,
+    next_run_at="2026-12-23T08:00:00Z",
+    last_run_at=None,
+    last_status="",
+    session_id="",
+):
+    return {
+        "id": job_id,
+        "name": name,
+        "message": message,
+        "enabled": enabled,
+        "schedule": schedule
+        or {"kind": "every", "every_ms": 86400000, "tz": "Europe/Madrid"},
+        "next_run_at": next_run_at,
+        "last_run_at": last_run_at,
+        "last_status": last_status,
+        "session_id": session_id,
+    }
+
+
+EXPR_SCHEDULE = {"kind": "expr", "expr": "0 9 * * *", "tz": "Europe/Madrid"}
+
+
+@tagged("post_install", "-at_install")
+class TestCronJobMirror(TransactionCase):
+    def setUp(self):
+        super().setUp()
+        self.user_a = self._make_user("cron.a@example.com")
+        self.user_b = self._make_user("cron.b@example.com")
+
+    def _make_user(self, login):
+        return self.env["res.users"].create(
+            {
+                "name": login.split("@")[0].title(),
+                "login": login,
+                "email": login,
+            }
+        )
+
+    # -- synchronization ---------------------------------------------------
+
+    def test_sync_creates_rows_with_gateway_data(self):
+        jobs = [
+            job_json(),
+            job_json(
+                job_id="job-8c11",
+                name="Informe diario",
+                enabled=False,
+                schedule=EXPR_SCHEDULE,
+                next_run_at=None,
+            ),
+        ]
+        with mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": jobs})
+        ) as list_mock:
+            self.env["odooclaw.cron.job"].with_user(self.user_a)._sync_from_gateway()
+
+        # The gateway is called with the server-side user, never a browser id.
+        list_mock.assert_called_once()
+        self.assertEqual(list_mock.call_args.args[0], self.user_a.id)
+
+        rows = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        self.assertEqual(len(rows), 2)
+        by_id = {row.gateway_id: row for row in rows}
+        self.assertEqual(set(by_id), {"job-7f3a", "job-8c11"})
+        first = by_id["job-7f3a"]
+        self.assertEqual(first.name, "Recordatorio presupuesto")
+        self.assertTrue(first.enabled)
+        self.assertEqual(first.user_id, self.user_a)
+        # RFC3339 UTC -> naive UTC datetime, the Odoo convention.
+        self.assertEqual(str(first.next_run_at), "2026-12-23 08:00:00")
+        self.assertEqual(first.schedule_kind, "every")
+        self.assertEqual(first.schedule_every_ms, 86400000)
+        second = by_id["job-8c11"]
+        self.assertFalse(second.enabled)
+        self.assertIsNone(second.next_run_at)
+        self.assertEqual(second.schedule_kind, "expr")
+        self.assertEqual(second.schedule_expr, "0 9 * * *")
+
+    def test_sync_updates_and_removes_stale_rows(self):
+        with mock.patch.object(
+            CronGatewayClient,
+            "list_jobs",
+            return_value=(200, {"jobs": [job_json()]}),
+        ):
+            self.env["odooclaw.cron.job"].with_user(self.user_a)._sync_from_gateway()
+        row = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+
+        # The gateway moved the job and dropped another one.
+        updated = job_json(
+            enabled=False, next_run_at=None, last_status="ok",
+            last_run_at="2026-12-22T09:00:00Z",
+        )
+        with mock.patch.object(
+            CronGatewayClient,
+            "list_jobs",
+            return_value=(200, {"jobs": [updated]}),
+        ):
+            row.with_user(self.user_a)._sync_from_gateway()
+
+        self.assertEqual(len(row), 1)
+        self.assertFalse(row.enabled)
+        self.assertIsNone(row.next_run_at)
+        self.assertEqual(row.last_status, "ok")
+
+        with mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": []})
+        ):
+            row.with_user(self.user_a)._sync_from_gateway()
+        self.assertFalse(
+            self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        )
+
+    def test_sync_gateway_down_raises_user_error(self):
+        # C18: an unreachable gateway is a visible error, never an empty list.
+        with mock.patch.object(
+            CronGatewayClient,
+            "list_jobs",
+            side_effect=CronGatewayError("connection refused"),
+        ):
+            with self.assertRaises(UserError) as ctx:
+                self.env["odooclaw.cron.job"].with_user(
+                    self.user_a
+                )._sync_from_gateway()
+        self.assertIn("connection refused", str(ctx.exception))
+        self.assertFalse(
+            self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        )
+
+    def test_sync_http_error_shows_the_gateway_reason(self):
+        with mock.patch.object(
+            CronGatewayClient,
+            "list_jobs",
+            side_effect=CronGatewayError(
+                "every_ms must be at least 60000", status_code=400
+            ),
+        ):
+            with self.assertRaises(UserError) as ctx:
+                self.env["odooclaw.cron.job"].with_user(
+                    self.user_a
+                )._sync_from_gateway()
+        self.assertIn("every_ms must be at least 60000", str(ctx.exception))
+
+    # -- creation ----------------------------------------------------------
+
+    def _create_vals(self, **overrides):
+        vals = {
+            "name": "Recordatorio",
+            "message": "Revisa el presupuesto S00042",
+            "schedule_kind": "every",
+            "every_value": 24,
+            "every_unit": "hours",
+        }
+        vals.update(overrides)
+        return vals
+
+    def test_create_asks_the_gateway_then_stores_its_answer(self):
+        # C14: the row is born with what the gateway returns.
+        created = job_json(
+            job_id="job-new1",
+            name="Recordatorio",
+            next_run_at="2026-12-24T08:00:00Z",
+        )
+        with mock.patch.object(
+            CronGatewayClient, "create_job", return_value=(201, {"job": created})
+        ) as create_mock:
+            row = self.env["odooclaw.cron.job"].with_user(self.user_a).create(
+                self._create_vals()
+            )
+
+        args = create_mock.call_args.args
+        # user_id comes from the server session, not from the form.
+        self.assertEqual(args[0], self.user_a.id)
+        self.assertEqual(args[1], "Recordatorio")
+        self.assertEqual(args[3], {"kind": "every", "every_ms": 86400000, "tz": ""})
+
+        self.assertEqual(row.gateway_id, "job-new1")
+        self.assertEqual(str(row.next_run_at), "2026-12-24 08:00:00")
+        self.assertTrue(row.enabled)
+        self.assertEqual(row.user_id, self.user_a)
+
+    def test_create_at_schedule_sends_epoch_ms(self):
+        created = job_json(
+            job_id="job-at1",
+            schedule={"kind": "at", "at_ms": 1798000000000},
+        )
+        with mock.patch.object(
+            CronGatewayClient, "create_job", return_value=(201, {"job": created})
+        ) as create_mock:
+            self.env["odooclaw.cron.job"].with_user(self.user_a).create(
+                self._create_vals(
+                    schedule_kind="at",
+                    schedule_at="2026-12-23 08:00:00",
+                    every_value=False,
+                )
+            )
+        schedule = create_mock.call_args.args[3]
+        self.assertEqual(schedule["kind"], "at")
+        self.assertIsInstance(schedule["at_ms"], int)
+        self.assertGreater(schedule["at_ms"], 0)
+
+    def test_create_rejected_by_gateway_creates_no_row(self):
+        # C15: the gateway's reason reaches the user, no row, no traceback.
+        with mock.patch.object(
+            CronGatewayClient,
+            "create_job",
+            side_effect=CronGatewayError(
+                "name must be 1..80 characters", status_code=400
+            ),
+        ):
+            with self.assertRaises(UserError) as ctx:
+                self.env["odooclaw.cron.job"].with_user(self.user_a).create(
+                    self._create_vals(name="x" * 81)
+                )
+        self.assertIn("name must be 1..80 characters", str(ctx.exception))
+        self.assertFalse(
+            self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        )
+
+    # -- pause / resume / delete -------------------------------------------
+
+    def _seed_row(self, user=None, **job_overrides):
+        user = user or self.user_a
+        jobs = [job_json(**job_overrides)]
+        with mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": jobs})
+        ):
+            self.env["odooclaw.cron.job"].with_user(user)._sync_from_gateway()
+        return self.env["odooclaw.cron.job"].with_user(user).search([])
+
+    def test_pause_and_resume_round_trip(self):
+        # C16: pause sends enabled=false and the row follows the answer.
+        row = self._seed_row()
+        paused = job_json(enabled=False, next_run_at=None)
+        with mock.patch.object(
+            CronGatewayClient,
+            "set_enabled",
+            return_value=(200, {"job": paused}),
+        ) as patch_mock:
+            row.action_pause()
+        self.assertEqual(patch_mock.call_args.args[1], self.user_a.id)
+        self.assertFalse(patch_mock.call_args.args[2])
+        row.refresh()
+        self.assertFalse(row.enabled)
+        self.assertIsNone(row.next_run_at)
+
+        resumed = job_json(enabled=True, next_run_at="2026-12-25T08:00:00Z")
+        with mock.patch.object(
+            CronGatewayClient,
+            "set_enabled",
+            return_value=(200, {"job": resumed}),
+        ) as patch_mock:
+            row.action_resume()
+        self.assertTrue(patch_mock.call_args.args[2])
+        row.refresh()
+        self.assertTrue(row.enabled)
+        self.assertIsNotNone(row.next_run_at)
+
+    def test_delete_removes_the_row(self):
+        # C17: delete sends DELETE and the row goes away.
+        row = self._seed_row()
+        with mock.patch.object(
+            CronGatewayClient, "delete_job", return_value=(204, None)
+        ) as delete_mock:
+            row.action_delete()
+        self.assertEqual(delete_mock.call_args.args[0], row.gateway_id)
+        self.assertEqual(delete_mock.call_args.args[1], self.user_a.id)
+        self.assertFalse(row.exists())
+
+    def test_delete_on_gateway_404_removes_row_and_warns(self):
+        # C17: a job the gateway no longer knows is removed locally, with a
+        # notice instead of a crash.
+        row = self._seed_row()
+        with mock.patch.object(
+            CronGatewayClient,
+            "delete_job",
+            side_effect=CronGatewayError("job not found", status_code=404),
+        ):
+            with self.assertRaises(UserError) as ctx:
+                row.action_delete()
+        self.assertFalse(row.exists())
+        self.assertIn("job not found", str(ctx.exception))
+
+    # -- isolation ----------------------------------------------------------
+
+    def test_other_user_sees_nothing_and_cannot_act(self):
+        # C13: B has zero jobs and cannot touch A's rows.
+        self._seed_row(user=self.user_a)
+        with mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": []})
+        ):
+            self.env["odooclaw.cron.job"].with_user(self.user_b)._sync_from_gateway()
+
+        rows_b = self.env["odooclaw.cron.job"].with_user(self.user_b).search([])
+        self.assertEqual(len(rows_b), 0)
+
+        row_a = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        with self.assertRaises(AccessError):
+            row_a.with_user(self.user_b).action_pause()
+
+    # -- presentation --------------------------------------------------------
+
+    def test_cadence_is_readable(self):
+        row = self._seed_row()
+        self.assertEqual(row.cadence, "Every 24 h")
+
+        at_row = self._seed_row(
+            job_id="job-at2",
+            schedule={"kind": "at", "at_ms": 1798000000000},
+        )
+        self.assertTrue(at_row.cadence.startswith("Once: "))
+
+        expr_row = self._seed_row(job_id="job-expr2", schedule=EXPR_SCHEDULE)
+        self.assertEqual(expr_row.cadence, "Expression: 0 9 * * *")
+
+    def test_company_follows_the_owner(self):
+        row = self._seed_row()
+        self.assertEqual(row.company_id, self.env.company)

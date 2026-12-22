@@ -11,3 +11,5 @@ from . import test_artifact
 from . import test_artifact_lifecycle
 from . import test_artifact_api
 from . import test_sessions
+from . import test_cron_job
+from . import test_cron_job_gateway
