@@ -283,3 +283,66 @@ class TestArtifactTranslation(TransactionCase):
         roles = dict(model._fields["artifact_role"]._description_selection(model.env))
         self.assertEqual(roles.get("change"), "Cambio propuesto")
         self.assertEqual(roles.get("proof"), "Prueba de apply")
+
+
+@tagged("post_install", "-at_install")
+class TestArtifactViews(TransactionCase):
+    """The list shows the two new axes and the search offers the filters.
+
+    Read through ``get_view`` rather than by looking at the XML: a filter
+    declared on a search view that is never inherited, or shadowed by another
+    search view on the same model, is dead in the running client while the XML
+    still reads correctly. This asks Odoo what it would actually hand the browser.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.model = cls.env["odooclaw.artifact"]
+
+    def _view(self, view_type):
+        """Resolve the combined architecture Odoo would hand the browser.
+
+        ``_get_view`` returns ``(arch, view_record)`` and resolves the view the
+        same way the client does, including every inherited view. Reading the
+        XML file directly would not catch a view that is never loaded.
+        """
+        arch, _ = self.model._get_view(None, view_type)
+        self.assertTrue(arch, f"no {view_type} view resolved")
+        return arch
+
+    def test_list_shows_role_and_state(self):
+        arch = self._view("list")
+        listed = {node.attrib.get("name") for node in arch.iter("field")}
+        for column in ("artifact_role", "state", "session_id"):
+            self.assertIn(column, listed, f"the list does not show {column}")
+
+    def test_search_offers_session_type_and_state_filters(self):
+        arch = self._view("search")
+        searchable = {node.attrib.get("name") for node in arch.iter("field")}
+        # Search by title and by plain text, plus the session link.
+        for name in ("name", "plain_text", "session_id"):
+            self.assertIn(name, searchable, f"cannot search by {name}")
+
+        filters = {
+            node.attrib.get("name"): node.attrib.get("domain")
+            for node in arch.iter("filter")
+        }
+        for name in ("proposed", "applied", "rejected", "expired"):
+            self.assertIn(name, filters, f"no filter for the {name} state")
+            self.assertIn("state", filters[name] or "", f"the {name} filter is not on state")
+        # The role axis is filtered through the pre-existing type filters.
+        for name in ("document", "table", "code"):
+            self.assertIn(name, filters, f"no filter for the {name} type")
+
+    def test_session_can_group_the_list(self):
+        arch = self._view("search")
+        contexts = [
+            node.attrib.get("context")
+            for node in arch.iter("filter")
+            if (node.attrib.get("name") or "").startswith("group_")
+        ]
+        self.assertTrue(
+            any("session_id" in (context or "") for context in contexts),
+            "the list cannot be grouped by session",
+        )
