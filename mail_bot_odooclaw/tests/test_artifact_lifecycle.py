@@ -346,3 +346,101 @@ class TestArtifactViews(TransactionCase):
             any("session_id" in (context or "") for context in contexts),
             "the list cannot be grouped by session",
         )
+
+
+@tagged("post_install", "-at_install")
+class TestArtifactProofIntegrity(TransactionCase):
+    """The proof is evidence, not a note — spec 4.4 asks it read-only.
+
+    Read-only in the view alone would leave the XML-RPC path open, so the
+    immutability is enforced where every path goes through: ``write()``.
+    The screen path gets its own rule: a hand-made change is born waiting
+    for a decision, because the statusbar sends the field default on create
+    and would otherwise file it as already applied.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company_a = cls.env["res.company"].create({"name": "Proof Co A"})
+        cls.user_a = cls.env["res.users"].create(
+            {
+                "name": "Proof User A",
+                "login": "proof_integrity_a@example.com",
+                "company_id": cls.company_a.id,
+                "company_ids": [(4, cls.company_a.id)],
+            }
+        )
+
+    def _proof(self, reference="CHG-5685-0001"):
+        return (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_a)
+            .with_company(self.company_a)
+            .create(
+                {
+                    "name": "Apply proof",
+                    "artifact_role": "proof",
+                    "change_reference": reference,
+                    "proof": '{"module": "sale", "version": "18.0.1.0.0"}',
+                }
+            )
+        )
+
+    # --- the form must not offer an editable evidence box ---
+
+    def test_proof_is_readonly_for_the_user(self):
+        view = self.env["odooclaw.artifact"].fields_get(["proof"])
+        self.assertTrue(
+            view["proof"]["readonly"],
+            "the form would let a user rewrite the evidence by hand",
+        )
+
+    def test_the_form_node_marks_the_proof_readonly(self):
+        arch, _ = self.env["odooclaw.artifact"]._get_view(None, "form")
+        nodes = [
+            node for node in arch.iter("field")
+            if node.attrib.get("name") == "proof"
+        ]
+        self.assertTrue(nodes, "the form does not show the proof")
+        self.assertTrue(
+            nodes[0].attrib.get("readonly"),
+            "the proof node reaches the client without readonly",
+        )
+
+    # --- the same invariant through the API, not only the form ---
+
+    def test_a_user_cannot_rewrite_a_stored_proof(self):
+        proof = self._proof()
+        with self.assertRaises(exceptions.ValidationError):
+            proof.with_user(self.user_a).write({"proof": '{"module": "tampered"}'})
+
+    def test_a_user_cannot_erase_a_stored_proof(self):
+        proof = self._proof()
+        with self.assertRaises(exceptions.ValidationError):
+            proof.with_user(self.user_a).write({"proof": False})
+
+    def test_the_system_path_can_still_file_a_proof(self):
+        """The guard blocks people, not migrations or admin tooling."""
+        proof = self._proof()
+        proof.sudo().write({"proof": '{"module": "sale", "version": "next"}'})
+        self.assertIn("next", proof.proof)
+
+    # --- the screen path: a hand-made change is born waiting ---
+
+    def test_hand_made_change_is_born_proposed(self):
+        record = self.env["odooclaw.artifact"].new({"artifact_role": "change"})
+        record._onchange_artifact_role()
+        self.assertEqual(record.state, "proposed")
+
+    def test_changing_the_role_of_a_stored_artifact_does_not_reopen_it(self):
+        change = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_a)
+            .with_company(self.company_a)
+            .create({"name": "Change", "artifact_role": "change"})
+        )
+        change.write({"state": "applied"})
+        record = self.env["odooclaw.artifact"].browse(change.id)
+        record._onchange_artifact_role()
+        self.assertEqual(record.state, "applied")

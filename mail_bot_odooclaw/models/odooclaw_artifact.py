@@ -162,6 +162,7 @@ class OdooClawArtifact(models.Model):
     )
     proof = fields.Text(
         string="Proof",
+        readonly=True,
         help="JSON evidence of what was applied (module, version, and rows when "
         "the ledger records them). This module stores it and passes it on; it "
         "does not interpret it.",
@@ -244,7 +245,17 @@ class OdooClawArtifact(models.Model):
         that matters most — it is how a proof would quietly stop naming the
         change it proves — so the check runs whenever any of the three fields it
         reads is touched, not only when the state moves.
+
+        The proof itself is evidence, so it is immutable outside the system
+        path: spec 4.4 asks it read-only, and a view-level ``readonly`` would
+        still leave the XML-RPC ``write()`` open. Only ``env.su`` (migrations,
+        admin tooling) may file one after the fact; the normal path creates it.
         """
+        if "proof" in vals and not self.env.su:
+            raise ValidationError(
+                _("The proof of an applied change is evidence: it cannot be "
+                  "rewritten or erased.")
+            )
         touched = {"state", "artifact_role", "change_reference"} & set(vals)
         if touched:
             for artifact in self:
@@ -287,6 +298,27 @@ class OdooClawArtifact(models.Model):
             vals["state"] = DEFAULT_STATE_BY_ROLE.get(role, "applied")
         self._validate_role_state(vals)
         return vals
+
+    @api.onchange("artifact_role")
+    def _onchange_artifact_role(self):
+        """A proposal made by hand on the screen is born waiting for a decision.
+
+        The statusbar sends the field default ("applied") on create, which
+        would file a hand-made change as already applied — the opposite of
+        what choosing the role meant, and with no Reject button to fix it.
+        On a NEW record the role decides the state, the same rule
+        ``_apply_role_defaults`` applies on the API path. A stored artifact
+        is left alone: re-editing its role must not reopen evidence that was
+        already applied or decided.
+
+        ``self.id`` is the new-record test: on an unsaved record it is a
+        ``NewId``, whose ``__bool__`` is False (odoo/models.py); on a stored
+        record it is the int id. ``_id`` does not exist on Odoo 18 models.
+        """
+        if not self.id:
+            self.state = DEFAULT_STATE_BY_ROLE.get(
+                self.artifact_role, "applied"
+            )
 
     def _validate_role_state(self, vals):
         """What a ``proof`` is, and what it may not stop being.
