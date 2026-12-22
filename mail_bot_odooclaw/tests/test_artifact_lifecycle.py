@@ -312,7 +312,8 @@ class TestArtifactViews(TransactionCase):
         return arch
 
     def test_list_shows_role_and_state(self):
-        arch = self._view("list")
+        # 16.0 names the list view type "tree" (17+ renamed it to "list").
+        arch = self._view("tree")
         listed = {node.attrib.get("name") for node in arch.iter("field")}
         for column in ("artifact_role", "state", "session_id"):
             self.assertIn(column, listed, f"the list does not show {column}")
