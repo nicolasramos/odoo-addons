@@ -27,6 +27,34 @@ This module integrates an external AI agent (OdooClaw) directly into Odoo's mess
 - **Voice Messages**: Send and receive voice notes with automatic transcription
 - **Attachments**: Automatic handling of Excel/CSV files and other attachments
 - **Artifacts**: What the assistant built is kept as a record you can find later
+- **Sessions**: Inspect the assistant's conversations (subject, channel, document, transcript and artifacts) from Odoo
+
+## Sessions
+
+Under **Discuss → Sessions** you can inspect the conversations the assistant
+works on: subject, owner, channel, active document, state, last message and
+last update, plus a detail page with the full transcript and the artifacts the
+session produced.
+
+The sessions are **not** copied into Odoo: the gateway registry is the source
+of truth and every page load reads it live (5 s timeout, no cron, no sync
+button). A new message in a session shows up on the next reload.
+
+Isolation mirrors the artifacts:
+
+- A regular user only ever sees their own sessions — the gateway is asked for
+  their `res.users.id`, never for an id coming from the browser.
+- An administrator (`base.group_system`) sees the sessions whose owner shares
+  at least one company with them. The gateway stores no company, so a session
+  belongs to the companies of its owner (D4 of NRA-6602).
+- A session whose `user_id` does not resolve to an Odoo user is shown to
+  nobody, administrators included.
+
+The read goes over the module webhook (`odooclaw.webhook_url` +
+`odooclaw.webhook_token`, the same pair the chat webhook uses — no new
+settings keys). If the gateway does not answer, the page shows a visible
+error instead of an empty list; an empty result and an error are two
+different messages.
 
 ## Artifacts
 
