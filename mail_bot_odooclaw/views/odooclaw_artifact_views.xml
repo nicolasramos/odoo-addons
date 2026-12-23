@@ -29,14 +29,14 @@
                     name="web_ribbon"
                     title="Archived"
                     bg_color="bg-danger"
-                    invisible="active"
+                    attrs="{'invisible': [('active', '=', True)]}"
                 />
                 <sheet>
                     <header>
                         <button name="action_reject" string="Reject" type="object"
-                            invisible="state != 'proposed'" />
+                            attrs="{'invisible': [('state', '!=', 'proposed')]}" />
                         <button name="action_expire" string="Expire" type="object"
-                            invisible="state == 'expired'" />
+                            attrs="{'invisible': [('state', '=', 'expired')]}" />
                         <field name="state" widget="statusbar" />
                     </header>
                     <group>
