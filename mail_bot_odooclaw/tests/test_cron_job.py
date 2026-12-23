@@ -7,12 +7,14 @@ scripted gateway client (the HTTP contract itself lives in
 ``test_cron_job_gateway.py``, which talks to a real local server).
 """
 
+import re
 from unittest import mock
 
 from lxml import etree
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.mail_bot_odooclaw.models.odooclaw_cron_job import (
     CronGatewayClient,
@@ -455,6 +457,13 @@ class TestCronJobReviewFixes(TransactionCase):
             action = row.action_pause()
         self.assertEqual(action.get("tag"), "display_notification")
         self.assertIn(task_name, action["params"]["message"])
+        self.assertEqual(
+            action["params"]["next"].get("views"),
+            [[False, "list"], [False, "form"]],
+            "the nested next never passes the server's clean_action: without "
+            "views the client crashes in _preprocessAction and the row stays "
+            "on screen (review r2 §2)",
+        )
         self.assertFalse(row.exists())
 
     def test_resume_on_gateway_404_removes_row_and_warns(self):
@@ -468,4 +477,85 @@ class TestCronJobReviewFixes(TransactionCase):
             action = row.action_resume()
         self.assertEqual(action.get("tag"), "display_notification")
         self.assertIn(task_name, action["params"]["message"])
+        self.assertEqual(
+            action["params"]["next"].get("views"),
+            [[False, "list"], [False, "form"]],
+        )
         self.assertFalse(row.exists())
+
+
+@tagged("post_install", "-at_install")
+class TestCronJobReviewFixesR2(TransactionCase):
+    """Round-2 review fixes (NRA-6603): the two client-side blockers measured
+    on a real browser at head 09895a9 (UX NRA-6635 / UI NRA-6636).
+
+    1. New could type name/message but Guardar never saved: the client's
+       _checkValidity blocks on required fields it cannot fill and skips
+       only invisible ones (record.js:366-380, :703-706 — readonly does not
+       exempt), and gateway_id is required=True, readonly on the node and
+       born from the gateway's answer, never typed.
+    2. The 404 toast's params.next crashed the client (TypeError reading
+       'map' in _preprocessAction, action_service.js:407-408): a nested
+       action never passes the server's clean_action (utils.py:23-26
+       enriches only the first-level dict), so _open_action() must carry its
+       own views — without them the row stayed on screen behind an "Oops!".
+    """
+
+    def _form_root(self):
+        return etree.fromstring(
+            self.env.ref("mail_bot_odooclaw.view_odooclaw_cron_job_form").arch
+        )
+
+    def _eval_expr(self, expr, new):
+        """Evaluate a view modifier expression against a New record."""
+        names = [
+            n
+            for n in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", str(expr))
+            if n in new._fields
+        ]
+        return bool(safe_eval(str(expr), {n: getattr(new, n) for n in names}))
+
+    def test_gateway_id_node_hides_until_the_row_has_one(self):
+        nodes = self._form_root().xpath('//field[@name="gateway_id"]')
+        self.assertEqual(len(nodes), 1)
+        self.assertEqual(nodes[0].get("invisible"), "gateway_id == False")
+
+    def test_new_record_passes_the_client_required_check(self):
+        # Emulate record.js _checkValidity on a New record: every required
+        # field must carry a value (a default), be invisible, or be
+        # effectively editable (its node's readonly expression falsy against
+        # the new record). A required+readonly field with no default that
+        # stays visible blocks the save before any RPC — the r2 blocker.
+        model = self.env["odooclaw.cron.job"]
+        new = model.new()
+        infos = model.fields_get()
+        for node in self._form_root().iter("field"):
+            fname = node.get("name")
+            if not infos[fname].get("required"):
+                continue
+            if getattr(new, fname):
+                continue  # a default fills it on New
+            invisible = node.get("invisible")
+            if invisible and self._eval_expr(invisible, new):
+                continue  # the client skips invisible fields (record.js:371)
+            readonly = node.get("readonly")
+            if readonly is None:
+                effective = bool(infos[fname].get("readonly"))
+            else:
+                effective = self._eval_expr(readonly, new)
+            if effective:
+                self.fail(
+                    "%s is required with no default on New and stays "
+                    "readonly+visible: the client blocks the save "
+                    "(Invalid fields) before any RPC" % fname
+                )
+
+    def test_open_action_carries_views_for_nested_execution(self):
+        action = self.env["odooclaw.cron.job"]._open_action()
+        self.assertEqual(
+            action.get("views"),
+            [[False, "list"], [False, "form"]],
+            "clean_action enriches only the first-level dict; a toast's "
+            "nested next must carry its own views or _preprocessAction "
+            "throws TypeError and the row stays on screen",
+        )
