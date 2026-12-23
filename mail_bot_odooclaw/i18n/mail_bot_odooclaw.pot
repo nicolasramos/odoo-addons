@@ -405,6 +405,8 @@ msgid ""
 msgstr ""
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__document
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__document
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__document
@@ -1390,6 +1392,8 @@ msgid "Sequence"
 msgstr ""
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__session_id
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
@@ -1463,6 +1467,8 @@ msgid "Stages"
 msgstr ""
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__state
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
@@ -1691,6 +1697,8 @@ msgid "Used"
 msgstr ""
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model,name:mail_bot_odooclaw.model_res_users
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__user_id
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
@@ -1904,4 +1912,170 @@ msgstr ""
 #: code:addons/mail_bot_odooclaw/controllers/proactive.py:0
 #, python-format
 msgid "unreadable response from the proactive engine"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "All channels"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "All states"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Artifacts of this session"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Assistant"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Back to sessions"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Changes applied"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Channel"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Could not load OdooClaw sessions"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Created"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Last message"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No artifacts in this session"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No sessions"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No transcript"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_detail
+msgid "OdooClaw Session"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_denied
+msgid "OdooClaw Session Not Available"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_list
+msgid "OdooClaw Sessions"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_error
+msgid "OdooClaw Sessions Error"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Search"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Search subject, document or last message..."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Session not available"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#: model:ir.actions.act_url,name:mail_bot_odooclaw.action_odooclaw_sessions
+#: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_sessions
+msgid "Sessions"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Sessions appear here as soon as the assistant starts one."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Skills proposed"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Subject"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "The OdooClaw gateway did not answer. Check its URL and the webhook token in Settings, then reload."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "This session does not exist, or you do not have access to it."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Transcript"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Updated"
 msgstr ""
