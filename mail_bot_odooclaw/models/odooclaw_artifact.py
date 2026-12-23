@@ -352,14 +352,34 @@ class OdooClawArtifact(models.Model):
         The engine may call the endpoint twice for a single apply. Creating a
         second artifact each time would make the ledger look as though the
         change had been applied twice.
+
+        The reuse is scoped to the caller — the same user and the same company
+        (NRA-6600 CA7). Searching by reference alone under ``sudo()`` handed
+        back whichever row matched first, possibly another company's proof,
+        and answered the caller with a record it may not read: its name,
+        company, owner and evidence. A row the caller cannot see is never a
+        valid answer to its create, so the domain names the owner and the
+        company the create has already resolved for this row.
         """
         if vals.get("artifact_role") != "proof":
             return None
         reference = (vals.get("change_reference") or "").strip()
         if not reference:
             return None
+        user_id = vals.get("user_id")
+        company_id = vals.get("company_id")
+        if not user_id or not company_id:
+            # Without an owner and a company there is nothing to scope the
+            # reuse to: never answer with a row this caller cannot see.
+            return None
         existing = self.sudo().search(
-            [("change_reference", "=", reference)], limit=1
+            [
+                ("change_reference", "=", reference),
+                ("artifact_role", "=", "proof"),
+                ("user_id", "=", user_id),
+                ("company_id", "=", company_id),
+            ],
+            limit=1,
         )
         return existing[:1] if existing else None
 

@@ -56,22 +56,31 @@ def migrate(cr, version):
     )
     # The owner's company is the only sane home for a historical artifact: the
     # owner is the person the record rules already let see it.
+    #
+    # No ``company_id IS NULL`` guard here, on purpose. Odoo fills a new column
+    # with the field's default *before* migration scripts run
+    # (odoo/orm/fields.py::_init_column_data), so every legacy row already
+    # carries the main company by the time this script sees it: an IS NULL
+    # guard would match nothing and the default would win over the owner.
+    # Every row in the table is legacy — the new code has not created any yet
+    # in this upgrade — so the owner's company is authoritative for all of
+    # them, and the schema-sync default is overwritten with it. Re-running the
+    # script sets the same value again: idempotent.
     cr.execute(
         """
         UPDATE odooclaw_artifact a
            SET company_id = u.company_id
           FROM res_users u
-         WHERE a.company_id IS NULL
-           AND u.id = a.user_id
+         WHERE u.id = a.user_id
            AND u.company_id IS NOT NULL
         """
     )
-    # Anything still without a company belongs to the database's main company
-    # rather than staying invisible to everyone.
+    # Anything still without a company (an owner with none) belongs to the
+    # database's main company rather than staying invisible to everyone.
     cr.execute(
         """
         UPDATE odooclaw_artifact
-           SET company_id = (SELECT company_id FROM res_company LIMIT 1)
+           SET company_id = (SELECT company_id FROM res_company ORDER BY id LIMIT 1)
          WHERE company_id IS NULL
         """
     )
