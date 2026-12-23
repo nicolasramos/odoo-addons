@@ -9,8 +9,11 @@
             <list string="Scheduled Tasks" decoration-danger="last_status == 'error'"
                 decoration-muted="enabled == False">
                 <header>
+                    <!-- display="always": header buttons default to
+                         "selection", which hid Synchronize whenever no row
+                         was checked (and an empty list has none to check). -->
                     <button name="action_sync" string="Synchronize" type="object"
-                        icon="fa-refresh"
+                        display="always" icon="fa-refresh"
                         help="Ask the gateway for your tasks again and refresh or remove the rows." />
                 </header>
                 <field name="name" />
@@ -22,7 +25,6 @@
                 <field name="last_status" />
                 <field name="session_id" optional="hide" />
                 <field name="company_id" groups="base.group_multi_company" optional="hide" />
-                <field name="gateway_id" invisible="1" />
                 <button name="action_pause" string="Pause" type="object" icon="fa-pause"
                     invisible="enabled == False"
                     help="Pause the task: the gateway stops scheduling it." />
@@ -46,14 +48,20 @@
                     <button name="action_resume" string="Resume" type="object"
                         invisible="enabled == True or gateway_id == False" />
                     <button name="action_delete" string="Delete" type="object"
+                        invisible="gateway_id == False"
                         confirm="Delete this task? The gateway job is removed too." />
                     <field name="enabled" widget="boolean_toggle" readonly="1" />
                 </header>
                 <sheet>
                     <group>
                         <group string="Task">
-                            <field name="name" />
-                            <field name="message" />
+                            <!-- The model marks name/message readonly (the
+                                 gateway owns them); the node overrides it so
+                                 the creation form can type them, and they lock
+                                 again once the row has a gateway id — the same
+                                 pattern as the cadence fields below. -->
+                            <field name="name" readonly="gateway_id" />
+                            <field name="message" readonly="gateway_id" />
                             <field name="schedule_kind" readonly="gateway_id" />
                             <field name="schedule_at" invisible="schedule_kind != 'at'"
                                 readonly="gateway_id" />

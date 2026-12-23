@@ -454,12 +454,27 @@ class OdooclawCronJob(models.Model):
 
     @api.model
     def _open_action(self):
+        """The list action every entry point and mutation returns.
+
+        It carries the XML action's help and search view: the menu opens
+        through ``_sync_and_open()``, and the client maps ``action.help`` to
+        the empty-list notice — without it a menu opened with 0 tasks
+        renders a bare table (review round 1, UX note 2).
+        """
         return {
             "type": "ir.actions.act_window",
             "name": _("Scheduled Tasks"),
             "res_model": "odooclaw.cron.job",
             "view_mode": "list,form",
             "target": "current",
+            # sudo: plain users may not read ir.actions.act_window, and the
+            # help is static copy shared with the XML action (single source).
+            "help": self.env.ref(
+                "mail_bot_odooclaw.action_odooclaw_cron_job"
+            ).sudo().help,
+            "search_view_id": self.env.ref(
+                "mail_bot_odooclaw.view_odooclaw_cron_job_search"
+            ).id,
         }
 
     @api.model
@@ -487,15 +502,47 @@ class OdooclawCronJob(models.Model):
     def _set_enabled(self, enabled):
         client = CronGatewayClient(self.env)
         user_id = self.env.user.id
+        vanished = self.browse()
         for job in self:
             try:
                 _status, data = client.set_enabled(job.gateway_id, user_id, enabled)
             except CronGatewayError as exc:
+                if exc.status_code == 404:
+                    # Spec §4.4: EVERY row action whose 404 removes the
+                    # local row and warns — pause and resume included.
+                    vanished |= job
+                    continue
                 raise UserError(
                     _("OdooClaw could not update the task: %s") % exc
                 ) from exc
             self._apply_gateway_answer(job, data)
+        if vanished:
+            return self._remove_vanished(vanished)
         return self._open_action()
+
+    def _remove_vanished(self, vanished):
+        """Unlink rows the gateway no longer knows and build the toast.
+
+        The notice is a toast action, not a UserError: an uncaught error
+        rolls the whole transaction back, which would silently undo the
+        deletion (spec C17 / §4.4).
+        """
+        names = ", ".join(vanished.mapped("name"))
+        vanished.unlink()
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("OdooClaw"),
+                "message": _(
+                    "These tasks no longer exist in OdooClaw and were "
+                    "removed from the list: %s"
+                ) % names,
+                "type": "warning",
+                "sticky": False,
+                "next": self._open_action(),
+            },
+        }
 
     def _apply_gateway_answer(self, job, data):
         """Refresh one row with what the gateway returned for it."""
@@ -512,9 +559,7 @@ class OdooclawCronJob(models.Model):
         """Delete button: the gateway job goes first, then the mirror row.
 
         A job the gateway no longer knows (404) is removed locally too, with
-        a notice instead of a crash (spec C17). The notice is a toast action,
-        not a UserError: an uncaught error rolls the whole transaction back,
-        which would silently undo the deletion.
+        a notice instead of a crash (spec C17).
         """
         client = CronGatewayClient(self.env)
         user_id = self.env.user.id
@@ -531,20 +576,5 @@ class OdooclawCronJob(models.Model):
                 ) from exc
             job.unlink()
         if vanished:
-            names = ", ".join(vanished.mapped("name"))
-            vanished.unlink()
-            return {
-                "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": _("OdooClaw"),
-                    "message": _(
-                        "These tasks no longer exist in OdooClaw and were "
-                        "removed from the list: %s"
-                    ) % names,
-                    "type": "warning",
-                    "sticky": False,
-                    "next": self._open_action(),
-                },
-            }
+            return self._remove_vanished(vanished)
         return self._open_action()
