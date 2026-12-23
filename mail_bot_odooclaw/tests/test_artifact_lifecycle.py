@@ -235,6 +235,48 @@ class TestArtifactLifecycle(TransactionCase):
         )
         self.assertNotEqual(first.id, other.id)
 
+    def test_a_proof_does_not_reuse_another_company_s_change(self):
+        """A change reference is unique within a company, not across companies.
+
+        The dedup search runs under ``sudo()`` because the row was filed
+        through the service path (the record rules would hide it from a bot
+        acting on the owner's behalf), so matching on the reference alone
+        would hand one company's evidence to another. The reuse is scoped to
+        the company and the owner, so a user of company A who names a change
+        reference owned by company B gets their own row, never B's payload.
+        """
+        victim = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_b)
+            .with_company(self.company_b)
+            .create(
+                {
+                    "name": "Victim proof",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/SHARED-1",
+                    "proof": '{"secret": "B-only"}',
+                }
+            )
+        )
+        attacker = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_a)
+            .with_company(self.company_a)
+            .create(
+                {
+                    "name": "Attacker proof",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/SHARED-1",
+                    "proof": '{"secret": "A-only"}',
+                }
+            )
+        )
+        self.assertNotEqual(
+            attacker.id, victim.id, "company A reused company B's proof row"
+        )
+        self.assertEqual(attacker.company_id, self.company_a)
+        self.assertNotIn("B-only", attacker.proof or "")
+
     # --- hard delete is gone ---
 
     def test_internal_users_cannot_delete(self):
@@ -347,6 +389,24 @@ class TestArtifactViews(TransactionCase):
             any("session_id" in (context or "") for context in contexts),
             "the list cannot be grouped by session",
         )
+
+    def test_form_resolves_through_the_client_path(self):
+        """The client path evaluates the modifiers; the raw arch does not.
+
+        ``_get_view`` hands back the architecture as written, so a modifier in
+        the 17+ syntax (``invisible="state != 'proposed'"``) survives it
+        untouched and the list/search tests above stay green while the form is
+        broken in front of the user. ``fields_view_get`` is the route the
+        browser actually takes and it evaluates those modifiers, so a modifier
+        in the wrong syntax fails here instead of on the screen.
+        """
+        view = self.env["odooclaw.artifact"].fields_view_get(view_type="form")
+        self.assertTrue(view.get("arch"), "the form view did not resolve")
+        # The statusbar and the two lifecycle buttons must reach the client.
+        arch = view["arch"]
+        self.assertIn('name="state"', arch, "the form has no state statusbar")
+        self.assertIn("action_reject", arch, "the Reject button is missing")
+        self.assertIn("action_expire", arch, "the Expire button is missing")
 
 
 @tagged("post_install", "-at_install")
