@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nicolás Ramos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="view_odooclaw_cron_job_list" model="ir.ui.view">
+        <field name="name">odooclaw.cron.job.list</field>
+        <field name="model">odooclaw.cron.job</field>
+        <field name="arch" type="xml">
+            <list string="Scheduled Tasks" decoration-danger="last_status == 'error'"
+                decoration-muted="enabled == False">
+                <header>
+                    <!-- display="always": header buttons default to
+                         "selection", which hid Synchronize whenever no row
+                         was checked (and an empty list has none to check). -->
+                    <button name="action_sync" string="Synchronize" type="object"
+                        display="always" icon="refresh"
+                        help="Ask the gateway for your tasks again and refresh or remove the rows." />
+                </header>
+                <field name="name" />
+                <field name="user_id" widget="many2one_avatar_user" />
+                <field name="cadence" />
+                <field name="enabled" widget="boolean_toggle" readonly="1" />
+                <field name="next_run_at" />
+                <field name="last_run_at" />
+                <field name="last_status" />
+                <field name="session_id" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <button name="action_pause" string="Pause" type="object" icon="pause"
+                    invisible="enabled == False"
+                    help="Pause the task: the gateway stops scheduling it." />
+                <button name="action_resume" string="Resume" type="object" icon="play_arrow"
+                    invisible="enabled == True"
+                    help="Resume the task: the gateway computes its next run." />
+                <button name="action_delete" string="Delete" type="object" icon="delete"
+                    confirm="Delete this task? The gateway job is removed too." />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_odooclaw_cron_job_form" model="ir.ui.view">
+        <field name="name">odooclaw.cron.job.form</field>
+        <field name="model">odooclaw.cron.job</field>
+        <field name="arch" type="xml">
+            <form string="Scheduled Task">
+                <header>
+                    <button name="action_pause" string="Pause" type="object"
+                        invisible="enabled == False or gateway_id == False" />
+                    <button name="action_resume" string="Resume" type="object"
+                        invisible="enabled == True or gateway_id == False" />
+                    <button name="action_delete" string="Delete" type="object"
+                        invisible="gateway_id == False"
+                        confirm="Delete this task? The gateway job is removed too." />
+                    <field name="enabled" widget="boolean_toggle" readonly="1" />
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Task">
+                            <!-- The model marks name/message readonly (the
+                                 gateway owns them); the node overrides it so
+                                 the creation form can type them, and they lock
+                                 again once the row has a gateway id — the same
+                                 pattern as the cadence fields below. -->
+                            <field name="name" readonly="gateway_id" />
+                            <field name="message" readonly="gateway_id" />
+                            <field name="schedule_kind" readonly="gateway_id" />
+                            <field name="schedule_at" invisible="schedule_kind != 'at'"
+                                readonly="gateway_id" />
+                            <field name="every_value" invisible="schedule_kind != 'every' or gateway_id"
+                                readonly="gateway_id" />
+                            <field name="every_unit" invisible="schedule_kind != 'every' or gateway_id"
+                                readonly="gateway_id" />
+                            <field name="schedule_expr" invisible="schedule_kind != 'expr'"
+                                readonly="gateway_id" />
+                            <field name="schedule_tz" invisible="schedule_kind == 'at'"
+                                readonly="gateway_id" />
+                        </group>
+                        <group string="From the gateway">
+                            <field name="cadence" readonly="1" />
+                            <field name="next_run_at" readonly="1" />
+                            <field name="last_run_at" readonly="1" />
+                            <field name="last_status" readonly="1" />
+                            <!-- required in the model but born from the
+                                 gateway's answer, never typed: hidden until
+                                 the row has one, or the client blocks New's
+                                 save ("Invalid fields: Gateway ID" — review
+                                 r2; _checkValidity skips invisible fields). -->
+                            <field name="gateway_id" readonly="1"
+                                invisible="gateway_id == False" />
+                            <field name="user_id" readonly="1" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                            <field name="synced_date" readonly="1" />
+                            <field name="session_id" readonly="1" />
+                        </group>
+                    </group>
+                    <group string="Note">
+                        <p colspan="2" class="text-muted">
+                            The gateway computes schedules and next runs; this screen is a
+                            mirror, refreshed when the menu opens, when you press Synchronize,
+                            and after every action. Between synchronizations a task that
+                            already fired may still show its old next run.
+                        </p>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_odooclaw_cron_job_search" model="ir.ui.view">
+        <field name="name">odooclaw.cron.job.search</field>
+        <field name="model">odooclaw.cron.job</field>
+        <field name="arch" type="xml">
+            <search string="Scheduled Tasks">
+                <field name="name" />
+                <field name="message" />
+                <field name="gateway_id" />
+                <filter string="Enabled" name="enabled" domain="[('enabled', '=', True)]" />
+                <filter string="Paused" name="paused" domain="[('enabled', '=', False)]" />
+                <separator />
+                <filter string="My tasks" name="mine" domain="[('user_id', '=', uid)]" />
+                <!-- Odoo 20 dropped the "Group by" wrapper: the group filters
+                     sit directly under <search>, as in the artifact search. -->
+                <filter string="Cadence type" name="group_kind"
+                    context="{'group_by': 'schedule_kind'}" />
+                <filter string="User" name="group_user" context="{'group_by': 'user_id'}" />
+                <filter string="Company" name="group_company"
+                    context="{'group_by': 'company_id'}" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_odooclaw_cron_job" model="ir.actions.act_window">
+        <field name="name">Scheduled Tasks</field>
+        <field name="res_model">odooclaw.cron.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_odooclaw_cron_job_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No scheduled tasks yet</p>
+            <p>
+                Reminders and recurring messages created by you or by the bot
+                in a conversation land here. Create one with New: the gateway
+                schedules it and posts the message to your private chat when
+                it fires.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu entry: synchronize on open, then show the list (spec §4.2). A
+         gateway that does not answer is a user error, never an empty list. -->
+    <record id="action_odooclaw_cron_job_sync_open" model="ir.actions.server">
+        <field name="name">Scheduled Tasks: synchronize and open</field>
+        <field name="model_id" ref="model_odooclaw_cron_job" />
+        <field name="state">code</field>
+        <field name="code">action = env["odooclaw.cron.job"]._sync_and_open()</field>
+    </record>
+
+    <menuitem
+        id="menu_odooclaw_cron_job"
+        name="Scheduled Tasks"
+        action="action_odooclaw_cron_job_sync_open"
+        parent="mail.menu_root_discuss"
+        sequence="61"
+    />
+</odoo>

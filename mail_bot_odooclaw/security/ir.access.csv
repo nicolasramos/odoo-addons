@@ -13,3 +13,6 @@ access_mail_odooclaw_pipeline_run_user,mail.odooclaw.pipeline.run user,mail.odoo
 access_odooclaw_artifact_system,odooclaw.artifact system,odooclaw.artifact,base.group_system,crud,
 access_odooclaw_artifact_user,odooclaw.artifact user,odooclaw.artifact,base.group_user,cru,"[('user_id','=',user.id)]"
 access_odooclaw_artifact_company,odooclaw.artifact company restriction,odooclaw.artifact,,crud,"[('company_id','in',company_ids)]"
+access_odooclaw_cron_job_system,odooclaw.cron.job system,odooclaw.cron.job,base.group_system,crud,
+access_odooclaw_cron_job_user,odooclaw.cron.job user,odooclaw.cron.job,base.group_user,crud,"[('user_id','=',user.id)]"
+access_odooclaw_cron_job_company,odooclaw.cron.job company restriction,odooclaw.cron.job,,crud,"[('company_id','in',company_ids)]"
