@@ -277,6 +277,84 @@ class TestArtifactLifecycle(TransactionCase):
         self.assertEqual(attacker.company_id, self.company_a)
         self.assertNotIn("B-only", attacker.proof or "")
 
+    def test_a_spoofed_user_id_does_not_reach_another_users_proof(self):
+        """A non-sudo caller must not be able to name another user's id.
+
+        The dedup search runs under ``sudo()``, which bypasses the record
+        rules. Before the fix it trusted ``user_id``/``company_id`` from the
+        vals, so an internal user (the ACL gives ``group_user`` create) could
+        spoof them and have ``create()`` hand back another company's proof row
+        without ever creating one — the own-only rule never fired and the
+        payload was readable. The search is now pinned to the caller's own
+        identity unless it is the system, so spoofed vals resolve to nothing.
+        """
+        self.env["odooclaw.artifact"].with_user(self.user_b).with_company(
+            self.company_b
+        ).create(
+            {
+                "name": "Victim proof",
+                "artifact_role": "proof",
+                "change_reference": "CHG/SPOOF-1",
+                "proof": '{"secret": "B-only"}',
+            }
+        )
+        found = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_a)
+            .with_company(self.company_a)
+            ._find_reusable_proof(
+                {
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/SPOOF-1",
+                    "user_id": self.user_b.id,
+                    "company_id": self.company_b.id,
+                }
+            )
+        )
+        self.assertFalse(
+            found, "the dedup resolved another user's proof row from spoofed vals"
+        )
+
+    def test_a_sudo_create_still_reuses_theOwners_proof(self):
+        """The service path names the owner in the vals and must keep deduping.
+
+        The fix branches on ``env.su``: a sudo caller (the controller /
+        gateway, authenticated by token) is trusted to act for the user it
+        names, so retrying an apply on someone's behalf still reuses that
+        person's row instead of filing a duplicate.
+        """
+        victim = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_b)
+            .with_company(self.company_b)
+            .create(
+                {
+                    "name": "Victim proof",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/SUDO-1",
+                    "proof": '{"module": "sale"}',
+                }
+            )
+        )
+        reused = (
+            self.env["odooclaw.artifact"]
+            .sudo()
+            .with_company(self.company_b)
+            .create(
+                {
+                    "name": "Victim proof retry",
+                    "artifact_role": "proof",
+                    "user_id": self.user_b.id,
+                    "company_id": self.company_b.id,
+                    "change_reference": "CHG/SUDO-1",
+                    "proof": '{"module": "sale"}',
+                }
+            )
+        )
+        self.assertEqual(
+            reused.id, victim.id, "a sudo create did not reuse the owner's row"
+        )
+
     # --- hard delete is gone ---
 
     def test_internal_users_cannot_delete(self):
