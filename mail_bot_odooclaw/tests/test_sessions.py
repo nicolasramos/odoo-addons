@@ -12,6 +12,7 @@ from unittest import mock
 
 import requests
 
+from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
 
 
@@ -228,6 +229,51 @@ class TestSessionsSection(HttpCase):
         self.assertIn(href, body, "existing document must link to its record")
         self.assertIn("sale.order/999999", body)
         self.assertNotIn("/web#id=999999", body)
+
+    def test_document_of_an_unreadable_record_stays_plain_text(self):
+        # exists() is a raw row check in Odoo 20 (no ACL, no record rules):
+        # a record can exist yet be unreadable by the viewer. The document
+        # must degrade to plain text, never to a link that would raise an
+        # AccessError on click (spec: "enlace solo si el visor puede leerlo;
+        # si no, texto plano"). mail.odooclaw.reply.token is system-only in
+        # ir.access.csv: an internal user has no read ACL on it at all.
+        token = self.env["mail.odooclaw.reply.token"].create(
+            {
+                "token": "nra6672-unreadable",
+                "model": "res.partner",
+                "res_id": self.partner.id,
+                "expiry": "2027-01-01 00:00:00",
+            }
+        )
+        # The premise, measured on odoo:20.0 (NRA-6686 / NRA-6687): the row
+        # is there, but the viewer may not read it.
+        as_a = self.env["mail.odooclaw.reply.token"].with_user(self.user_a)
+        self.assertTrue(as_a.browse(token.id).exists())
+        self.assertFalse(as_a.has_access("read"))
+        with self.assertRaises(AccessError):
+            as_a.browse(token.id).check_access("read")
+
+        session = _session(
+            "sess-unreadable", self.user_a.id, subject="Hidden doc",
+            document="mail.odooclaw.reply.token/%d" % token.id,
+        )
+        self.authenticate(self.user_a.login, "SessionsA6602")
+
+        resp = self._list_page(sessions=[session])
+        self.assertEqual(resp.status_code, 200)
+        body = resp.text
+        self.assertIn("mail.odooclaw.reply.token/%d" % token.id, body)
+        self.assertNotIn("/web#id=%d" % token.id, body)
+
+        resp = self._list_page(
+            url="/odooclaw/sessions/sess-unreadable",
+            sessions=[session],
+            detail=_detail(session),
+        )
+        self.assertEqual(resp.status_code, 200)
+        body = resp.text
+        self.assertIn("mail.odooclaw.reply.token/%d" % token.id, body)
+        self.assertNotIn("/web#id=%d" % token.id, body)
 
     # --- isolation (CA12, CA13, CA14, D4, D5) --------------------------------
 
