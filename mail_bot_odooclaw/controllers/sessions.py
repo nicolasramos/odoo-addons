@@ -34,6 +34,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import requests
 
 from odoo import _, http
+from odoo.exceptions import AccessError
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
@@ -164,10 +165,18 @@ def _document_href(document):
     except KeyError:
         return None
     try:
-        # exists() applies record rules: no access reads as "not there".
-        if not model.browse(record_id).exists():
+        record = model.browse(record_id)
+        if not record.exists():
             return None
-    except Exception:  # noqa: BLE001 - a model that refuses browse stays text
+        # exists() is a raw row check in Odoo 20: it applies neither ACL nor
+        # record rules (measured on odoo:20.0 — a row can be there while the
+        # viewer may not read it). check_access covers both and raises
+        # AccessError when the viewer may not read the record; the document
+        # then stays plain text instead of linking to an AccessError.
+        record.check_access("read")
+    except AccessError:
+        return None
+    except Exception:  # noqa: BLE001 - a model that refuses checks stays text
         return None
     return "/web#id=%d&model=%s&view_type=form" % (record_id, model_name)
 
