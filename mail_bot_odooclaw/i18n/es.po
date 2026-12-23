@@ -1367,6 +1367,8 @@ msgid "Role"
 msgstr "Rol"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
 msgid "Session"
 msgstr "Sesión"
