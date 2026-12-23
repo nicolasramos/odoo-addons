@@ -78,7 +78,7 @@ class _GatewayHandler(BaseHTTPRequestHandler):
             return self._fail(401, "unauthorized", "unauthorized")
         if parsed.path != "/odooclaw/cron/jobs":
             return self._fail(404, "not_found", "not found")
-        user_id = (parsed.query.get("user_id") or [""])[0]
+        user_id = (parse_qs(parsed.query).get("user_id") or [""])[0]
         if not user_id.lstrip("-").isdigit():
             return self._fail(400, "invalid_request", "user_id is required")
         jobs = _GatewayHandler.store.get(user_id, [])
@@ -145,7 +145,7 @@ class _GatewayHandler(BaseHTTPRequestHandler):
         if not parsed.path.startswith(prefix):
             return self._fail(404, "not_found", "not found")
         job_id = parsed.path[len(prefix):]
-        user_id = (parsed.query.get("user_id") or [""])[0]
+        user_id = (parse_qs(parsed.query).get("user_id") or [""])[0]
         jobs = _GatewayHandler.store.get(user_id, [])
         for index, job in enumerate(jobs):
             if job["id"] == job_id:
@@ -255,7 +255,7 @@ class TestCronJobGateway(TransactionCase):
             body["schedule"], {"kind": "every", "every_ms": 86400000, "tz": ""}
         )
         self.assertEqual(row.gateway_id, "job-0001")
-        self.assertIsNotNone(row.next_run_at)
+        self.assertTrue(row.next_run_at)
 
     def test_create_rejected_shows_the_gateway_reason(self):
         # C15: the reason crosses the socket and reaches the user.
@@ -277,30 +277,34 @@ class TestCronJobGateway(TransactionCase):
     def test_pause_resume_over_the_socket(self):
         # C16.
         self._seed_gateway(self.user_a)
+        self.env["odooclaw.cron.job"].with_user(self.user_a).action_sync()
         row = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
         row.action_pause()
-        row.refresh()
+        row.invalidate_recordset()
         self.assertFalse(row.enabled)
-        self.assertIsNone(row.next_run_at)
+        self.assertFalse(row.next_run_at)
         row.action_resume()
-        row.refresh()
+        row.invalidate_recordset()
         self.assertTrue(row.enabled)
-        self.assertIsNotNone(row.next_run_at)
+        self.assertTrue(row.next_run_at)
 
     def test_delete_over_the_socket(self):
         # C17.
         self._seed_gateway(self.user_a)
+        self.env["odooclaw.cron.job"].with_user(self.user_a).action_sync()
         row = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
         row.action_delete()
         self.assertFalse(row.exists())
         self.assertEqual(_GatewayHandler.store.get(str(self.user_a.id), []), [])
 
     def test_delete_of_unknown_job_removes_row_and_warns(self):
+        # C17 over the real contract: gateway 404 -> row gone + toast notice.
         self._seed_gateway(self.user_a)
+        self.env["odooclaw.cron.job"].with_user(self.user_a).action_sync()
         row = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
         _GatewayHandler.store[str(self.user_a.id)] = []  # gateway forgot it
-        with self.assertRaises(UserError):
-            row.action_delete()
+        action = row.action_delete()
+        self.assertEqual(action.get("tag"), "display_notification")
         self.assertFalse(row.exists())
 
     def test_unreachable_gateway_is_a_clear_error(self):

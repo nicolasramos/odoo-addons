@@ -98,7 +98,7 @@ class TestCronJobMirror(TransactionCase):
         self.assertEqual(first.schedule_every_ms, 86400000)
         second = by_id["job-8c11"]
         self.assertFalse(second.enabled)
-        self.assertIsNone(second.next_run_at)
+        self.assertFalse(second.next_run_at)
         self.assertEqual(second.schedule_kind, "expr")
         self.assertEqual(second.schedule_expr, "0 9 * * *")
 
@@ -125,7 +125,7 @@ class TestCronJobMirror(TransactionCase):
 
         self.assertEqual(len(row), 1)
         self.assertFalse(row.enabled)
-        self.assertIsNone(row.next_run_at)
+        self.assertFalse(row.next_run_at)
         self.assertEqual(row.last_status, "ok")
 
         with mock.patch.object(
@@ -265,9 +265,9 @@ class TestCronJobMirror(TransactionCase):
             row.action_pause()
         self.assertEqual(patch_mock.call_args.args[1], self.user_a.id)
         self.assertFalse(patch_mock.call_args.args[2])
-        row.refresh()
+        row.invalidate_recordset()
         self.assertFalse(row.enabled)
-        self.assertIsNone(row.next_run_at)
+        self.assertFalse(row.next_run_at)
 
         resumed = job_json(enabled=True, next_run_at="2026-12-25T08:00:00Z")
         with mock.patch.object(
@@ -277,34 +277,37 @@ class TestCronJobMirror(TransactionCase):
         ) as patch_mock:
             row.action_resume()
         self.assertTrue(patch_mock.call_args.args[2])
-        row.refresh()
+        row.invalidate_recordset()
         self.assertTrue(row.enabled)
-        self.assertIsNotNone(row.next_run_at)
+        self.assertTrue(row.next_run_at)
 
     def test_delete_removes_the_row(self):
         # C17: delete sends DELETE and the row goes away.
         row = self._seed_row()
+        gateway_id = row.gateway_id  # read before the unlink
         with mock.patch.object(
             CronGatewayClient, "delete_job", return_value=(204, None)
         ) as delete_mock:
             row.action_delete()
-        self.assertEqual(delete_mock.call_args.args[0], row.gateway_id)
+        self.assertEqual(delete_mock.call_args.args[0], gateway_id)
         self.assertEqual(delete_mock.call_args.args[1], self.user_a.id)
         self.assertFalse(row.exists())
 
     def test_delete_on_gateway_404_removes_row_and_warns(self):
         # C17: a job the gateway no longer knows is removed locally, with a
-        # notice instead of a crash.
+        # notice instead of a crash. The notice is a toast action, not an
+        # error: an uncaught error would roll the deletion back.
         row = self._seed_row()
+        task_name = row.name
         with mock.patch.object(
             CronGatewayClient,
             "delete_job",
             side_effect=CronGatewayError("job not found", status_code=404),
         ):
-            with self.assertRaises(UserError) as ctx:
-                row.action_delete()
+            action = row.action_delete()
+        self.assertEqual(action.get("tag"), "display_notification")
+        self.assertIn(task_name, action["params"]["message"])
         self.assertFalse(row.exists())
-        self.assertIn("job not found", str(ctx.exception))
 
     # -- isolation ----------------------------------------------------------
 
