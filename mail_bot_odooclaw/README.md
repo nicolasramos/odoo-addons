@@ -54,11 +54,19 @@ a `check` is born `applied`, because there is nothing to approve. A `proof` is
 always `applied` and must name the change it proves.
 
 The engine writes the proof of an apply (module and version from the ledger
-snapshot). The module stores it and passes it on without interpreting it.
+snapshot). The module stores it and passes it on without interpreting it: the
+form reads it as a card — one label and value per JSON key, then the raw JSON
+indented below — and the content is shown as text, never as HTML.
 
-The proof is evidence, not a note: the form shows it read-only, and a plain
-`write()` cannot rewrite or erase it. Only the system path (migrations, admin
-tooling) may file one after the fact; the normal path creates it.
+The proof is evidence, not a note, and only the system path files it. On a
+user route (form, XML-RPC, batch writes) a proof cannot be created, its text,
+change reference and role are frozen, and an artifact cannot be turned into a
+proof by hand; writing a value that is already stored is a no-op, not a
+violation, and a batch with one differing row is rejected as a whole. The
+system path (`sudo()`: gateway, migrations, admin tooling) files and repairs
+evidence — that is the repoint route when a datum is wrong. Expiring an
+artifact that is already `expired` is refused: the retention clock starts at
+the first expiry and does not restart.
 
 ### Retention
 
@@ -75,7 +83,10 @@ the artifacts of *their* companies and no others.
 ### API
 
 `POST /odooclaw/artifact` stores an artifact (the engine calls it; the session
-identity comes from the turn, never from the model).
+identity comes from the turn, never from the model). It answers
+`{ok, id, name, reused}`: `reused` is `true` when the returned id is a proof
+already stored for the same change reference — the engine may retry an apply
+and the row is not duplicated — and `false` when this call filed it.
 `GET /odooclaw/session/<session_id>/artifacts?user_id=<id>` reads the ones
 belonging to that user in that session, filtered by company. Both are guarded by
 the same shared-secret/IP allowlist as the rest of the `/odooclaw/` endpoints.

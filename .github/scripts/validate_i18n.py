@@ -149,6 +149,11 @@ UNTRANSLATED_WHITELIST = frozenset(
         'Snapshot',
         'Status',
         'Type',
+        # NRA-6604: the proof card labels a JSON key "version". German and
+        # French keep it identical to the source ("Version"), exactly as the
+        # Odoo base catalog does — a legitimate translation, not an
+        # untranslated string. Same mechanism as "Module"/"Mode" above.
+        'Version',
         'Workspace',
     }
 )

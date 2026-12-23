@@ -66,6 +66,28 @@ class TestArtifactLifecycle(TransactionCase):
             .create(vals)
         )
 
+    def _make_proof(self, reference, proof='{"module": "sale"}', name="Apply proof"):
+        """A proof is evidence: only the system path files one (NRA-6604).
+
+        The engine files proofs through ``sudo()``; the tests that need a
+        stored proof go through the same route instead of the user one.
+        """
+        return (
+            self.env["odooclaw.artifact"]
+            .sudo()
+            .with_company(self.company_a)
+            .create(
+                {
+                    "name": name,
+                    "user_id": self.user_a.id,
+                    "company_id": self.company_a.id,
+                    "artifact_role": "proof",
+                    "change_reference": reference,
+                    "proof": proof,
+                }
+            )
+        )
+
     # --- role and state must agree ---
 
     def test_change_is_born_proposed(self):
@@ -79,14 +101,14 @@ class TestArtifactLifecycle(TransactionCase):
                 self.assertEqual(artifact.state, "applied")
 
     def test_proof_forces_applied_and_needs_a_change(self):
-        artifact = self._make(
-            artifact_role="proof",
-            change_reference="CHG/00001",
-            proof='{"module": "sale", "version": "18.0.1.0.0"}',
+        artifact = self._make_proof(
+            "CHG/00001", proof='{"module": "sale", "version": "18.0.1.0.0"}'
         )
         self.assertEqual(artifact.state, "applied")
+        # The coherence rule is the system path's too: a proof still names a
+        # change, even when sudo() files it.
         with self.assertRaises(exceptions.ValidationError):
-            self._make(artifact_role="proof", name="Orphan proof")
+            self._make_proof("", name="Orphan proof")
 
     def test_write_cannot_strip_the_proof_of_its_change(self):
         """The invariant has to hold outside the create path too.
@@ -94,13 +116,9 @@ class TestArtifactLifecycle(TransactionCase):
         A proof with no change reference is a claim about something that is not
         named; clearing the reference by ``write()`` would leave exactly that.
         """
-        artifact = self._make(
-            artifact_role="proof",
-            change_reference="CHG/00005",
-            proof='{"module": "sale"}',
-        )
+        artifact = self._make_proof("CHG/00005", proof='{"module": "sale"}')
         with self.assertRaises(exceptions.ValidationError):
-            artifact.write({"change_reference": False})
+            artifact.with_user(self.user_a).write({"change_reference": False})
 
     def test_a_change_can_still_move_out_of_proposed(self):
         """Approving a change is the point of having one, so it must work."""
@@ -214,25 +232,13 @@ class TestArtifactLifecycle(TransactionCase):
     # --- proof deduplication ---
 
     def test_retrying_a_proof_does_not_duplicate_it(self):
-        first = self._make(
-            artifact_role="proof",
-            change_reference="CHG/00002",
-            proof='{"module": "sale"}',
-        )
-        second = self._make(
-            artifact_role="proof",
-            change_reference="CHG/00002",
-            proof='{"module": "sale"}',
-        )
+        first = self._make_proof("CHG/00002", proof='{"module": "sale"}')
+        second = self._make_proof("CHG/00002", proof='{"module": "sale"}')
         self.assertEqual(first.id, second.id)
 
     def test_different_proofs_are_kept_apart(self):
-        first = self._make(
-            artifact_role="proof", change_reference="CHG/00003", proof='{"a": 1}'
-        )
-        other = self._make(
-            artifact_role="proof", change_reference="CHG/00004", proof='{"a": 1}'
-        )
+        first = self._make_proof("CHG/00003", proof='{"a": 1}')
+        other = self._make_proof("CHG/00004", proof='{"a": 1}')
         self.assertNotEqual(first.id, other.id)
 
     # --- hard delete is gone ---
@@ -283,6 +289,37 @@ class TestArtifactTranslation(TransactionCase):
         roles = dict(model._fields["artifact_role"]._description_selection(model.env))
         self.assertEqual(roles.get("change"), "Cambio propuesto")
         self.assertEqual(roles.get("proof"), "Prueba de apply")
+
+    def test_the_proof_card_labels_are_translated(self):
+        """The readable card reads in the user's language (NRA-6604, CA13).
+
+        The labels are code translations, loaded from the module catalogs the
+        same way the interface loads them; the test activates es_ES in its own
+        transaction instead of requiring a database that already has it.
+        """
+        self.env["res.lang"]._activate_lang("es_ES")
+        self.env["ir.module.module"]._load_module_terms(
+            ["mail_bot_odooclaw"], ["es_ES"]
+        )
+        proof = (
+            self.env["odooclaw.artifact"]
+            .sudo()
+            .create(
+                {
+                    "name": "Apply proof",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG-6604-CARD",
+                    "proof": '{"module": "sale", "version": "18.0.1.10.0", "rows": 3}',
+                }
+            )
+        )
+        es = proof.with_context(lang="es_ES").proof_display
+        for label in ("Módulo", "Versión", "Filas"):
+            self.assertIn(label, es, f"the es_ES card lacks {label}")
+        proof.invalidate_recordset(["proof_display"])
+        en = proof.with_context(lang="en_US").proof_display
+        for label in ("Module", "Version", "Rows"):
+            self.assertIn(label, en, f"the en_US card lacks {label}")
 
 
 @tagged("post_install", "-at_install")
@@ -354,6 +391,11 @@ class TestArtifactProofIntegrity(TransactionCase):
 
     Read-only in the view alone would leave the XML-RPC path open, so the
     immutability is enforced where every path goes through: ``write()``.
+    NRA-6604 closes the rest of the same invariant: a user route cannot
+    create a proof, cannot repoint the change a stored proof names, cannot
+    change its role, and cannot turn an artifact into a proof by hand —
+    while writing a value that is already stored stays a no-op. ``sudo()``
+    (the gateway, migrations, admin tooling) remains the repair path.
     The screen path gets its own rule: a hand-made change is born waiting
     for a decision, because the statusbar sends the field default on create
     and would otherwise file it as already applied.
@@ -372,19 +414,34 @@ class TestArtifactProofIntegrity(TransactionCase):
             }
         )
 
-    def _proof(self, reference="CHG-5685-0001"):
+    def _proof(self, reference="CHG-5685-0001", proof='{"module": "sale", "version": "18.0.1.0.0"}'):
+        """A stored proof, filed through the system path (NRA-6604).
+
+        A proof is evidence: only ``sudo()`` files one, the route the gateway
+        and the migrations use. The user route is what the guards below test.
+        """
         return (
             self.env["odooclaw.artifact"]
-            .with_user(self.user_a)
+            .sudo()
             .with_company(self.company_a)
             .create(
                 {
                     "name": "Apply proof",
+                    "user_id": self.user_a.id,
+                    "company_id": self.company_a.id,
                     "artifact_role": "proof",
                     "change_reference": reference,
-                    "proof": '{"module": "sale", "version": "18.0.1.0.0"}',
+                    "proof": proof,
                 }
             )
+        )
+
+    def _document(self, name="Document", **vals):
+        return (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_a)
+            .with_company(self.company_a)
+            .create(dict(vals, name=name))
         )
 
     # --- the form must not offer an editable evidence box ---
@@ -396,17 +453,23 @@ class TestArtifactProofIntegrity(TransactionCase):
             "the form would let a user rewrite the evidence by hand",
         )
 
-    def test_the_form_node_marks_the_proof_readonly(self):
+    def test_the_form_shows_the_readable_proof_card(self):
+        """The block reads as a card, not as a line of raw JSON (NRA-6604).
+
+        The raw field is no longer offered on the form: the card carries the
+        labels, the values and the indented JSON, all as text.
+        """
         arch, _ = self.env["odooclaw.artifact"]._get_view(None, "form")
-        nodes = [
+        card = [
+            node for node in arch.iter("field")
+            if node.attrib.get("name") == "proof_display"
+        ]
+        self.assertTrue(card, "the form does not show the readable proof card")
+        raw = [
             node for node in arch.iter("field")
             if node.attrib.get("name") == "proof"
         ]
-        self.assertTrue(nodes, "the form does not show the proof")
-        self.assertTrue(
-            nodes[0].attrib.get("readonly"),
-            "the proof node reaches the client without readonly",
-        )
+        self.assertFalse(raw, "the form still shows the raw proof JSON line")
 
     # --- the same invariant through the API, not only the form ---
 
@@ -425,6 +488,201 @@ class TestArtifactProofIntegrity(TransactionCase):
         proof = self._proof()
         proof.sudo().write({"proof": '{"module": "sale", "version": "next"}'})
         self.assertIn("next", proof.proof)
+
+    # --- NRA-6604: the reference of a stored proof is frozen for users ---
+
+    def test_a_user_cannot_repoint_a_stored_proof(self):
+        proof = self._proof()
+        with self.assertRaises(exceptions.ValidationError):
+            proof.with_user(self.user_a).write({"change_reference": "CHG-OTHER"})
+        self.assertEqual(proof.change_reference, "CHG-5685-0001")
+
+    def test_a_user_can_write_the_same_change_reference(self):
+        """The guard only complains when something would change (CA2)."""
+        proof = self._proof()
+        proof.with_user(self.user_a).write(
+            {"change_reference": "CHG-5685-0001"}
+        )
+        self.assertEqual(proof.change_reference, "CHG-5685-0001")
+
+    def test_a_user_cannot_change_the_role_of_a_stored_proof(self):
+        proof = self._proof()
+        for role in ("document", "change", "check"):
+            with self.subTest(role=role):
+                with self.assertRaises(exceptions.ValidationError):
+                    proof.with_user(self.user_a).write({"artifact_role": role})
+                self.assertEqual(proof.artifact_role, "proof")
+
+    def test_a_user_cannot_turn_an_artifact_into_a_proof(self):
+        doc = self._document()
+        with self.assertRaises(exceptions.ValidationError):
+            doc.with_user(self.user_a).write(
+                {"artifact_role": "proof", "change_reference": "CHG-9999"}
+            )
+        self.assertEqual(doc.artifact_role, "document")
+
+    # --- NRA-6604: the same value is a no-op, a different one is not ---
+
+    def test_a_user_can_write_the_same_proof(self):
+        proof = self._proof()
+        proof.with_user(self.user_a).write(
+            {"proof": '{"module": "sale", "version": "18.0.1.0.0"}'}
+        )
+        self.assertEqual(proof.proof, '{"module": "sale", "version": "18.0.1.0.0"}')
+
+    def test_a_user_cannot_empty_a_stored_proof_with_an_empty_string(self):
+        proof = self._proof()
+        with self.assertRaises(exceptions.ValidationError):
+            proof.with_user(self.user_a).write({"proof": ""})
+
+    def test_a_batch_write_is_rejected_as_a_whole(self):
+        first = self._proof(reference="CHG-5685-0001")
+        second = self._proof(
+            reference="CHG-5685-0002", proof='{"module": "purchase"}'
+        )
+        batch = self.env["odooclaw.artifact"].browse([first.id, second.id])
+        with self.assertRaises(exceptions.ValidationError):
+            batch.with_user(self.user_a).write(
+                {
+                    "proof": '{"module": "sale", "version": "18.0.1.0.0"}',
+                    "tag_list": "x",
+                }
+            )
+        first.invalidate_recordset(["proof", "tag_list"])
+        second.invalidate_recordset(["proof", "tag_list"])
+        self.assertEqual(first.proof, '{"module": "sale", "version": "18.0.1.0.0"}')
+        self.assertEqual(second.proof, '{"module": "purchase"}')
+        self.assertFalse(first.tag_list)
+        self.assertFalse(second.tag_list)
+
+    # --- NRA-6604: a user cannot file evidence under any role ---
+
+    def test_a_user_cannot_create_a_proof(self):
+        with self.assertRaises(exceptions.ValidationError):
+            self.env["odooclaw.artifact"].with_user(self.user_a).with_company(
+                self.company_a
+            ).create(
+                {
+                    "name": "Fake proof",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG-6604-FALSA",
+                    "proof": '{"module": "sale"}',
+                }
+            )
+        self.assertFalse(
+            self.env["odooclaw.artifact"]
+            .sudo()
+            .search_count([("change_reference", "=", "CHG-6604-FALSA")]),
+            "a fabricated proof must not leave a row behind",
+        )
+
+    def test_a_user_cannot_create_an_artifact_with_proof_content(self):
+        with self.assertRaises(exceptions.ValidationError):
+            self.env["odooclaw.artifact"].with_user(self.user_a).with_company(
+                self.company_a
+            ).create({"name": "Doc with proof", "proof": '{"module": "sale"}'})
+        self.assertFalse(
+            self.env["odooclaw.artifact"]
+            .sudo()
+            .search_count([("name", "=", "Doc with proof")]),
+            "smuggled evidence must not leave a row behind",
+        )
+
+    def test_the_system_path_can_repoint_a_stored_proof(self):
+        """sudo() stays the repair path for a wrong datum (CA9)."""
+        proof = self._proof()
+        proof.sudo().write({"change_reference": "CHG-REPAIRED"})
+        self.assertEqual(proof.change_reference, "CHG-REPAIRED")
+
+    def test_the_rule_messages_read_in_spanish(self):
+        """CA7: with es_ES active the rule messages read in Spanish.
+
+        The language is activated in the test's own transaction, so the check
+        runs on any database, with or without es_ES installed.
+        """
+        self.env["res.lang"]._activate_lang("es_ES")
+        self.env["ir.module.module"]._load_module_terms(
+            ["mail_bot_odooclaw"], ["es_ES"]
+        )
+        with self.assertRaises(exceptions.ValidationError) as caught:
+            self.env["odooclaw.artifact"].with_user(self.user_a).with_company(
+                self.company_a
+            ).with_context(lang="es_ES").create(
+                {
+                    "name": "Fake proof",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG-6604-ES",
+                    "proof": '{"module": "sale"}',
+                }
+            )
+        self.assertEqual(
+            str(caught.exception),
+            "Una prueba de apply es evidencia registrada por el motor: "
+            "no se puede crear a mano.",
+        )
+        proof = self._proof()
+        with self.assertRaises(exceptions.ValidationError) as caught:
+            proof.with_user(self.user_a).with_context(lang="es_ES").write(
+                {"change_reference": "CHG-OTRO"}
+            )
+        self.assertEqual(
+            str(caught.exception),
+            "Una prueba debe seguir nombrando el cambio que prueba: "
+            "su referencia de cambio no se puede reescribir.",
+        )
+
+    # --- NRA-6604: expiring twice does not move the retention clock ---
+
+    def _proposed(self, name):
+        return self.env["odooclaw.artifact"].with_user(self.user_a).with_company(
+            self.company_a
+        ).create({"name": name, "artifact_role": "change"})
+
+    def test_action_expire_keeps_the_first_clock(self):
+        artifact = self._proposed("To expire")
+        artifact.action_expire()
+        self.assertEqual(artifact.state, "expired")
+        # Read the clock back from the database: the comparison below is
+        # between stored values, not between a cached one and a stored one.
+        artifact.invalidate_recordset(["state_changed_at"])
+        first_clock = artifact.state_changed_at
+        self.assertTrue(first_clock)
+        with self.assertRaises(exceptions.ValidationError):
+            artifact.action_expire()
+        artifact.invalidate_recordset(["state_changed_at"])
+        self.assertEqual(
+            artifact.state_changed_at,
+            first_clock,
+            "a second expiry must not move the retention clock",
+        )
+
+    def test_action_expire_works_from_proposed_applied_and_rejected(self):
+        proposed = self._proposed("Expiry from proposed")
+        applied = self._document(name="Expiry from applied")
+        rejected = self._proposed("Expiry from rejected")
+        rejected.action_reject()
+        self.assertEqual(rejected.state, "rejected")
+        for artifact in (proposed, applied, rejected):
+            with self.subTest(before=artifact.state):
+                artifact.action_expire()
+                self.assertEqual(artifact.state, "expired")
+                self.assertTrue(artifact.state_changed_at)
+
+    def test_action_expire_batch_with_one_expired_expires_none(self):
+        first = self._proposed("Batch first")
+        second = self._proposed("Batch second")
+        first.action_expire()
+        first.invalidate_recordset(["state_changed_at"])
+        first_clock = first.state_changed_at
+        batch = self.env["odooclaw.artifact"].browse([first.id, second.id])
+        with self.assertRaises(exceptions.ValidationError):
+            batch.action_expire()
+        first.invalidate_recordset(["state", "state_changed_at"])
+        second.invalidate_recordset(["state", "state_changed_at"])
+        self.assertEqual(first.state, "expired")
+        self.assertEqual(first.state_changed_at, first_clock)
+        self.assertEqual(second.state, "proposed")
+        self.assertFalse(second.state_changed_at)
 
     # --- the screen path: a hand-made change is born waiting ---
 
