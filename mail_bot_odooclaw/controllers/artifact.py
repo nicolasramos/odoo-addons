@@ -68,9 +68,20 @@ class OdooClawArtifactController(http.Controller):
                 if value not in (None, ""):
                     vals[key] = value
 
-            artifact = request.env["odooclaw.artifact"].sudo().create(vals)
+            model = request.env["odooclaw.artifact"].sudo()
+            # ``reused`` says whether this call filed the artifact or returned
+            # the proof already stored for the same change reference (the
+            # dedup inside ``create``): a retry of an apply gets the id of the
+            # evidence it already has, and the engine is told so.
+            existing = model._find_reusable_proof(vals)
+            artifact = model.create(vals)
             return request.make_json_response(
-                {"ok": True, "id": artifact.id, "name": artifact.name}
+                {
+                    "ok": True,
+                    "id": artifact.id,
+                    "name": artifact.name,
+                    "reused": bool(existing) and existing.id == artifact.id,
+                }
             )
 
         except Exception as e:  # noqa: BLE001

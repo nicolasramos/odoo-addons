@@ -25,6 +25,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
 msgid ""
+"A proof must keep naming the change it proves: its change reference cannot be rewritten."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid ""
 "A proof must name the change it proves (the change reference is required)."
 msgstr ""
 
@@ -34,6 +41,12 @@ msgid ""
 "A stage rule wins over the area mode. Use it to answer\n"
 "                                only while the ticket is open, or to hand a closed\n"
 "                                ticket straight to a person."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "A stored proof cannot change role: it is evidence of an applied change."
 msgstr ""
 
 #. module: mail_bot_odooclaw
@@ -55,6 +68,20 @@ msgstr ""
 msgid ""
 "Allows the OdooClaw technical user to execute ORM calls under the "
 "permissions of the requesting Odoo user."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid ""
+"An apply proof is evidence filed by the engine: it cannot be created by hand."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid ""
+"An artifact cannot become a proof by hand: proofs are filed by the engine as evidence."
 msgstr ""
 
 #. module: mail_bot_odooclaw
@@ -647,6 +674,12 @@ msgid "Module"
 msgstr ""
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "Module"
+msgstr ""
+
+#. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
 msgid "My artifacts"
 msgstr ""
@@ -980,6 +1013,12 @@ msgid "Role"
 msgstr ""
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "Rows"
+msgstr ""
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__run_ids
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_pipeline_run_form
 msgid "Run"
@@ -1188,6 +1227,19 @@ msgid ""
 msgstr ""
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__proof_display
+msgid ""
+"The proof as a readable card: one label and value per JSON key, then the raw"
+" JSON indented below. Shown as text; never interpreted as HTML."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "The proof field carries evidence: only the system can write it."
+msgstr ""
+
+#. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
 msgid ""
@@ -1204,6 +1256,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_pipeline.py:0
 msgid "The stage ID must be a positive database id, got %(value)s."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid ""
+"This artifact is already expired; expiring it again would move its retention clock."
 msgstr ""
 
 #. module: mail_bot_odooclaw
@@ -1246,6 +1305,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
 msgid "Untitled artifact"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+msgid "Version"
 msgstr ""
 
 #. module: mail_bot_odooclaw

@@ -67,6 +67,39 @@ class TestArtifactApi(HttpCase):
             )
         )
 
+    def _proof(self, user, company, name, reference, proof_text):
+        """A stored proof, filed through the system path (NRA-6604).
+
+        A proof is evidence: only ``sudo()`` files one — the route the
+        gateway POST takes — so the tests that need one go through it too.
+        """
+        return (
+            self.env["odooclaw.artifact"]
+            .sudo()
+            .with_company(company)
+            .create(
+                {
+                    "name": name,
+                    "user_id": user.id,
+                    "company_id": company.id,
+                    "session_id": self.session_id,
+                    "artifact_role": "proof",
+                    "change_reference": reference,
+                    "proof": proof_text,
+                }
+            )
+        )
+
+    def _post(self, payload):
+        return self.url_open(
+            "/odooclaw/artifact",
+            data=json.dumps(payload),
+            headers={
+                "Content-Type": "application/json",
+                "X-OdooClaw-Token": "api-test-secret",
+            },
+        )
+
     def _get(self, session_id=None, **params):
         session_id = self.session_id if session_id is None else session_id
         url = "/odooclaw/session/%s/artifacts" % session_id
@@ -101,6 +134,73 @@ class TestArtifactApi(HttpCase):
         self.assertTrue(body.get("ok"), body)
         stored = self.env["odooclaw.artifact"].sudo().browse(body["id"])
         self.assertEqual(stored.session_id, self.session_id)
+
+    # --- NRA-6604: the gateway files a proof, and says whether it reused ---
+
+    def test_create_endpoint_files_a_proof_with_its_session(self):
+        resp = self._post(
+            {
+                "name": "Apply proof",
+                "user_id": self.user_a.id,
+                "session_id": self.session_id,
+                "artifact_role": "proof",
+                "change_reference": "CHG/00012",
+                "proof": '{"module": "sale", "version": "18.0.1.10.0", "rows": 2}',
+            }
+        )
+        self.assertEqual(resp.status_code, 200)
+        body = json.loads(resp.text)
+        self.assertTrue(body.get("ok"), body)
+        self.assertIn("id", body)
+        self.assertEqual(body["name"], "Apply proof")
+        stored = self.env["odooclaw.artifact"].sudo().browse(body["id"])
+        self.assertEqual(stored.session_id, self.session_id)
+        self.assertEqual(stored.artifact_role, "proof")
+
+    def test_post_reports_reused_false_then_true(self):
+        """A retry of an apply gets the id of the evidence it already has.
+
+        ``reused`` is always present: false when this call filed the proof,
+        true when the returned id is the row already stored for the same
+        change reference. One row either way.
+        """
+        payload = {
+            "name": "Apply proof",
+            "user_id": self.user_a.id,
+            "session_id": self.session_id,
+            "artifact_role": "proof",
+            "change_reference": "CHG-6604-0001",
+            "proof": '{"module": "sale", "version": "18.0.1.10.0", "rows": 3}',
+        }
+        first = json.loads(self._post(payload).text)
+        self.assertTrue(first.get("ok"), first)
+        self.assertIs(first.get("reused"), False)
+        second = json.loads(self._post(payload).text)
+        self.assertIs(second.get("reused"), True)
+        self.assertEqual(second["id"], first["id"])
+        self.assertEqual(
+            self.env["odooclaw.artifact"]
+            .sudo()
+            .search_count([("change_reference", "=", "CHG-6604-0001")]),
+            1,
+            "a retry must not duplicate the proof row",
+        )
+
+    def test_post_reports_reused_false_for_a_document(self):
+        body = json.loads(
+            self._post(
+                {
+                    "name": "A document",
+                    "user_id": self.user_a.id,
+                    "session_id": self.session_id,
+                    "artifact_role": "document",
+                }
+            ).text
+        )
+        self.assertTrue(body.get("ok"), body)
+        self.assertIs(body.get("reused"), False)
+        self.assertIn("id", body)
+        self.assertEqual(body["name"], "A document")
 
     # --- reading ---
 
@@ -137,13 +237,12 @@ class TestArtifactApi(HttpCase):
         self.assertEqual(resp.status_code, 404)
 
     def test_proof_is_returned_as_an_object(self):
-        self._artifact(
+        self._proof(
             self.user_a,
             self.company_a,
             "Proof",
-            artifact_role="proof",
-            change_reference="CHG/00010",
-            proof='{"module": "sale", "version": "18.0.1.0.0"}',
+            "CHG/00010",
+            '{"module": "sale", "version": "18.0.1.0.0"}',
         )
         body = json.loads(self._get(user_id=self.user_a.id).text)
         proof = body["artifacts"][0]["proof"]
@@ -151,11 +250,9 @@ class TestArtifactApi(HttpCase):
         self.assertEqual(proof["module"], "sale")
 
     def test_broken_proof_does_not_break_the_response(self):
-        artifact = self._artifact(
-            self.user_a, self.company_a, "Broken proof", artifact_role="proof",
-            change_reference="CHG/00011",
+        self._proof(
+            self.user_a, self.company_a, "Broken proof", "CHG/00011", "{not json"
         )
-        artifact.sudo().write({"proof": "{not json"})
         resp = self._get(user_id=self.user_a.id)
         self.assertEqual(resp.status_code, 200)
         self.assertIsNone(json.loads(resp.text)["artifacts"][0]["proof"])

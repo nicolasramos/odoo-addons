@@ -12,8 +12,11 @@ survives changes to whatever rendered it: it is a record in the database, not a
 pointer to a screen.
 """
 
+import json
 import logging
 from datetime import timedelta
+
+from markupsafe import escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -167,6 +170,13 @@ class OdooClawArtifact(models.Model):
         "the ledger records them). This module stores it and passes it on; it "
         "does not interpret it.",
     )
+    proof_display = fields.Html(
+        compute="_compute_proof_display",
+        sanitize=True,
+        help="The proof as a readable card: one label and value per JSON key, "
+        "then the raw JSON indented below. Shown as text; never interpreted "
+        "as HTML.",
+    )
     company_id = fields.Many2one(
         "res.company",
         string="Company",
@@ -179,6 +189,48 @@ class OdooClawArtifact(models.Model):
     def _compute_plain_text(self):
         for artifact in self:
             artifact.plain_text = html2plaintext(artifact.content or "")
+
+    @api.depends("proof")
+    def _compute_proof_display(self):
+        """The proof as a readable card, never as a bare line of JSON.
+
+        The ledger proof is a JSON object; on the form it reads as one label
+        and value per first-level key — the known keys translated, any other
+        key shown as it is — then the raw JSON indented below, for whoever
+        needs to copy the exact datum. Text that is not JSON is shown as it
+        is, without breaking the form.
+
+        Everything dynamic is escaped and the field sanitizes: the proof is
+        data written by the engine, and data is shown as text, never
+        interpreted as HTML.
+        """
+        for artifact in self:
+            raw = artifact.proof or ""
+            if not raw:
+                artifact.proof_display = False
+                continue
+            try:
+                data = json.loads(raw)
+            except (TypeError, ValueError):
+                artifact.proof_display = "<pre>%s</pre>" % escape(raw)
+                continue
+            lines = []
+            if isinstance(data, dict):
+                labels = {
+                    "module": _("Module"),
+                    "version": _("Version"),
+                    "rows": _("Rows"),
+                }
+                for key, value in data.items():
+                    if isinstance(value, (dict, list)):
+                        value = json.dumps(value, ensure_ascii=False)
+                    lines.append(
+                        "%s: %s" % (escape(labels.get(key, key)), escape(str(value)))
+                    )
+            formatted = json.dumps(data, indent=2, ensure_ascii=False)
+            artifact.proof_display = "<br/>".join(lines) + "<pre>%s</pre>" % escape(
+                formatted
+            )
 
     @api.model
     def _default_company_id(self):
@@ -211,7 +263,14 @@ class OdooClawArtifact(models.Model):
         comes back as the row that already exists, so a caller that retries an
         apply gets the id of the evidence it already has instead of a second
         copy of it, or an empty recordset.
+
+        Evidence is filed by the system path alone (NRA-6604): on a user
+        route a proof cannot be created, nor can proof content ride into any
+        other role. The gateway posts through ``sudo()``, which skips the
+        guard; see ``_guard_user_create``.
         """
+        if not self.env.su:
+            self._guard_user_create(vals_list)
         to_create = []
         reused = {}
         for index, vals in enumerate(vals_list):
@@ -246,16 +305,17 @@ class OdooClawArtifact(models.Model):
         change it proves — so the check runs whenever any of the three fields it
         reads is touched, not only when the state moves.
 
-        The proof itself is evidence, so it is immutable outside the system
-        path: spec 4.4 asks it read-only, and a view-level ``readonly`` would
-        still leave the XML-RPC ``write()`` open. Only ``env.su`` (migrations,
-        admin tooling) may file one after the fact; the normal path creates it.
+        The evidence itself is immutable outside the system path: spec 4.4 asks
+        it read-only, and a view-level ``readonly`` would still leave the
+        XML-RPC ``write()`` open. On a user route the proof text, the change
+        reference and the role of a stored proof are frozen, and an artifact
+        may not be turned into a proof by hand (NRA-6604); writing a value
+        that is already stored is a no-op, not a violation. Only ``env.su``
+        (gateway, migrations, admin tooling) may file or repair evidence; see
+        ``_guard_user_write``.
         """
-        if "proof" in vals and not self.env.su:
-            raise ValidationError(
-                _("The proof of an applied change is evidence: it cannot be "
-                  "rewritten or erased.")
-            )
+        if not self.env.su:
+            self._guard_user_write(vals)
         touched = {"state", "artifact_role", "change_reference"} & set(vals)
         if touched:
             for artifact in self:
@@ -270,6 +330,74 @@ class OdooClawArtifact(models.Model):
         if "state" in vals and not vals.get("state_changed_at"):
             vals = dict(vals, state_changed_at=fields.Datetime.now())
         return super().write(vals)
+
+    def _guard_user_create(self, vals_list):
+        """Only the system files evidence (NRA-6604).
+
+        The gateway posts through ``sudo()``; a user route — form, XML-RPC,
+        batch ``create()`` — may not create a proof, nor smuggle proof
+        content into any other role. While ``base.group_user`` could file one
+        by ORM, everything the write guard protects could be manufactured
+        from scratch: a fabricated proof with a reference of its choosing.
+        """
+        for vals in vals_list:
+            if vals.get("artifact_role") == "proof":
+                raise ValidationError(
+                    _("An apply proof is evidence filed by the engine: it "
+                      "cannot be created by hand.")
+                )
+            if vals.get("proof"):
+                raise ValidationError(
+                    _("The proof field carries evidence: only the system can "
+                      "write it.")
+                )
+
+    def _guard_user_write(self, vals):
+        """The evidence of a stored proof is frozen on the user route.
+
+        Three things may not move from a form, an XML-RPC call or a batch
+        ``write()``: the proof text, the change reference the proof names and
+        the role of the record. An artifact may not be turned into a proof by
+        hand either — that would be filing evidence outside the system path.
+
+        The comparison is per record and per text: writing a value that is
+        already stored changes nothing and is accepted, so a client that
+        resends the whole record does not trip the guard. If any record of a
+        batch differs, the whole ``write()`` is rejected before anything is
+        written. ``sudo()`` skips this guard: it is the repair path.
+        """
+        if "proof" in vals:
+            new_proof = vals["proof"] or ""
+            for artifact in self:
+                if new_proof != (artifact.proof or ""):
+                    raise ValidationError(
+                        _("The proof of an applied change is evidence: it "
+                          "cannot be rewritten or erased.")
+                    )
+        if "change_reference" in vals or "artifact_role" in vals:
+            for artifact in self.filtered(
+                lambda artifact: artifact.artifact_role == "proof"
+            ):
+                if "change_reference" in vals and (
+                    vals["change_reference"] or ""
+                ) != (artifact.change_reference or ""):
+                    raise ValidationError(
+                        _("A proof must keep naming the change it proves: its "
+                          "change reference cannot be rewritten.")
+                    )
+                if "artifact_role" in vals and vals["artifact_role"] != "proof":
+                    raise ValidationError(
+                        _("A stored proof cannot change role: it is evidence "
+                          "of an applied change.")
+                    )
+        if vals.get("artifact_role") == "proof":
+            for artifact in self.filtered(
+                lambda artifact: artifact.artifact_role != "proof"
+            ):
+                raise ValidationError(
+                    _("An artifact cannot become a proof by hand: proofs are "
+                      "filed by the engine as evidence.")
+                )
 
     def _company_for(self, user_id):
         """The company the artifact belongs to.
@@ -373,6 +501,20 @@ class OdooClawArtifact(models.Model):
         return self.write({"state": "rejected"})
 
     def action_expire(self):
+        """Expire what is not yet expired, once (NRA-6604).
+
+        Expiring an already expired artifact would move ``state_changed_at``
+        and push the retention cron's archive date back: the retention clock
+        starts at the first expiry and does not restart. The whole batch is
+        checked before anything is written, so one expired row rejects the
+        batch instead of half-expiring it.
+        """
+        for artifact in self:
+            if artifact.state == "expired":
+                raise ValidationError(
+                    _("This artifact is already expired; expiring it again "
+                      "would move its retention clock.")
+                )
         return self.write(
             {"state": "expired", "state_changed_at": fields.Datetime.now()}
         )
