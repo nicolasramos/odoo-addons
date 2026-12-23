@@ -10,3 +10,5 @@ from . import test_pipeline_finish
 from . import test_artifact
 from . import test_artifact_api
 from . import test_artifact_lifecycle
+from . import test_sessions
+from . import test_sessions_i18n
