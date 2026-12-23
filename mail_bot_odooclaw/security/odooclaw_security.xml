@@ -7,6 +7,11 @@
     <!-- Odoo 20 replaced ir.model.access + ir.rule with a single ir.access
          model: the artifact ownership rule ("own only" for internal users,
          "all" for administrators) now lives in security/ir.access.csv as
-         access_odooclaw_artifact_user (domain-restricted) and
-         access_odooclaw_artifact_system (unrestricted). -->
+         access_odooclaw_artifact_user (domain-restricted, and without unlink:
+         an artifact is an audit trail) and access_odooclaw_artifact_system
+         (unrestricted). The company isolation rule is
+         access_odooclaw_artifact_comp_rule: a global restriction (no group),
+         AND-ed against every permission, exactly like the 18.0 global
+         ir.rule it replaces — an administrator sees their companies and no
+         others. -->
 </odoo>
