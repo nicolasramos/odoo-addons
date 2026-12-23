@@ -353,21 +353,33 @@ class OdooClawArtifact(models.Model):
         second artifact each time would make the ledger look as though the
         change had been applied twice.
 
-        The reuse is scoped to the company and the owner of the proof: a
-        ``change_reference`` names a change within one company's ledger, so
-        matching it on its own would hand one company's evidence to another
-        (the search runs under ``sudo()`` because the row was filed through the
-        service path, where the record rules would otherwise hide it). The
-        domain names the company and the user explicitly, so nothing crosses a
-        boundary and the idempotency still holds for the same owner retrying.
+        The search runs under ``sudo()`` because the row was filed through the
+        service path, where the record rules would otherwise hide it from a bot
+        acting on the owner's behalf. ``sudo()`` also bypasses those rules, so
+        the search must not trust ``user_id``/``company_id`` coming from the
+        vals of a caller that is not the system: an internal user (the ACL gives
+        ``group_user`` create) could spoof them and be handed another company's
+        proof row, reading its payload. Only a sudo caller — the controller /
+        gateway, authenticated by token — is trusted to name the owner in the
+        vals; for everybody else the search is pinned to their own identity, so
+        a spoofed create can never return someone else's row. The idempotency
+        for the legitimate owner retrying (sudo or own context) is preserved.
         """
         if vals.get("artifact_role") != "proof":
             return None
         reference = (vals.get("change_reference") or "").strip()
         if not reference:
             return None
-        company_id = vals.get("company_id")
-        user_id = vals.get("user_id")
+        if self.env.su:
+            # Trusted service path: the caller names the owner it acts for.
+            company_id = vals.get("company_id")
+            user_id = vals.get("user_id")
+        else:
+            # Untrusted direct caller: never trust the vals' identity, pin to
+            # the caller's own so a spoofed user_id cannot reach another row.
+            # Odoo 16 rejects a record in a domain leaf, so pass the id.
+            company_id = self.env.company.id
+            user_id = self.env.uid
         if not company_id or not user_id:
             return None
         existing = self.sudo().search(
