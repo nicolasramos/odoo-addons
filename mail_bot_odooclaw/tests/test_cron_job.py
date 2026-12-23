@@ -9,6 +9,8 @@ scripted gateway client (the HTTP contract itself lives in
 
 from unittest import mock
 
+from lxml import etree
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -344,3 +346,126 @@ class TestCronJobMirror(TransactionCase):
     def test_company_follows_the_owner(self):
         row = self._seed_row()
         self.assertEqual(row.company_id, self.env.company)
+
+
+@tagged("post_install", "-at_install")
+class TestCronJobReviewFixes(TransactionCase):
+    """Round-1 review fixes (NRA-6603): what the browser actually receives.
+
+    The UX/UI/code lenses measured on a real Odoo 18 that the creation form
+    ships ``name`` and ``message`` read-only (the model marks them
+    ``readonly=True`` and the form nodes did not override it), that the
+    Synchronize button only exists once a row is checked, that the empty
+    state never reaches the list opened from the menu, that Pause/Resume on
+    a gateway 404 crashed instead of removing the vanished row (spec §4.4:
+    every row action whose 404 removes the local row and warns), and that
+    the form header Delete fired on a brand-new unsaved record.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.user_a = self.env["res.users"].create(
+            {
+                "name": "Cron Review",
+                "login": "cron.review@example.com",
+                "email": "cron.review@example.com",
+            }
+        )
+
+    def _arch(self, view_xmlid):
+        # Pin the authored architecture: fields_view_get() post-processing
+        # injects virtual nodes (required fields missing from the view),
+        # which would blur the regressions these tests guard.
+        return etree.fromstring(self.env.ref(view_xmlid).arch)
+
+    def test_creation_form_unlocks_name_and_message(self):
+        # The blocker: the model readonly reaches the client when the node
+        # carries no readonly attribute of its own, so the creation form
+        # showed name/message as grey text and saving never created a row.
+        # The cadence fields already used the right pattern.
+        root = self._arch("mail_bot_odooclaw.view_odooclaw_cron_job_form")
+        for field_name in ("name", "message"):
+            nodes = root.xpath(f'//field[@name="{field_name}"]')
+            self.assertEqual(len(nodes), 1)
+            self.assertEqual(
+                nodes[0].get("readonly"),
+                "gateway_id",
+                "%s must stay editable until the row has a gateway id"
+                % field_name,
+            )
+
+    def test_synchronize_button_is_always_displayed(self):
+        # Header buttons default to display="selection": without a checked
+        # row the button was absent from the DOM — and an empty list has no
+        # rows to check at all.
+        root = self._arch("mail_bot_odooclaw.view_odooclaw_cron_job_list")
+        buttons = root.xpath('//header//button[@name="action_sync"]')
+        self.assertEqual(len(buttons), 1)
+        self.assertEqual(buttons[0].get("display"), "always")
+
+    def test_delete_button_hidden_until_the_row_exists(self):
+        # On a new unsaved record the header Delete called
+        # DELETE /odooclaw/cron/jobs/False; gate it on gateway_id like
+        # Pause/Resume already do.
+        root = self._arch("mail_bot_odooclaw.view_odooclaw_cron_job_form")
+        buttons = root.xpath('//header//button[@name="action_delete"]')
+        self.assertEqual(len(buttons), 1)
+        self.assertEqual(buttons[0].get("invisible"), "gateway_id == False")
+
+    def test_list_has_no_gateway_id_column(self):
+        # invisible="1" does not hide a list column (the reviewer measured
+        # an empty 107px "Gateway ID" header); the field is not needed in
+        # the list — the row buttons act on the record, not on the column.
+        root = self._arch("mail_bot_odooclaw.view_odooclaw_cron_job_list")
+        self.assertEqual(root.xpath('//field[@name="gateway_id"]'), [])
+
+    def test_open_action_carries_help_and_search_view(self):
+        # The menu opens through _sync_and_open(), whose act_window dict
+        # lost the XML action's help (empty state) and search view.
+        action = self.env["odooclaw.cron.job"]._open_action()
+        self.assertTrue(
+            action.get("help"),
+            "noContentHelp comes from action.help; without it the empty "
+            "list renders bare",
+        )
+        search_view = self.env.ref(
+            "mail_bot_odooclaw.view_odooclaw_cron_job_search"
+        )
+        self.assertEqual(action.get("search_view_id"), search_view.id)
+
+    def _seed_row(self, **job_overrides):
+        jobs = [job_json(**job_overrides)]
+        with mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": jobs})
+        ):
+            self.env["odooclaw.cron.job"].with_user(self.user_a)._sync_from_gateway()
+        return self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+
+    def test_pause_on_gateway_404_removes_row_and_warns(self):
+        # Spec §4.4: EVERY row action that gets a 404 removes the local row
+        # and warns; pause used to raise a raw UserError and leave the row
+        # behind with its stale next run.
+        row = self._seed_row()
+        task_name = row.name
+        with mock.patch.object(
+            CronGatewayClient,
+            "set_enabled",
+            side_effect=CronGatewayError("job not found", status_code=404),
+        ):
+            action = row.action_pause()
+        self.assertEqual(action.get("tag"), "display_notification")
+        self.assertIn(task_name, action["params"]["message"])
+        self.assertFalse(row.exists())
+
+    def test_resume_on_gateway_404_removes_row_and_warns(self):
+        row = self._seed_row(enabled=False, next_run_at=None)
+        task_name = row.name
+        with mock.patch.object(
+            CronGatewayClient,
+            "set_enabled",
+            side_effect=CronGatewayError("job not found", status_code=404),
+        ):
+            action = row.action_resume()
+        self.assertEqual(action.get("tag"), "display_notification")
+        self.assertIn(task_name, action["params"]["message"])
+        self.assertFalse(row.exists())
