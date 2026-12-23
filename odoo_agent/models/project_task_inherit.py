@@ -162,7 +162,7 @@ class ProjectTask(models.Model):
                 task.agent_chat_composer_agent_id = agent.id
             task._agent_post(
                 _('Agent communication queued for %s.') % agent.display_name,
-                subject=_('Agent communication queued'),
+                subject=_('Agent communication queued'), agent=agent,
             )
         return True
 
