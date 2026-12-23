@@ -466,6 +466,12 @@ class OdooclawCronJob(models.Model):
             "name": _("Scheduled Tasks"),
             "res_model": "odooclaw.cron.job",
             "view_mode": "list,form",
+            # clean_action enriches only the FIRST-level dict (utils.py:23-26
+            # generates views from view_mode); a toast's nested params.next
+            # never passes through it and the client maps action.views in
+            # _preprocessAction — without them it throws TypeError and the
+            # row stays on screen (review r2 §2). Carry them explicitly.
+            "views": [[False, "list"], [False, "form"]],
             "target": "current",
             # sudo: plain users may not read ir.actions.act_window, and the
             # help is static copy shared with the XML action (single source).

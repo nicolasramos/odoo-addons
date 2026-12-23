@@ -79,7 +79,13 @@
                             <field name="next_run_at" readonly="1" />
                             <field name="last_run_at" readonly="1" />
                             <field name="last_status" readonly="1" />
-                            <field name="gateway_id" readonly="1" />
+                            <!-- required in the model but born from the
+                                 gateway's answer, never typed: hidden until
+                                 the row has one, or the client blocks New's
+                                 save ("Invalid fields: Gateway ID" — review
+                                 r2; _checkValidity skips invisible fields). -->
+                            <field name="gateway_id" readonly="1"
+                                invisible="gateway_id == False" />
                             <field name="user_id" readonly="1" />
                             <field name="company_id" groups="base.group_multi_company" />
                             <field name="synced_date" readonly="1" />
