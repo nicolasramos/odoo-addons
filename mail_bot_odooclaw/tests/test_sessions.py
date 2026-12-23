@@ -235,6 +235,28 @@ class TestSessionsSection(HttpCase):
         self.assertIn("sale.order/999999", body)
         self.assertNotIn("/web#id=999999", body)
 
+    def test_document_of_an_unreadable_record_is_plain_text(self):
+        # UX review NRA-6690 (Odoo 20 blocker): browse().exists() runs raw
+        # SQL without ACLs or record rules, so it must not gate the link.
+        # ir.config_parameter is system-only on this branch (base
+        # security/ir.access.csv grants crud to base.group_system only): a
+        # session documenting one must degrade to plain text for an internal
+        # user, exactly like a missing record does (spec §4).
+        param = self.env["ir.config_parameter"].create(
+            {"key": "sessions.unreadable.doc", "value": "secret"}
+        )
+        session = _session(
+            "sess-unreadable", self.user_a.id, subject="Unreadable doc",
+            document="ir.config_parameter/%d" % param.id,
+        )
+        self.authenticate(self.user_a.login, "SessionsA6602")
+        resp = self._list_page(sessions=[session])
+        body = resp.text
+        self.assertIn("ir.config_parameter/%d" % param.id, body)
+        self.assertNotIn(
+            "/web#id=%d&amp;model=ir.config_parameter" % param.id, body
+        )
+
     # --- isolation (CA12, CA13, CA14, D4, D5) --------------------------------
 
     def test_admin_sees_only_the_companies_it_may_see(self):

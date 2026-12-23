@@ -163,10 +163,13 @@ def _document_href(document):
     except KeyError:
         return None
     try:
-        # exists() applies record rules: no access reads as "not there".
-        if not model.browse(record_id).exists():
+        # Odoo 20: browse().exists() is raw SQL without ACLs or record rules
+        # (NRA-6690), so it reports records the viewer may not read. search()
+        # applies both: an unreadable model raises AccessError (caught below)
+        # and a rule-excluded record comes back empty — both degrade to text.
+        if not model.search([("id", "=", record_id)], limit=1):
             return None
-    except Exception:  # noqa: BLE001 - a model that refuses browse stays text
+    except Exception:  # noqa: BLE001 - a model that refuses search stays text
         return None
     return "/web#id=%d&model=%s&view_type=form" % (record_id, model_name)
 
