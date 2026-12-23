@@ -22,6 +22,7 @@ from validate_i18n import (  # noqa: E402
     check_glossary,
     check_no_spanish_source,
     check_plural_forms,
+    check_pot_markers,
     check_translation_coverage,
 )
 
@@ -226,6 +227,53 @@ class CheckNoSpanishSourceTests(unittest.TestCase):
             pot = template(f'prefix {marker} suffix')
             problems = check_no_spanish_source('m', pot)
             self.assertTrue(problems, f'marker {marker} was not flagged')
+
+
+class CheckPotMarkersTests(unittest.TestCase):
+    """Odoo 18 resolves `_()` only for entries whose comments carry the source
+    marker (translate.py PYTHON_TRANSLATION_COMMENT / JS_TRANSLATION_COMMENT);
+    without it the page renders in English even with a translated catalog
+    (NRA-6602 review, lenses UX/UI)."""
+
+    @staticmethod
+    def pot(*comment_lines: str, msgid: str = 'No sessions') -> str:
+        comments = ''.join(f'{line}\n' for line in comment_lines)
+        return POT_HEADER + f'\n{comments}msgid "{msgid}"\nmsgstr ""\n'
+
+    def test_flags_a_python_code_entry_without_the_marker(self):
+        pot = self.pot('#. module: m', '#: code:addons/m/controllers/x.py:0')
+        problems = check_pot_markers('m', pot)
+        self.assertTrue(problems, problems)
+
+    def test_accepts_a_python_code_entry_with_the_marker(self):
+        pot = self.pot(
+            '#. module: m',
+            '#. odoo-python',
+            '#: code:addons/m/controllers/x.py:0',
+        )
+        self.assertEqual(check_pot_markers('m', pot), [])
+
+    def test_flags_a_static_code_entry_carrying_the_wrong_marker(self):
+        pot = self.pot(
+            '#. module: m',
+            '#. odoo-python',
+            '#: code:addons/m/static/src/xml/tray.xml:0',
+        )
+        problems = check_pot_markers('m', pot)
+        self.assertTrue(problems, problems)
+        self.assertIn('odoo-javascript', problems[0])
+
+    def test_accepts_a_static_code_entry_with_the_js_marker(self):
+        pot = self.pot(
+            '#. module: m',
+            '#. odoo-javascript',
+            '#: code:addons/m/static/src/xml/tray.xml:0',
+        )
+        self.assertEqual(check_pot_markers('m', pot), [])
+
+    def test_ignores_entries_without_code_occurrences(self):
+        pot = self.pot('#. module: m', '#: model:ir.ui.menu,name:m.menu_x')
+        self.assertEqual(check_pot_markers('m', pot), [])
 
 
 class CheckGlossaryTests(unittest.TestCase):

@@ -301,6 +301,8 @@ msgid "Display name of the record at the time of the run, kept as a snapshot so 
 msgstr "Nome de visualización do rexistro no momento da execución, mantido como instantánea para que a historia sobreviva a unha_renameación ou eliminação."
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__document
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__document
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__document
@@ -1053,6 +1055,8 @@ msgid "Stages"
 msgstr "Etapas"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__state
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
@@ -1233,6 +1237,8 @@ msgid "Used"
 msgstr "Utilizado"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model,name:mail_bot_odooclaw.model_res_users
 msgid "User"
 msgstr "Usuario"
@@ -1393,6 +1399,7 @@ msgid "unreadable response from the proactive engine"
 msgstr "Resposta ilexible do motor proactivo"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.actions.act_url,name:mail_bot_odooclaw.action_odooclaw_sessions
 #: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_sessions
@@ -1400,116 +1407,139 @@ msgid "Sessions"
 msgstr "Sesións"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Subject"
 msgstr "Asunto"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Channel"
 msgstr "Canle"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Last message"
 msgstr "Última mensaxe"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Updated"
 msgstr "Actualizado"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Created"
 msgstr "Creado"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Search"
 msgstr "Buscar"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Search subject, document or last message..."
 msgstr "Buscar asunto, documento ou última mensaxe..."
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "All channels"
 msgstr "Todos os canles"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "All states"
 msgstr "Todos os estados"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Could not load OdooClaw sessions"
 msgstr "Non se puideron cargar as sesións de OdooClaw"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "The OdooClaw gateway did not answer. Check its URL and the webhook token in Settings, then reload."
 msgstr "A pasarela OdooClaw non respondeu. Comprobe o URL e o token webhook en Axustes e recarregue."
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "No sessions"
 msgstr "Sen sesións"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Sessions appear here as soon as the assistant starts one."
 msgstr "As sesións aparecerán aquí tan pronto como o asistente comece unha."
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Transcript"
 msgstr "Transcripción"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "No transcript"
 msgstr "Sen transcripción"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Assistant"
 msgstr "Asistente"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Artifacts of this session"
 msgstr "Os artefactos desta sesión"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "No artifacts in this session"
 msgstr "Ningún artefacto nesta sesión"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Skills proposed"
 msgstr "Competencias propostas"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Changes applied"
 msgstr "Cambios aplicados"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Back to sessions"
 msgstr "Volver ás sesións"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "Session not available"
 msgstr "Sesión non dispoñible"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 msgid "This session does not exist, or you do not have access to it."
 msgstr "Esta sesión non existe, ou non ten acceso a ela."

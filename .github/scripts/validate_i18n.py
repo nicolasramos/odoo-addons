@@ -441,6 +441,44 @@ def check_no_spanish_source(module: str, pot_text: str) -> list[str]:
     return problems
 
 
+def check_pot_markers(module: str, pot_text: str) -> list[str]:
+    """Every template entry with a ``code:`` occurrence needs its source marker.
+
+    Odoo 18 resolves ``_()`` at runtime only for catalog entries whose
+    comments carry the extracted marker (``odoo/tools/translate.py``,
+    ``PYTHON_TRANSLATION_COMMENT`` / ``JS_TRANSLATION_COMMENT``), and
+    ``PoFileReader`` merges the ``.pot`` over the ``.po`` replacing comments —
+    so the template is the one place to enforce it (NRA-6602 review: the gate
+    passed green while es_ES rendered the whole Sessions section in English
+    because the marker was missing). Python sources (``*.py`` occurrences)
+    need ``#. odoo-python``; JS/QWeb template sources (``static/``) need
+    ``#. odoo-javascript``.
+    """
+    problems: list[str] = []
+    for entry in po_lib.parse_string(pot_text):
+        if not entry.msgid or entry.obsolete:
+            continue
+        markers = {
+            comment.strip()
+            for comment in entry.comments
+            if comment.strip().startswith('#. odoo-')
+        }
+        for comment in entry.comments:
+            if not comment.startswith('#: code:addons/'):
+                continue
+            expected = (
+                '#. odoo-python'
+                if '.py:' in comment
+                else '#. odoo-javascript'
+            )
+            if expected not in markers:
+                problems.append(
+                    f'{module}: code entry missing "{expected}" marker in the '
+                    f'template: "{entry.msgid[:50]}"'
+                )
+    return problems
+
+
 def check_glossary(catalogs: dict[str, str]) -> list[str]:
     """One form per glossary term, and State/Status must stay distinct.
 
@@ -530,6 +568,7 @@ def check_module(module_dir: Path, required: tuple[str, ...] = REQUIRED_FILES) -
         return problems
 
     problems += check_no_spanish_source(name, pot_text)
+    problems += check_pot_markers(name, pot_text)
 
     catalogs = {
         path.name: path.read_text(encoding='utf-8', errors='replace')
