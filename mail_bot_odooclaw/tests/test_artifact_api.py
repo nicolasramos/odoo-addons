@@ -102,6 +102,53 @@ class TestArtifactApi(HttpCase):
         stored = self.env["odooclaw.artifact"].sudo().browse(body["id"])
         self.assertEqual(stored.session_id, self.session_id)
 
+    def test_create_does_not_hand_back_a_foreign_company_proof(self):
+        """CA7 (NRA-6600, BLOQUEANTE) over HTTP.
+
+        A caller of company A posts a proof naming the change reference a
+        proof of company B already proved. The response must answer with the
+        caller's own new row — never with B's id, name or proof.
+        """
+        foreign = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_b)
+            .with_company(self.company_b)
+            .create(
+                {
+                    "name": "PROOF-B-TOP-SECRET",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/HTTP-LEAK",
+                    "proof": '{"secret": "company-b"}',
+                    "session_id": self.session_id,
+                }
+            )
+        )
+        resp = self.url_open(
+            "/odooclaw/artifact",
+            data=json.dumps(
+                {
+                    "name": "My proof",
+                    "user_id": self.user_a.id,
+                    "session_id": self.session_id,
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/HTTP-LEAK",
+                    "proof": '{"secret": "company-a"}',
+                }
+            ),
+            headers={
+                "Content-Type": "application/json",
+                "X-OdooClaw-Token": "api-test-secret",
+            },
+        )
+        body = json.loads(resp.text)
+        self.assertTrue(body.get("ok"), body)
+        self.assertNotEqual(body["id"], foreign.id)
+        self.assertNotIn("TOP-SECRET", resp.text)
+        mine = self.env["odooclaw.artifact"].sudo().browse(body["id"])
+        self.assertEqual(mine.user_id, self.user_a)
+        self.assertEqual(mine.company_id, self.company_a)
+        self.assertEqual(mine.proof, '{"secret": "company-a"}')
+
     # --- reading ---
 
     def test_reads_only_the_requested_session(self):

@@ -211,6 +211,31 @@ class TestArtifactLifecycle(TransactionCase):
         self.env["odooclaw.artifact"]._cron_archive_expired()
         self.assertFalse(artifact.active)
 
+    def test_retention_falls_back_to_ninety_days(self):
+        """CA11 (NRA-6600): an absent, empty or non-numeric parameter is 90.
+
+        A typo in the parameter must not silently widen or shrink the window:
+        the fallback is the documented default, and the cron keeps archiving
+        only past it.
+        """
+        param = self.env["ir.config_parameter"].sudo()
+        stale = self._make(name="Stale expired")
+        stale.write({"state": "expired"})
+        self._set_state_changed_at(stale, 95)
+        recent = self._make(name="Recent expired")
+        recent.write({"state": "expired"})
+        self._set_state_changed_at(recent, 80)
+
+        for raw in (False, "", "abc", "0", "-5"):
+            param.set_param("odooclaw.artifact_retention_days", raw)
+            self.env["odooclaw.artifact"]._cron_archive_expired()
+            self.assertFalse(
+                stale.active, "95 days must be archived with parameter %r" % raw
+            )
+            self.assertTrue(
+                recent.active, "80 days must stay with parameter %r" % raw
+            )
+
     # --- proof deduplication ---
 
     def test_retrying_a_proof_does_not_duplicate_it(self):
@@ -234,6 +259,100 @@ class TestArtifactLifecycle(TransactionCase):
             artifact_role="proof", change_reference="CHG/00004", proof='{"a": 1}'
         )
         self.assertNotEqual(first.id, other.id)
+
+    def test_proof_reuse_does_not_cross_companies(self):
+        """CA7 (NRA-6600, BLOQUEANTE): the reuse must not leak across companies.
+
+        The engine may post a proof naming a change reference another company
+        already proved. Handing back that company's row would answer the
+        caller with a record it may not read — its name, company, owner and
+        proof. The reuse is only allowed inside the caller's own company.
+        """
+        foreign = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_b)
+            .with_company(self.company_b)
+            .create(
+                {
+                    "name": "PROOF-B-TOP-SECRET",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/LEAK",
+                    "proof": '{"secret": "company-b"}',
+                }
+            )
+        )
+        mine = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_a)
+            .with_company(self.company_a)
+            .create(
+                {
+                    "name": "My proof",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/LEAK",
+                    "proof": '{"secret": "company-a"}',
+                }
+            )
+        )
+        self.assertNotEqual(
+            foreign.id, mine.id, "a foreign company proof must never be reused"
+        )
+        self.assertEqual(mine.user_id, self.user_a)
+        self.assertEqual(mine.company_id, self.company_a)
+        self.assertEqual(mine.proof, '{"secret": "company-a"}')
+        self.assertEqual(
+            self.env["odooclaw.artifact"]
+            .sudo()
+            .search_count([("change_reference", "=", "CHG/LEAK")]),
+            2,
+            "both proofs must be stored, one per company",
+        )
+
+    def test_proof_reuse_does_not_cross_users_of_one_company(self):
+        """CA7: the reuse also stops at the user, inside one company.
+
+        "Own only" is the first isolation axis: two users of the same company
+        must not end up sharing a proof row through the change reference.
+        """
+        user_c = self.env["res.users"].create(
+            {
+                "name": "Artifact User C",
+                "login": "artifact_lifecycle_c@example.com",
+                "company_id": self.company_a.id,
+                "company_ids": [(4, self.company_a.id)],
+            }
+        )
+        first = (
+            self.env["odooclaw.artifact"]
+            .with_user(self.user_a)
+            .with_company(self.company_a)
+            .create(
+                {
+                    "name": "Proof A",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/TWIN",
+                    "proof": '{"owner": "a"}',
+                }
+            )
+        )
+        second = (
+            self.env["odooclaw.artifact"]
+            .with_user(user_c)
+            .with_company(self.company_a)
+            .create(
+                {
+                    "name": "Proof C",
+                    "artifact_role": "proof",
+                    "change_reference": "CHG/TWIN",
+                    "proof": '{"owner": "c"}',
+                }
+            )
+        )
+        self.assertNotEqual(
+            first.id, second.id, "another user's proof must never be reused"
+        )
+        self.assertEqual(second.user_id, user_c)
+        self.assertEqual(second.proof, '{"owner": "c"}')
 
     # --- hard delete is gone ---
 
@@ -450,3 +569,73 @@ class TestArtifactProofIntegrity(TransactionCase):
         record = self.env["odooclaw.artifact"].browse(change.id)
         record._onchange_artifact_role()
         self.assertEqual(record.state, "applied")
+
+
+@tagged("post_install", "-at_install")
+class TestArtifactMigrationBackfill(TransactionCase):
+    """CA12 (NRA-6600): the migration gives legacy rows their owner's company.
+
+    Odoo fills a new column with the field's default *before* the migration
+    script runs (``odoo/orm/fields.py::_init_column_data``), so every legacy
+    row already carries the main company by the time ``post-migrate.py`` sees
+    it: ``company_id IS NULL`` no longer identifies them. The script must
+    still put the owner's company on the row — the default is the schema
+    sync's choice, not the owner's — and a second pass must change nothing.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company_b = cls.env["res.company"].create({"name": "Mig Co B"})
+        cls.user_b = cls.env["res.users"].create(
+            {
+                "name": "Mig User B",
+                "login": "mig_user_b@example.com",
+                "company_id": cls.company_b.id,
+                "company_ids": [(4, cls.company_b.id)],
+            }
+        )
+
+    def _run_migration(self):
+        """Execute the 20.0.1.10.0 post-migrate script against this cursor."""
+        import importlib.util
+        import os
+
+        path = os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "migrations",
+            "20.0.1.10.0",
+            "post-migrate.py",
+        )
+        spec = importlib.util.spec_from_file_location(
+            "post_migrate_20_0_1_10", path
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.migrate(self.env.cr, "20.0.1.9.0")
+
+    def test_legacy_row_gets_the_owner_company_not_the_default(self):
+        row = self.env["odooclaw.artifact"].create(
+            {"name": "Legacy row", "user_id": self.user_b.id}
+        )
+        # The ORM column backfill leaves the main company on the row: this is
+        # the state post-migrate.py actually finds during an upgrade. The
+        # flush puts it in the database, where the migration's raw SQL reads
+        # it — a buffered write would land after the script and win.
+        row.write({"company_id": self.env.company.id})
+        row.flush_recordset(["company_id"])
+        self.assertEqual(row.company_id.id, self.env.company.id)
+
+        self._run_migration()
+        row.invalidate_recordset(["company_id"])
+        self.assertEqual(
+            row.company_id.id,
+            self.company_b.id,
+            "the migration must give the row its owner's company",
+        )
+
+        # CA12: a second pass changes nothing.
+        self._run_migration()
+        row.invalidate_recordset(["company_id"])
+        self.assertEqual(row.company_id.id, self.company_b.id)
