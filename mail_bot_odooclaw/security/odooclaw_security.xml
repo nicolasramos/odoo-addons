@@ -26,4 +26,25 @@
         <field name="model_id" ref="model_odooclaw_artifact"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_odooclaw_cron_job_own" model="ir.rule">
+        <field name="name">OdooClaw cron jobs: own only</field>
+        <field name="model_id" ref="model_odooclaw_cron_job"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_odooclaw_cron_job_all" model="ir.rule">
+        <field name="name">OdooClaw cron jobs: all for administrators</field>
+        <field name="model_id" ref="model_odooclaw_cron_job"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <!-- Global on purpose, like the artifact company rule: rules inside a group
+         are OR-ed together, so a non-global company rule would leak other
+         companies' tasks to administrators. A global rule is AND-ed against
+         them: "your companies, and only yours". -->
+    <record id="rule_odooclaw_cron_job_company" model="ir.rule">
+        <field name="name">OdooClaw cron jobs: company isolation</field>
+        <field name="model_id" ref="model_odooclaw_cron_job"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

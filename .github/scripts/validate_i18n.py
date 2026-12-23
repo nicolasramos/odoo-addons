@@ -124,6 +124,7 @@ UNTRANSLATED_WHITELIST = frozenset(
         'Actions',
         'Area',
         'Assistant',  # fr_FR: l'assistant s'écrit 'Assistant' (msgstr == msgid)
+        'Cadence',  # fr_FR: «Cadence» est le terme exact (NRA-6603)
         'Code',
         'Contact',
         'Conversation',
@@ -137,6 +138,7 @@ UNTRANSLATED_WHITELIST = frozenset(
         'Log',
         'Menu',
         'Message',
+        'Minutes',  # fr_FR: le pluriel exact (NRA-6603)
         'Mode',
         'Session',  # fr_FR: la session se llama 'Session' (msgstr == msgid)
         'Sessions',  # fr_FR and ca_ES: the plural is spelled like the msgid
@@ -145,6 +147,7 @@ UNTRANSLATED_WHITELIST = frozenset(
         'Name',
         'Note',
         'Notes',
+        'Pause',  # de_DE/fr_FR: «Pause» est le terme exact (NRA-6603)
         'Payload',
         'Plans',
         'Rollback',
