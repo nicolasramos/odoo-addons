@@ -1391,3 +1391,145 @@ msgstr "inconnu"
 #: code:addons/mail_bot_odooclaw/controllers/proactive.py:0
 msgid "unreadable response from the proactive engine"
 msgstr "Réponse illisible du moteur proactif"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#: model:ir.actions.act_url,name:mail_bot_odooclaw.action_odooclaw_sessions
+#: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_sessions
+msgid "Sessions"
+msgstr "Sessions"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Subject"
+msgstr "Sujet"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Channel"
+msgstr "Canal"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Last message"
+msgstr "Dernier message"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Updated"
+msgstr "Mis à jour"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Created"
+msgstr "Créé"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Search"
+msgstr "Rechercher"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Search subject, document or last message..."
+msgstr "Rechercher dans le sujet, le document ou le dernier message..."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "All channels"
+msgstr "Tous les canaux"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "All states"
+msgstr "Tous les états"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Could not load OdooClaw sessions"
+msgstr "Impossible de charger les sessions OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "The OdooClaw gateway did not answer. Check its URL and the webhook token in Settings, then reload."
+msgstr "La passerelle OdooClaw n'a pas répondu. Vérifiez son URL et le jeton webhook dans les Paramètres, puis rechargez la page."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No sessions"
+msgstr "Aucune session"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Sessions appear here as soon as the assistant starts one."
+msgstr "Les sessions apparaissent ici dès que l'assistant en démarre une."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Transcript"
+msgstr "Transcription"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No transcript"
+msgstr "Aucune transcription"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Assistant"
+msgstr "Assistant"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Artifacts of this session"
+msgstr "Artefacts de cette session"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No artifacts in this session"
+msgstr "Aucun artefacte dans cette session"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Skills proposed"
+msgstr "Compétences proposées"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Changes applied"
+msgstr "Modifications appliquées"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Back to sessions"
+msgstr "Retour aux sessions"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Session not available"
+msgstr "Session indisponible"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "This session does not exist, or you do not have access to it."
+msgstr "Cette session n'existe pas, ou vous n'y avez pas accès."
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_list
+msgid "OdooClaw Sessions"
+msgstr "Sessions OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_detail
+msgid "OdooClaw Session"
+msgstr "Session OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_error
+msgid "OdooClaw Sessions Error"
+msgstr "Erreur des sessions OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_denied
+msgid "OdooClaw Session Not Available"
+msgstr "Session OdooClaw indisponible"

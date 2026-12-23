@@ -1391,3 +1391,145 @@ msgstr "descoñecido"
 #: code:addons/mail_bot_odooclaw/controllers/proactive.py:0
 msgid "unreadable response from the proactive engine"
 msgstr "Resposta ilexible do motor proactivo"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#: model:ir.actions.act_url,name:mail_bot_odooclaw.action_odooclaw_sessions
+#: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_sessions
+msgid "Sessions"
+msgstr "Sessions"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Subject"
+msgstr "Assumpte"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Channel"
+msgstr "Canal"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Last message"
+msgstr "Darrer missatge"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Updated"
+msgstr "Actualitzat"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Created"
+msgstr "Creat"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Search"
+msgstr "Cercar"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Search subject, document or last message..."
+msgstr "Cerca assumpte, document o darrer missatge..."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "All channels"
+msgstr "Tots els canals"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "All states"
+msgstr "Tots els estats"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Could not load OdooClaw sessions"
+msgstr "No s'han pogut carregar les sessions d'OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "The OdooClaw gateway did not answer. Check its URL and the webhook token in Settings, then reload."
+msgstr "L'encaminament OdooClaw no ha respost. Comprova l'URL i el token del webhook a Configuració i torna a carregar."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No sessions"
+msgstr "Cap sessió"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Sessions appear here as soon as the assistant starts one."
+msgstr "Les sessions apareixen aquí tan aviat com l'assistent inici'n una."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Transcript"
+msgstr "Transcripció"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No transcript"
+msgstr "Cap transcript"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Assistant"
+msgstr "Assistent"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Artifacts of this session"
+msgstr "Els artefactes d'aquesta sessió"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No artifacts in this session"
+msgstr "Cap artefacte en aquesta sessió"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Skills proposed"
+msgstr "Competències proposades"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Changes applied"
+msgstr "Canvis aplicats"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Back to sessions"
+msgstr "Torna a les sessions"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Session not available"
+msgstr "Sessió no disponible"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "This session does not exist, or you do not have access to it."
+msgstr "Aquesta sessió no existeix, o no hi teniu accés."
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_list
+msgid "OdooClaw Sessions"
+msgstr "Sessions OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_detail
+msgid "OdooClaw Session"
+msgstr "Sessió OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_error
+msgid "OdooClaw Sessions Error"
+msgstr "Error de sessions OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_denied
+msgid "OdooClaw Session Not Available"
+msgstr "Sessió OdooClaw no disponible"

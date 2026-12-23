@@ -123,6 +123,7 @@ UNTRANSLATED_WHITELIST = frozenset(
         'Action',
         'Actions',
         'Area',
+        'Assistant',  # fr_FR: l'assistant s'écrit 'Assistant' (msgstr == msgid)
         'Code',
         'Contact',
         'Conversation',
@@ -138,6 +139,7 @@ UNTRANSLATED_WHITELIST = frozenset(
         'Message',
         'Mode',
         'Session',  # fr_FR: la session se llama 'Session' (msgstr == msgid)
+        'Sessions',  # fr_FR and ca_ES: the plural is spelled like the msgid
         'Model',
         'Module',
         'Name',

@@ -1387,3 +1387,145 @@ msgstr "Cuándo cambió el estado por última vez. Lo lee el cron de retención.
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state
 msgid "Where the artifact stands. Set from the role when not given: a proposal waits for a decision, a document is already delivered."
 msgstr "En qué punto está el artefacto. Se define a partir del rol cuando no se indica: una propuesta espera una decisión, un documento ya se ha entregado."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#: model:ir.actions.act_url,name:mail_bot_odooclaw.action_odooclaw_sessions
+#: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_sessions
+msgid "Sessions"
+msgstr "Sesiones"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Subject"
+msgstr "Asunto"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Channel"
+msgstr "Canal"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Last message"
+msgstr "Último mensaje"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Updated"
+msgstr "Actualizado"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Created"
+msgstr "Creado"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Search"
+msgstr "Buscar"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Search subject, document or last message..."
+msgstr "Buscar asunto, documento o último mensaje..."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "All channels"
+msgstr "Todos los canales"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "All states"
+msgstr "Todos los estados"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Could not load OdooClaw sessions"
+msgstr "No se pudieron cargar las sesiones de OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "The OdooClaw gateway did not answer. Check its URL and the webhook token in Settings, then reload."
+msgstr "El gateway de OdooClaw no respondió. Revisa su URL y el token del webhook en Ajustes y vuelve a cargar la página."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No sessions"
+msgstr "Sin sesiones"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Sessions appear here as soon as the assistant starts one."
+msgstr "Las sesiones aparecerán aquí en cuanto el asistente empiece una."
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Transcript"
+msgstr "Transcripción"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No transcript"
+msgstr "Sin transcripción"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Assistant"
+msgstr "Asistente"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Artifacts of this session"
+msgstr "Artefactos de esta sesión"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "No artifacts in this session"
+msgstr "No hay artefactos en esta sesión"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Skills proposed"
+msgstr "Skills propuestas"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Changes applied"
+msgstr "Cambios aplicados"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Back to sessions"
+msgstr "Volver a las sesiones"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "Session not available"
+msgstr "Sesión no disponible"
+
+#. module: mail_bot_odooclaw
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+msgid "This session does not exist, or you do not have access to it."
+msgstr "Esta sesión no existe, o no tienes acceso a ella."
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_list
+msgid "OdooClaw Sessions"
+msgstr "Sesiones de OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_detail
+msgid "OdooClaw Session"
+msgstr "Sesión de OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_error
+msgid "OdooClaw Sessions Error"
+msgstr "Error de sesiones de OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_denied
+msgid "OdooClaw Session Not Available"
+msgstr "Sesión de OdooClaw no disponible"

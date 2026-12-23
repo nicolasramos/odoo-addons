@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nicolás Ramos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<!-- The Sessions section (NRA-6602): a read-only page over the gateway's
+     session registry. The sessions live in the gateway (D3), so there is no
+     list/form view here — the controller renders these QWeb pages live and
+     there is nothing to create, edit or delete. Every string comes translated
+     from the controller (labels); t-out escapes gateway content, so a
+     transcript turn is text and never code that runs (CA12).
+
+     The pages use a local standalone layout (sessions_layout) instead of
+     web.frontend_layout: portal's language selector is inherited into that
+     layout and evaluates `len(frontend_languages)`, which is only prepared
+     for routes registered with website=True — rendering it from a plain
+     auth="user" route crashes with a 500 whenever portal is installed. The
+     local layout keeps the pages dependency-free (no web assets needed). -->
+<odoo>
+    <template id="sessions_layout" name="OdooClaw Sessions Layout">&lt;!DOCTYPE html&gt;
+<html t-att-lang="request.env.lang if request else 'en'">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title t-out="title or 'OdooClaw'"/>
+        <style>
+            body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #212529; background: #fff; }
+            h1 { font-size: 2rem; margin: 0 0 1rem; }
+            h2 { font-size: 1.5rem; margin: 1.5rem 0 .75rem; }
+            a { color: #0d6efd; text-decoration: none; }
+            a:hover { text-decoration: underline; }
+            .o_odooclaw_container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; }
+            .o_odooclaw_sessions table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+            .o_odooclaw_sessions th, .o_odooclaw_sessions td { padding: .5rem .75rem; border-bottom: 1px solid #dee2e6; text-align: left; vertical-align: top; }
+            .o_odooclaw_sessions th { font-weight: 600; }
+            .o_session_filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+            .o_session_filters input, .o_session_filters select { padding: .375rem .75rem; border: 1px solid #ced4da; border-radius: .25rem; }
+            .o_session_state { white-space: pre-wrap; }
+            .o_session_turn_content { white-space: pre-wrap; background: #f8f9fa; padding: .5rem .75rem; border-radius: .25rem; margin-top: .25rem; }
+            .alert { padding: .75rem 1.25rem; margin-bottom: 1rem; border: 1px solid transparent; border-radius: .25rem; }
+            .alert-danger { color: #842029; background-color: #f8d7da; border-color: #f5c2c7; }
+            .alert-warning { color: #664d03; background-color: #fff3cd; border-color: #ffecb5; }
+            .alert-light { color: #636464; background-color: #fefefe; border-color: #fdfdfe; }
+            .border { border: 1px solid #dee2e6; }
+            .btn { display: inline-block; padding: .375rem .75rem; font-size: 1rem; line-height: 1.5; border: 1px solid transparent; border-radius: .25rem; cursor: pointer; }
+            .btn-primary { color: #fff; background-color: #0d6efd; border-color: #0d6efd; }
+            .badge { display: inline-block; padding: .35em .65em; font-size: .75em; font-weight: 700; line-height: 1; color: #fff; border-radius: .375rem; margin-right: .25rem; }
+            .text-bg-secondary { background-color: #6c757d; }
+            .text-bg-info { background-color: #0dcaf0; color: #000; }
+        </style>
+    </head>
+    <body>
+        <div class="o_odooclaw_container">
+            <t t-out="0"/>
+        </div>
+    </body>
+</html>
+    </template>
+
+    <template id="sessions_list" name="OdooClaw Sessions">
+        <t t-call="mail_bot_odooclaw.sessions_layout">
+            <t t-set="title" t-value="labels['title']"/>
+            <div class="o_odooclaw_sessions" style="max-width:1200px;">
+                <h1 t-out="labels['title']"/>
+                <div t-if="error" class="alert alert-danger" role="alert">
+                    <strong t-out="labels['error']"/>
+                    <div t-out="labels['error_hint']"/>
+                </div>
+                <t t-if="not error">
+                    <form method="get" action="/odooclaw/sessions" class="o_session_filters">
+                        <input type="text" name="q" t-att-value="query" t-att-placeholder="labels['search_placeholder']"/>
+                        <select name="channel">
+                            <option value="" t-att-selected="not channel" t-out="labels['all_channels']"/>
+                            <option t-foreach="channels" t-as="channel_option" t-att-value="channel_option" t-att-selected="channel_option == channel" t-out="channel_option"/>
+                        </select>
+                        <select name="state">
+                            <option value="" t-att-selected="not state" t-out="labels['all_states']"/>
+                            <option t-foreach="states" t-as="state_option" t-att-value="state_option" t-att-selected="state_option == state" t-out="state_option"/>
+                        </select>
+                        <button type="submit" class="btn btn-primary" t-out="labels['search']"/>
+                    </form>
+                    <table t-if="rows">
+                        <thead>
+                            <tr>
+                                <th t-out="labels['subject']"/>
+                                <th t-out="labels['user']"/>
+                                <th t-out="labels['channel']"/>
+                                <th t-out="labels['document']"/>
+                                <th t-out="labels['state']"/>
+                                <th t-out="labels['last_message']"/>
+                                <th t-out="labels['updated']"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="rows" t-as="row">
+                                <td><a t-att-href="row['detail_url']" t-out="row['subject']"/></td>
+                                <td t-out="row['user_name']"/>
+                                <td t-out="row['channel']"/>
+                                <td>
+                                    <a t-if="row['document_href']" t-att-href="row['document_href']" t-out="row['document']"/>
+                                    <span t-elif="row['document']" t-out="row['document']"/>
+                                </td>
+                                <td t-out="row['state']"/>
+                                <td class="o_session_state" t-out="row['last_message']"/>
+                                <td t-out="row['updated']"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-else="" class="alert alert-light border" style="padding:2rem;text-align:center;">
+                        <p style="font-size:1.2rem;margin-bottom:.5rem;"><strong t-out="labels['empty']"/></p>
+                        <p t-out="labels['empty_hint']"/>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="sessions_detail" name="OdooClaw Session">
+        <t t-call="mail_bot_odooclaw.sessions_layout">
+            <t t-set="title" t-value="subject or labels['detail_of']"/>
+            <div class="o_odooclaw_sessions" style="max-width:1000px;">
+                <p><a href="/odooclaw/sessions" t-out="labels['back']"/></p>
+                <h1 t-out="subject"/>
+                <table style="margin-bottom:1.5rem;">
+                    <tbody>
+                        <tr>
+                            <th style="width:14rem;" t-out="labels['user']"/>
+                            <td t-out="user_name"/>
+                        </tr>
+                        <tr>
+                            <th t-out="labels['channel']"/>
+                            <td t-out="channel"/>
+                        </tr>
+                        <tr>
+                            <th t-out="labels['document']"/>
+                            <td>
+                                <a t-if="document_href" t-att-href="document_href" t-out="document"/>
+                                <span t-elif="document" t-out="document"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th t-out="labels['state']"/>
+                            <td t-out="state"/>
+                        </tr>
+                        <tr>
+                            <th t-out="labels['created']"/>
+                            <td t-out="created"/>
+                        </tr>
+                        <tr>
+                            <th t-out="labels['updated']"/>
+                            <td t-out="updated"/>
+                        </tr>
+                        <tr>
+                            <th t-out="labels['last_message']"/>
+                            <td class="o_session_turn_content" t-out="last_message"/>
+                        </tr>
+                        <tr t-if="skills">
+                            <th t-out="labels['skills']"/>
+                            <td>
+                                <t t-foreach="skills" t-as="skill">
+                                    <span class="badge text-bg-secondary" t-out="skill"/>
+                                </t>
+                            </td>
+                        </tr>
+                        <tr t-if="changes">
+                            <th t-out="labels['changes']"/>
+                            <td>
+                                <t t-foreach="changes" t-as="change">
+                                    <span class="badge text-bg-info" t-out="change"/>
+                                </t>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2 t-out="labels['transcript']"/>
+                <div t-if="transcript" style="margin-bottom:1.5rem;">
+                    <div t-foreach="transcript" t-as="turn" style="margin-bottom:.75rem;">
+                        <strong t-out="labels['role_user'] if turn['role'] == 'user' else labels['role_assistant']"/>
+                        <div class="o_session_turn_content" t-out="turn['content']"/>
+                    </div>
+                </div>
+                <div t-else="" class="alert alert-light border" t-out="labels['no_transcript']"/>
+
+                <h2 t-out="labels['artifacts']"/>
+                <table t-if="artifacts">
+                    <tbody>
+                        <tr t-foreach="artifacts" t-as="artifact">
+                            <td><a t-att-href="artifact['href']" t-out="artifact['name']"/></td>
+                            <td style="width:10rem;" t-out="artifact['artifact_type']"/>
+                            <td style="width:10rem;" t-out="artifact['state']"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-else="" t-out="labels['no_artifacts']"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="sessions_error" name="OdooClaw Sessions Error">
+        <t t-call="mail_bot_odooclaw.sessions_layout">
+            <t t-set="title" t-value="labels['error']"/>
+            <div style="max-width:800px;">
+                <p><a href="/odooclaw/sessions" t-out="labels['back']"/></p>
+                <div class="alert alert-danger" role="alert">
+                    <strong t-out="labels['error']"/>
+                    <div t-out="labels['error_hint']"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="sessions_denied" name="OdooClaw Session Not Available">
+        <t t-call="mail_bot_odooclaw.sessions_layout">
+            <t t-set="title" t-value="labels['denied_title']"/>
+            <div style="max-width:800px;">
+                <p><a href="/odooclaw/sessions" t-out="labels['back']"/></p>
+                <div class="alert alert-warning" role="alert">
+                    <strong t-out="labels['denied_title']"/>
+                    <div t-out="labels['denied_hint']"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <record id="action_odooclaw_sessions" model="ir.actions.act_url">
+        <field name="name">Sessions</field>
+        <field name="url">/odooclaw/sessions</field>
+        <field name="target">self</field>
+    </record>
+
+    <menuitem
+        id="menu_odooclaw_sessions"
+        name="Sessions"
+        action="action_odooclaw_sessions"
+        parent="mail.menu_root_discuss"
+        sequence="61"
+        groups="base.group_user"
+    />
+</odoo>
