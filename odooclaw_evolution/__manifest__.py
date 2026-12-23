@@ -1,6 +1,6 @@
 {
     'name': 'OdooClaw Evolution',
-    'version': '20.0.1.2.1',
+    'version': '20.0.1.2.2',
     'category': 'Technical',
     'summary': 'Ledger and hot metadata changes for Odoo',
     'description': """
