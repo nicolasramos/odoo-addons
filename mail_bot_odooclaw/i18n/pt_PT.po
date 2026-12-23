@@ -1563,3 +1563,345 @@ msgstr "Erro de sessões OdooClaw"
 #: model:ir.ui.view,name:mail_bot_odooclaw.sessions_denied
 msgid "OdooClaw Session Not Available"
 msgstr "Sessão OdooClaw não disponível"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "A cron expression task needs its expression."
+msgstr "Uma tarefa com expressão cron precisa da sua expressão."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "A one-time task needs a date and time."
+msgstr "Uma tarefa única precisa de uma data e uma hora."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__cadence
+msgid "Cadence"
+msgstr "Cadência"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_kind
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+msgid "Cadence type"
+msgstr "Tipo de cadência"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__company_id
+msgid "Company the mirror row belongs to. Fixed at synchronization: changing the active company does not move a task."
+msgstr "Empresa à qual pertence a linha espelho. Fixada na sincronização: alterar a empresa ativa não move uma tarefa."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__next_run_at
+msgid "Computed by the gateway. Between synchronizations it can be stale for a task that already fired."
+msgstr "Calculada pelo gateway. Entre sincronizações pode estar desatualizada numa tarefa que já correu."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "Could not reach the OdooClaw gateway (%s): %s"
+msgstr "Não foi possível contactar o gateway do OdooClaw (%s): %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "Could not synchronize scheduled tasks with OdooClaw: %s"
+msgstr "Não foi possível sincronizar as tarefas agendadas com o OdooClaw: %s"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__every_value
+msgid "Creation input only: how many units between runs. The stored cadence comes from the gateway."
+msgstr "Apenas input de criação: quantas unidades entre execuções. A cadência guardada vem do gateway."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__every_unit
+msgid "Creation input only: the unit of 'Every'."
+msgstr "Apenas input de criação: a unidade de « Cada »."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_expr
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__schedule_kind__expr
+msgid "Cron expression"
+msgstr "Expressão cron"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__every_unit__days
+msgid "Days"
+msgstr "Dias"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Delete"
+msgstr "Eliminar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__session_id
+msgid "Engine session the job belongs to, when it was born in one. Hidden by default: the section manages tasks per user, not per session."
+msgstr "Sessão do motor à qual pertence o job, quando nasceu numa. Oculta por predefinição: a secção gere tarefas por utilizador, não por sessão."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__every_value
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__schedule_kind__every
+msgid "Every"
+msgstr "Cada"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "Every %s h"
+msgstr "A cada %s h"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "Every %s min"
+msgstr "A cada %s min"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "Every %s s"
+msgstr "A cada %s s"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_every_ms
+msgid "Every (ms)"
+msgstr "Cada (ms)"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "Expression: %s"
+msgstr "Expressão: %s"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_at
+msgid "For one-time tasks: when they fire (gateway time)."
+msgstr "Para tarefas únicas: quando se disparam (hora do gateway)."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "From the gateway"
+msgstr "Do gateway"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__gateway_id
+msgid "Gateway ID"
+msgstr "ID do gateway"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__every_unit__hours
+msgid "Hours"
+msgstr "Horas"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__gateway_id
+msgid "Id of the job in the gateway. The mirror is keyed by it; the gateway stays the source of truth."
+msgstr "Id do job no gateway. O espelho está indexado por ele; o gateway mantém-se como fonte de verdade."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__last_run_at
+msgid "Last run"
+msgstr "Última execução"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__last_status
+msgid "Last status"
+msgstr "Último estado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__every_unit__minutes
+msgid "Minutes"
+msgstr "Minutos"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+msgid "My tasks"
+msgstr "Minhas tarefas"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__next_run_at
+msgid "Next run"
+msgstr "Próxima execução"
+
+#. module: mail_bot_odooclaw
+#: model:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
+msgid "No scheduled tasks yet"
+msgstr "Ainda não há tarefas agendadas"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Note"
+msgstr "Nota"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model,name:mail_bot_odooclaw.model_odooclaw_cron_job
+msgid "OdooClaw Scheduled Job"
+msgstr "Tarefa agendada do OdooClaw"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "OdooClaw could not delete the task: %s"
+msgstr "O OdooClaw não conseguiu eliminar a tarefa: %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "OdooClaw could not update the task: %s"
+msgstr "O OdooClaw não conseguiu atualizar a tarefa: %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "OdooClaw did not create the task: %s"
+msgstr "O OdooClaw não criou a tarefa: %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "OdooClaw did not create the task: no job in the answer."
+msgstr "O OdooClaw não criou a tarefa: nenhum job na resposta."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__schedule_kind__at
+msgid "Once"
+msgstr "Uma vez"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_at
+msgid "Once at"
+msgstr "Execução única"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "Once: %s"
+msgstr "Uma vez: %s"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__enabled
+msgid "Only the Pause/Resume actions change this, through the gateway."
+msgstr "Apenas as ações Pausar/Retomar alteram isto, através do gateway."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__last_status
+msgid "Outcome of the last attempt: 'ok', 'error', or empty when it never ran."
+msgstr "Resultado da última tentativa: « ok », « error » ou vazio quando nunca correu."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__user_id
+msgid "Owner of the task. Only they and administrators see it."
+msgstr "Proprietário da tarefa. Só eles e os administradores o veem."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Pause"
+msgstr "Pausar"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+msgid "Paused"
+msgstr "Em pausa"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__cadence
+msgid "Readable cadence, exactly as the gateway's schedule describes it. Odoo never recalculates it."
+msgstr "Cadência legível, exatamente como a descreve o agendamento do gateway. O Odoo nunca a recalcula."
+
+#. module: mail_bot_odooclaw
+#: model:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
+msgid "Reminders and recurring messages created by you or by the bot\n                in a conversation land here. Create one with New: the gateway\n                schedules it and posts the message to your private chat when\n                it fires."
+msgstr "Os lembretes e mensagens recorrentes criados por ti ou pelo bot numa conversa aparecem aqui. Cria um com Novo: o gateway agenda-o e publica a mensagem no teu chat privado quando se disparar."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Resume"
+msgstr "Retomar"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Scheduled Task"
+msgstr "Tarefa agendada"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+#: model:ir.actions.act_window,name:mail_bot_odooclaw.action_odooclaw_cron_job
+#: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_cron_job
+msgid "Scheduled Tasks"
+msgstr "Tarefas agendadas"
+
+#. module: mail_bot_odooclaw
+#: model:ir.actions.server,name:mail_bot_odooclaw.action_odooclaw_cron_job_sync_open
+msgid "Scheduled Tasks: synchronize and open"
+msgstr "Tarefas agendadas: sincronizar e abrir"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Synchronize"
+msgstr "Sincronizar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__synced_date
+msgid "Synchronized"
+msgstr "Sincronizada"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Task"
+msgstr "Tarefa"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "The gateway computes schedules and next runs; this screen is a\n                            mirror, refreshed when the menu opens, when you press Synchronize,\n                            and after every action. Between synchronizations a task that\n                            already fired may still show its old next run."
+msgstr "O gateway calcula agendamentos e próximas execuções; este ecrã é um espelho, atualizado quando o menu abre, quando premes Sincronizar e após cada ação. Entre sincronizações, uma tarefa que já correu pode ainda mostrar a sua antiga próxima execução."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "The gateway rejected the credentials (401). Check odooclaw.webhook_token on both sides."
+msgstr "O gateway rejeitou as credenciais (401). Verifica odooclaw.webhook_token em ambos os lados."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "These tasks no longer exist in OdooClaw and were removed from the list: %s"
+msgstr "Estas tarefas já não existem no OdooClaw e foram removidas da lista: %s"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_tz
+msgid "Timezone"
+msgstr "Fuso horário"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__every_unit
+msgid "Unit"
+msgstr "Unidade"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__message
+msgid "What the bot posts when the task fires."
+msgstr "O que o bot publica quando a tarefa se dispara."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__name
+msgid "What the task is called. Owned by the gateway: edit it there."
+msgstr "Como se chama a tarefa. Propriedade do gateway: edita-a lá."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__synced_date
+msgid "When this row last heard from the gateway."
+msgstr "Quando esta linha soube mais recentemente do gateway."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+msgid "gateway error %s"
+msgstr "erro do gateway %s"

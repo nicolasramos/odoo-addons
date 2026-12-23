@@ -1560,6 +1560,7 @@ msgstr "Error de sesiones de OdooClaw"
 msgid "OdooClaw Session Not Available"
 msgstr "Sesión de OdooClaw no disponible"
 
+#. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
 msgid "The gateway computes schedules and next runs; this screen is a\n                            mirror, refreshed when the menu opens, when you press Synchronize,\n                            and after every action. Between synchronizations a task that\n                            already fired may still show its old next run."
 msgstr "El gateway calcula las programaciones y las próximas ejecuciones; esta pantalla es un espejo que se refresca al abrir el menú, al pulsar Sincronizar y después de cada acción. Entre sincronizaciones, una tarea que ya se ejecutó puede seguir mostrando su antigua próxima ejecución."
@@ -1589,12 +1590,6 @@ msgstr "Cadencia"
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
 msgid "Cadence type"
 msgstr "Tipo de cadencia"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__company_id
-#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
-msgid "Company"
-msgstr "Compañía"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__company_id
@@ -1642,12 +1637,6 @@ msgstr "Días"
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
 msgid "Delete"
 msgstr "Eliminar"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__enabled
-#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
-msgid "Enabled"
-msgstr "Activo"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__session_id
@@ -1701,11 +1690,6 @@ msgid "Gateway ID"
 msgstr "ID del gateway"
 
 #. module: mail_bot_odooclaw
-#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
-msgid "Group by"
-msgstr "Agrupar por"
-
-#. module: mail_bot_odooclaw
 #: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
 msgid "Hours"
 msgstr "Horas"
@@ -1749,11 +1733,6 @@ msgstr "Todavía no hay tareas programadas"
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
 msgid "Note"
 msgstr "Nota"
-
-#. module: mail_bot_odooclaw
-#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
-msgid "OdooClaw"
-msgstr "OdooClaw"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_odooclaw_cron_job
@@ -1852,11 +1831,6 @@ msgid "Scheduled Tasks: synchronize and open"
 msgstr "Tareas programadas: sincronizar y abrir"
 
 #. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__session_id
-msgid "Session"
-msgstr "Sesión"
-
-#. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
 msgid "Synchronize"
 msgstr "Sincronizar"
@@ -1890,12 +1864,6 @@ msgstr "Zona horaria"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__every_unit
 msgid "Unit"
 msgstr "Unidad"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__user_id
-#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
-msgid "User"
-msgstr "Usuario"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__message
