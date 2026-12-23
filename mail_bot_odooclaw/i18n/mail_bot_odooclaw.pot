@@ -189,6 +189,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__create_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__create_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__create_uid
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -200,6 +201,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__create_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__create_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__create_date
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__create_date
 msgid "Created on"
 msgstr ""
 
@@ -289,6 +291,8 @@ msgstr ""
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__enabled
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__enabled
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
 msgid "Enabled"
 msgstr ""
 
@@ -485,6 +489,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__write_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__write_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__write_uid
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -496,6 +501,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__write_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__write_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__write_date
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -509,6 +515,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__message_id
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__message_id
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__message_id
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__message
 msgid "Message"
 msgstr ""
 
@@ -568,6 +575,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__name
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__name
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__name
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__name
 msgid "Name"
 msgstr ""
 
@@ -1093,6 +1101,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model,name:mail_bot_odooclaw.model_res_users
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__user_id
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
 msgid "User"
 msgstr ""
 
@@ -1289,6 +1299,8 @@ msgstr ""
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__company_id
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
 msgid "Company"
 msgstr ""
 
@@ -1365,6 +1377,7 @@ msgstr ""
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__session_id
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
 msgid "Session"
 msgstr ""
@@ -1893,3 +1906,24 @@ msgstr "Cuándo esta fila supo por última vez del gateway."
 #: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
 msgid "gateway error %s"
 msgstr "error del gateway %s"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Delete this task? The gateway job is removed too."
+msgstr "¿Eliminar esta tarea? La tarea del gateway también se eliminará."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Ask the gateway for your tasks again and refresh or remove the rows."
+msgstr "Vuelve a pedirle las tareas al gateway y actualiza o elimina las filas."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Pause the task: the gateway stops scheduling it."
+msgstr "Pausa la tarea: el gateway deja de programarla."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Resume the task: the gateway computes its next run."
+msgstr "Reanuda la tarea: el gateway calcula su próxima ejecución."
