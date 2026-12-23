@@ -3877,6 +3877,7 @@ PRODUCT_TRANSLATIONS = {
         "pt_BR": "Atualizado",
         "ca_ES": "Actualitzat",
         "gl_ES": "Actualizado",
+    },
     # === NRA-6604 artifact proof integrity (readable card, evidence guards) ===
     "A proof must keep naming the change it proves: its change reference cannot be rewritten.": {
         "de_DE": "Ein Nachweis muss die Änderung, die er belegt, weiterhin nennen: seine Änderungsreferenz kann nicht überschrieben werden.",
