@@ -302,6 +302,7 @@ msgid ""
 msgstr "Nombre del registro en el momento del run, guardado como instantánea para que el historial sobreviva a un renombrado o borrado."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__document
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__document
 msgid "Document"
 msgstr "Documento"
@@ -1077,6 +1078,7 @@ msgstr "Etapas"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__state
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state
 msgid "State"
 msgstr "Estado"
 
