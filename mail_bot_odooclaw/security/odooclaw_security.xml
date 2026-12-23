@@ -16,4 +16,14 @@
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('base.group_system'))]"/>
     </record>
+    <!-- Global on purpose: rules inside a group are OR-ed together, so a
+         non-global company rule would be added to the two above and an
+         administrator would then see the artifacts of every company. A global
+         rule is AND-ed against them, which is what "your companies, and only
+         yours" actually means. -->
+    <record id="rule_odooclaw_artifact_company" model="ir.rule">
+        <field name="name">OdooClaw artifacts: company isolation</field>
+        <field name="model_id" ref="model_odooclaw_artifact"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>
