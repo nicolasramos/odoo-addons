@@ -14,4 +14,12 @@
          AND-ed against every permission, exactly like the 18.0 global
          ir.rule it replaces — an administrator sees their companies and no
          others. -->
+    <!-- Same migration for the scheduled tasks (NRA-6603 port, NRA-6683):
+         the 18.0 ir.rule trio (own only / all for administrators / company
+         isolation) becomes three ir.access rows in security/ir.access.csv —
+         access_odooclaw_cron_job_user (domain-restricted to the owner, with
+         unlink: a task the gateway deleted must be removable locally),
+         access_odooclaw_cron_job_system (unrestricted) and
+         access_odooclaw_cron_job_comp_rule (global company restriction,
+         AND-ed against every permission, like the artifact one). -->
 </odoo>
