@@ -253,6 +253,8 @@ msgid ""
 msgstr "Nombre del registro en el momento del run, guardado como instantánea para que el historial sobreviva a un renombrado o borrado."
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__document
 msgid "Document"
 msgstr "Documento"
@@ -940,6 +942,8 @@ msgid "Stages"
 msgstr "Etapas"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__state
 msgid "State"
 msgstr "Estado"
@@ -1093,6 +1097,8 @@ msgid "Used"
 msgstr "Usado"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model,name:mail_bot_odooclaw.model_res_users
 msgid "User"
 msgstr "Usuario"
@@ -1361,6 +1367,8 @@ msgid "Role"
 msgstr "Rol"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
 msgid "Session"
 msgstr "Sesión"
