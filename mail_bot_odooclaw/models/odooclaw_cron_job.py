@@ -120,8 +120,11 @@ class CronGatewayClient:
                 timeout=10,
             )
         except requests.RequestException as exc:
+            # Review r1 (NRA-6710): the raw connection detail goes to the
+            # log; the user only sees the readable sentence.
+            _logger.warning("OdooClaw gateway unreachable at %s: %r", url, exc)
             raise CronGatewayError(
-                _("Could not reach the OdooClaw gateway (%s): %s") % (url, exc)
+                _("Could not reach the OdooClaw gateway (%s)") % url
             ) from exc
 
         try:

@@ -271,8 +271,8 @@ msgstr "No se pudieron sincronizar las tareas programadas con OdooClaw: %s"
 
 #. module: mail_bot_odooclaw
 #: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
-msgid "Could not reach the OdooClaw gateway (%s): %s"
-msgstr "No se pudo contactar el gateway de OdooClaw (%s): %s"
+msgid "Could not reach the OdooClaw gateway (%s)"
+msgstr "No se pudo contactar el gateway de OdooClaw (%s)"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__create_uid
@@ -830,7 +830,7 @@ msgid "Note"
 msgstr "Nota"
 
 #. module: mail_bot_odooclaw
-#: model:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
+#: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
 msgid "No scheduled tasks yet"
 msgstr "Todavía no hay tareas programadas"
 
@@ -1182,7 +1182,7 @@ msgid "Record the session was working on, when there is one (for example sale.or
 msgstr "Registro en el que estaba trabajando la sesión, cuando hay uno (por ejemplo sale.order_21)."
 
 #. module: mail_bot_odooclaw
-#: model:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
+#: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
 msgid "Reminders and recurring messages created by you or by the bot\n                in a conversation land here. Create one with New: the gateway\n                schedules it and posts the message to your private chat when\n                it fires."
 msgstr "Los recordatorios y mensajes recurrentes que creas tú o el bot en una conversación aparecen aquí. Crea uno con Nuevo: el gateway lo programará y publicará el mensaje en tu chat privado cuando se dispare."
 
@@ -1254,6 +1254,27 @@ msgstr "Tareas programadas"
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
 msgid "Scheduled Task"
 msgstr "Tarea programada"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Delete this task? The gateway job is removed too."
+msgstr "¿Eliminar esta tarea? El trabajo del gateway también se elimina."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Ask the gateway for your tasks again and refresh or remove the rows."
+msgstr "Pide de nuevo las tareas al gateway y actualiza o elimina las filas."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Pause the task: the gateway stops scheduling it."
+msgstr "Pausa la tarea: el gateway deja de programarla."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Resume the task: the gateway computes its next run."
+msgstr "Reanuda la tarea: el gateway calcula su próxima ejecución."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__plain_text

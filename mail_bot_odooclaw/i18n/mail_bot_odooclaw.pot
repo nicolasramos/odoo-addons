@@ -274,7 +274,7 @@ msgstr ""
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
-msgid "Could not reach the OdooClaw gateway (%s): %s"
+msgid "Could not reach the OdooClaw gateway (%s)"
 msgstr ""
 
 #. module: mail_bot_odooclaw
@@ -837,7 +837,7 @@ msgid "Note"
 msgstr ""
 
 #. module: mail_bot_odooclaw
-#: model:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
+#: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
 msgid "No scheduled tasks yet"
 msgstr ""
 
@@ -1194,7 +1194,7 @@ msgid "Record the session was working on, when there is one (for example sale.or
 msgstr ""
 
 #. module: mail_bot_odooclaw
-#: model:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
+#: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
 msgid "Reminders and recurring messages created by you or by the bot\n                in a conversation land here. Create one with New: the gateway\n                schedules it and posts the message to your private chat when\n                it fires."
 msgstr ""
 
@@ -1266,6 +1266,27 @@ msgstr ""
 #. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
 msgid "Scheduled Task"
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Delete this task? The gateway job is removed too."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Ask the gateway for your tasks again and refresh or remove the rows."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Pause the task: the gateway stops scheduling it."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Resume the task: the gateway computes its next run."
 msgstr ""
 
 #. module: mail_bot_odooclaw
