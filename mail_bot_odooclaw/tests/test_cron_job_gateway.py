@@ -319,6 +319,30 @@ class TestCronJobGateway(TransactionCase):
             self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
         )
 
+    def test_unreachable_gateway_error_is_readable_and_logs_detail(self):
+        # Review r1 (NRA-6710): the user message must stay a readable
+        # sentence; the raw urllib3 detail belongs in the log, not the modal.
+        icp = self.env["ir.config_parameter"].sudo()
+        icp.set_param("odooclaw.cron_api_url", "http://127.0.0.1:1/odooclaw/cron/jobs")
+        with self.assertRaises(UserError) as ctx:
+            self.env["odooclaw.cron.job"].with_user(self.user_a)._sync_and_open()
+        message = str(ctx.exception)
+        for raw_marker in ("urllib3", "HTTPConnectionPool", "NameResolutionError"):
+            self.assertNotIn(raw_marker, message)
+        self.assertIn("OdooClaw", message)
+        self.assertFalse(
+            self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        )
+        # the raw connection detail is logged for support, not shown
+        with self.assertLogs(
+            "odoo.addons.mail_bot_odooclaw.models.odooclaw_cron_job", level="WARNING"
+        ) as logs:
+            with self.assertRaises(UserError):
+                self.env["odooclaw.cron.job"].with_user(self.user_a)._sync_and_open()
+        self.assertTrue(
+            any("127.0.0.1" in record for record in logs.output), logs.output
+        )
+
     def test_job_created_outside_odoo_appears_after_sync(self):
         # C19.
         self.env["odooclaw.cron.job"].with_user(self.user_a).action_sync()
