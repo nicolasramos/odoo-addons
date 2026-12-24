@@ -4,12 +4,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 15:58+0000\n"
-"PO-Revision-Date: 2026-11-25 15:58+0000\n"
-"Last-Translator: \n"
+"Project-Id-Version: Odoo Server 17.0-20260908\n"
 "Language: es\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 20:01+0000\n"
+"PO-Revision-Date: 2026-12-23 20:01+0000\n"
+"Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -17,12 +17,44 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "A cron expression task needs its expression."
+msgstr "Una tarea con expresión cron necesita su expresión."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "A one-time task needs a date and time."
+msgstr "Una tarea de una sola vez necesita fecha y hora."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+#, python-format
+msgid "A proof is always applied; it cannot be %s."
+msgstr "Una prueba siempre está aplicada; no puede estar %s."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+#, python-format
+msgid ""
+"A proof must name the change it proves (the change reference is required)."
+msgstr ""
+
+#. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_pipeline_form
 msgid ""
 "A stage rule wins over the area mode. Use it to answer\n"
 "                                only while the ticket is open, or to hand a closed\n"
 "                                ticket straight to a person."
-msgstr "La regla de etapa manda sobre el modo del área. Úsala para responder solo mientras el ticket está abierto, o para pasar un ticket cerrado directamente a una persona."
+msgstr ""
+"La regla de etapa manda sobre el modo del área. Úsala para responder solo "
+"mientras el ticket está abierto, o para pasar un ticket cerrado directamente"
+" a una persona."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__action_ids
@@ -39,11 +71,34 @@ msgid "Active"
 msgstr "Activo"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "All channels"
+msgstr "Todos los canales"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "All states"
+msgstr "Todos los estados"
+
+#. module: mail_bot_odooclaw
 #: model:res.groups,comment:mail_bot_odooclaw.group_odooclaw_delegator
 msgid ""
 "Allows the OdooClaw technical user to execute ORM calls under the "
 "permissions of the requesting Odoo user."
-msgstr "Permite al usuario técnico de OdooClaw ejecutar llamadas ORM con los permisos del usuario de Odoo que las solicita."
+msgstr ""
+"Permite al usuario técnico de OdooClaw ejecutar llamadas ORM con los "
+"permisos del usuario de Odoo que las solicita."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+#, python-format
+msgid "An artifact must belong to a company."
+msgstr "Un artefacto debe pertenecer a una compañía."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_audience__include_inactive
@@ -56,6 +111,17 @@ msgstr "Un empleado dado de baja no debe recibir mensajes nuevos."
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__mail_odooclaw_pipeline_stage__mode__auto
 msgid "Answer directly"
 msgstr "Responder directamente"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__applied
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Applied"
+msgstr "Aplicado"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__proof
+msgid "Apply proof"
+msgstr "Prueba de apply"
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_audience_form
@@ -95,13 +161,30 @@ msgid "Artifacts"
 msgstr "Artefactos"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Artifacts of this session"
+msgstr "Artefactos de esta sesión"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Ask the gateway for your tasks again and refresh or remove the rows."
+msgstr ""
+"Vuelve a pedirle tus tareas al gateway y actualiza o elimina las filas."
+
+#. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_audience_form
 msgid ""
 "Assistance is offered to <b>any internal user</b> (employee). Portal\n"
 "                            users and the public user never receive it: they are not company\n"
 "                            staff and the counters quoted in the offer are business\n"
 "                            figures."
-msgstr "Se ofrece ayuda a <b>cualquier usuario interno</b> (empleado). Los\n                            usuarios de portal y el usuario público nunca la reciben: no son\n                            personal de la empresa y los contadores citados en la oferta son\n                            cifras de negocio."
+msgstr ""
+"Se ofrece ayuda a <b>cualquier usuario interno</b> (empleado). Los\n"
+"                            usuarios de portal y el usuario público nunca la reciben: no son\n"
+"                            personal de la empresa y los contadores citados en la oferta son\n"
+"                            cifras de negocio."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_audience__internal_only
@@ -109,7 +192,17 @@ msgid ""
 "Assistance is offered to internal users (employees) only. Portal users and "
 "the public user are left out: they are not company staff and the counters "
 "quoted in the offer are business figures."
-msgstr "Solo se ofrece ayuda a usuarios internos (empleados). Los usuarios de portal y el usuario público quedan fuera: no son personal de la empresa y los contadores son cifras de negocio."
+msgstr ""
+"Solo se ofrece ayuda a usuarios internos (empleados). Los usuarios de portal"
+" y el usuario público quedan fuera: no son personal de la empresa y los "
+"contadores son cifras de negocio."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Assistant"
+msgstr "Asistente"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__attachment_text
@@ -128,6 +221,43 @@ msgid "Audiences"
 msgstr "Audiencias"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Back to sessions"
+msgstr "Volver a las sesiones"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__cadence
+msgid "Cadence"
+msgstr "Cadencia"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_kind
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+msgid "Cadence type"
+msgstr "Tipo de cadencia"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
+msgid "Change"
+msgstr "Cambio"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Changes applied"
+msgstr "Cambios aplicados"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Channel"
+msgstr "Canal"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__chart
 msgid "Chart"
 msgstr "Gráfico"
@@ -140,8 +270,14 @@ msgstr "Chat donde se creó el artefacto, cuando vino de uno."
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_thread.py:0
+#, python-format
 msgid "Chat with OdooClaw"
 msgstr "Chat con OdooClaw"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__check
+msgid "Check"
+msgstr "Comprobación"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__code
@@ -153,7 +289,41 @@ msgstr "Código"
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__tag_list
 msgid ""
 "Comma-separated tags to find the artifact later: customer, invoice, q3..."
-msgstr "Etiquetas separadas por comas para encontrar el artefacto después: cliente, factura, t3..."
+msgstr ""
+"Etiquetas separadas por comas para encontrar el artefacto después: cliente, "
+"factura, t3..."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__company_id
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+msgid "Company"
+msgstr "Compañía"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__company_id
+msgid "Company the artifact belongs to. Artifacts never cross companies."
+msgstr ""
+"Compañía a la que pertenece el artefacto. Los artefactos nunca cruzan "
+"compañías."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__company_id
+msgid ""
+"Company the mirror row belongs to. Fixed at synchronization: changing the "
+"active company does not move a task."
+msgstr ""
+"Compañía a la que pertenece la fila espejo. Fijada en la sincronización: "
+"cambiar la compañía activa no mueve una tarea."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__next_run_at
+msgid ""
+"Computed by the gateway. Between synchronizations it can be stale for a task"
+" that already fired."
+msgstr ""
+"Calculada por el gateway. Entre sincronizaciones puede quedar desactualizada"
+" en una tarea que ya se ejecutó."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_res_config_settings
@@ -165,7 +335,9 @@ msgstr "Ajustes de configuración"
 msgid ""
 "Consecutive turns without a useful answer before escalating. 0 disables "
 "automatic escalation."
-msgstr "Turnos consecutivos sin una respuesta útil antes de escalar. 0 desactiva el escalado automático."
+msgstr ""
+"Turnos consecutivos sin una respuesta útil antes de escalar. 0 desactiva el "
+"escalado automático."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_res_partner
@@ -183,6 +355,34 @@ msgid "Conversation"
 msgstr "Conversación"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Could not load OdooClaw sessions"
+msgstr "No se pudieron cargar las sesiones de OdooClaw"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "Could not reach the OdooClaw gateway (%s): %s"
+msgstr "No se pudo contactar el gateway de OdooClaw (%s): %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "Could not synchronize scheduled tasks with OdooClaw: %s"
+msgstr "No se pudieron sincronizar las tareas programadas con OdooClaw: %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Created"
+msgstr "Creado"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__create_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__create_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__create_uid
@@ -190,6 +390,7 @@ msgstr "Conversación"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__create_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__create_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__create_uid
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -201,15 +402,43 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__create_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__create_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__create_date
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__create_date
 msgid "Created on"
 msgstr "Creado el"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__every_value
+msgid ""
+"Creation input only: how many units between runs. The stored cadence comes "
+"from the gateway."
+msgstr ""
+"Solo entrada de alta: cuántas unidades entre ejecuciones. La cadencia "
+"guardada viene del gateway."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__every_unit
+msgid "Creation input only: the unit of 'Every'."
+msgstr "Solo entrada de alta: la unidad de «Cada»."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_expr
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__schedule_kind__expr
+msgid "Cron expression"
+msgstr "Expresión cron"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__stage_id
 msgid ""
 "Database id of the stage record. The stage model depends on the area: "
 "helpdesk.ticket.stage for helpdesk, crm.stage for crm."
-msgstr "Id de base de datos del registro de etapa. El modelo depende del área: helpdesk.ticket.stage para helpdesk, crm.stage para CRM."
+msgstr ""
+"Id de base de datos del registro de etapa. El modelo depende del área: "
+"helpdesk.ticket.stage para helpdesk, crm.stage para CRM."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__every_unit__days
+msgid "Days"
+msgstr "Días"
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_mail_odooclaw_pipeline
@@ -226,13 +455,26 @@ msgstr "Decisión"
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_res_config_settings__odooclaw_pipeline_escalate_user_id
 msgid ""
 "Default person who receives work the bot cannot finish: no answer, ambiguous"
-" request, or the customer asks for a human."
-msgstr "Persona por defecto que recibe el trabajo que el bot no puede terminar: sin respuesta, petición ambigua o cliente que pide una persona."
+" request, or the customer asks for a human. A pipeline that names its own "
+"wins over this default."
+msgstr ""
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_mail_odooclaw_audience
 msgid "Define who is offered assistance"
 msgstr "Define a quién se ofrece ayuda"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Delete"
+msgstr "Eliminar"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Delete this task? The gateway job is removed too."
+msgstr "¿Eliminar esta tarea? El trabajo del gateway también se eliminará."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__display_name
@@ -242,6 +484,7 @@ msgstr "Define a quién se ofrece ayuda"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__display_name
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__display_name
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__display_name
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__display_name
 msgid "Display Name"
 msgstr "Nombre mostrado"
 
@@ -250,12 +493,17 @@ msgstr "Nombre mostrado"
 msgid ""
 "Display name of the record at the time of the run, kept as a snapshot so the"
 " history survives a rename or a delete."
-msgstr "Nombre del registro en el momento del run, guardado como instantánea para que el historial sobreviva a un renombrado o borrado."
+msgstr ""
+"Nombre del registro en el momento del run, guardado como instantánea para "
+"que el historial sobreviva a un renombrado o borrado."
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__document
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__document
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_type__document
+#, python-format
 msgid "Document"
 msgstr "Documento"
 
@@ -281,17 +529,38 @@ msgstr "En borrador"
 msgid ""
 "Effective mode applied: the stage rule if there was one, otherwise the "
 "pipeline default."
-msgstr "Modo efectivo aplicado: la regla de etapa si la había, si no el modo por defecto del pipeline."
+msgstr ""
+"Modo efectivo aplicado: la regla de etapa si la había, si no el modo por "
+"defecto del pipeline."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_mail_thread
 msgid "Email Thread"
-msgstr "Hilo de correo"
+msgstr "Hilo de correo electrónico"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__enabled
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__enabled
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
 msgid "Enabled"
 msgstr "Activo"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__session_id
+msgid ""
+"Engine session the job belongs to, when it was born in one. Hidden by "
+"default: the section manages tasks per user, not per session."
+msgstr ""
+"Sesión del motor a la que pertenece el job, cuando nació en una. Oculta por "
+"defecto: la sección gestiona tareas por usuario, no por sesión."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__session_id
+msgid ""
+"Engine session this artifact belongs to. The session lives in the gateway, "
+"not here, so this is a reference and not a link: Odoo neither creates nor "
+"closes sessions."
+msgstr ""
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__error
@@ -325,6 +594,38 @@ msgid "Escalation user"
 msgstr "Usuario de escalado"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__every_value
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__schedule_kind__every
+msgid "Every"
+msgstr "Cada"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "Every %s h"
+msgstr "Cada %s h"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "Every %s min"
+msgstr "Cada %s min"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "Every %s s"
+msgstr "Cada %s s"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_every_ms
+msgid "Every (ms)"
+msgstr "Cada (ms)"
+
+#. module: mail_bot_odooclaw
 #: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_mail_odooclaw_pipeline_run
 msgid "Every decision the pipeline takes is recorded here with its reason."
 msgstr "Cada decisión del pipeline queda registrada aquí con su motivo."
@@ -335,7 +636,10 @@ msgid ""
 "Example: always answer in the customer's language, never quote delivery "
 "dates or prices, ask for the order number before answering anything about an"
 " order, escalate if the customer asks for a refund."
-msgstr "Ejemplo: responde siempre en el idioma del cliente, nunca des fechas de entrega ni precios, pide el número de pedido antes de responder nada sobre un pedido, y escala si el cliente pide un reembolso."
+msgstr ""
+"Ejemplo: responde siempre en el idioma del cliente, nunca des fechas de "
+"entrega ni precios, pide el número de pedido antes de responder nada sobre "
+"un pedido, y escala si el cliente pide un reembolso."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__excluded_group_ids
@@ -343,16 +647,36 @@ msgid "Exclude these groups"
 msgstr "Excluir a estos grupos"
 
 #. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Expire"
+msgstr "Caducar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__expired
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Expired"
+msgstr "Caducado"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__expiry
 msgid "Expiry"
 msgstr "Caducidad"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "Expression: %s"
+msgstr "Expresión: %s"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__instructions
 msgid ""
 "Extra rules for this stage only. They are added after the area's "
 "instructions, so a stage can refine them without repeating them."
-msgstr "Reglas extra solo para esta etapa. Se añaden después de las del área, así una etapa puede precisarlas sin repetirlas."
+msgstr ""
+"Reglas extra solo para esta etapa. Se añaden después de las del área, así "
+"una etapa puede precisarlas sin repetirlas."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__mail_odooclaw_pipeline_run__state__failed
@@ -365,11 +689,28 @@ msgid "Failure detail when the run ended in error."
 msgstr "Detalle del fallo cuando el run terminó en error."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_at
+msgid "For one-time tasks: when they fire (gateway time)."
+msgstr "Para tareas de una sola vez: cuándo se disparan (hora del gateway)."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "From a change"
+msgstr "De un cambio"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "From the gateway"
+msgstr "Del gateway"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_area__area
 msgid ""
 "Functional area key shared with the knowledge base: accounting, sales, "
 "purchases, inventory, hr..."
-msgstr "Clave del área funcional compartida con la base de conocimiento: contabilidad, ventas, compras, inventario, rrhh..."
+msgstr ""
+"Clave del área funcional compartida con la base de conocimiento: "
+"contabilidad, ventas, compras, inventario, rrhh..."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_mail__odooclaw_area
@@ -378,15 +719,24 @@ msgid "Functional area the suggestion belongs to."
 msgstr "Área funcional a la que pertenece la sugerencia."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__gateway_id
+msgid "Gateway ID"
+msgstr "ID del gateway"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_res_config_settings__odooclaw_pipeline_enabled
 msgid ""
 "Global switch for the operational pipeline. When a customer writes on a "
 "record of an area with a pipeline, the bot may observe, draft or answer "
 "according to that pipeline."
-msgstr "Interruptor global del pipeline operativo. Cuando un cliente escribe en un registro de un área con pipeline, el bot puede observar, redactar o responder según ese pipeline."
+msgstr ""
+"Interruptor global del pipeline operativo. Cuando un cliente escribe en un "
+"registro de un área con pipeline, el bot puede observar, redactar o "
+"responder según ese pipeline."
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
 msgid "Group by"
 msgstr "Agrupar por"
 
@@ -394,6 +744,11 @@ msgstr "Agrupar por"
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__run_ids
 msgid "History of what the pipeline did and why."
 msgstr "Historial de lo que hizo el pipeline y por qué."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__every_unit__hours
+msgid "Hours"
+msgstr "Horas"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__run_count
@@ -407,7 +762,10 @@ msgid ""
 "                                person would follow: tone, what to ask, what never to\n"
 "                                promise, when to hand over. The stage rules below can\n"
 "                                add to this text without repeating it."
-msgstr "Cómo debe actuar el bot en esta área. Escrito como reglas que seguiría una persona: tono, qué preguntar, qué no prometer nunca, cuándo entregar el caso. Las reglas de etapa de abajo pueden añadir a este texto sin repetirlo."
+msgstr ""
+"Cómo debe actuar el bot en esta área. Escrito como reglas que seguiría una "
+"persona: tono, qué preguntar, qué no prometer nunca, cuándo entregar el "
+"caso. Las reglas de etapa de abajo pueden añadir a este texto sin repetirlo."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__instructions
@@ -415,7 +773,10 @@ msgid ""
 "How the bot must act in this area: tone, what to ask, what never to promise,"
 " when to escalate. Written as rules a person would follow, short and "
 "concrete. Stage rules can add to it."
-msgstr "Cómo debe actuar el bot en esta área: tono, qué preguntar, qué no prometer nunca, cuándo escalar. Escrito como reglas cortas y concretas que seguiría una persona. Las reglas de etapa pueden añadir a este texto."
+msgstr ""
+"Cómo debe actuar el bot en esta área: tono, qué preguntar, qué no prometer "
+"nunca, cuándo escalar. Escrito como reglas cortas y concretas que seguiría "
+"una persona. Las reglas de etapa pueden añadir a este texto."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__id
@@ -425,8 +786,18 @@ msgstr "Cómo debe actuar el bot en esta área: tono, qué preguntar, qué no pr
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__id
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__id
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__id
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__id
 msgid "ID"
 msgstr "ID"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__gateway_id
+msgid ""
+"Id of the job in the gateway. The mirror is keyed by it; the gateway stays "
+"the source of truth."
+msgstr ""
+"Id del job en el gateway. El espejo se indexa por él; el gateway sigue "
+"siendo la fuente de verdad."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__res_id
@@ -454,6 +825,7 @@ msgstr "Instrucciones"
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_audience.py:0
+#, python-format
 msgid "Internal users of DU"
 msgstr "Usuarios internos de DU"
 
@@ -463,20 +835,33 @@ msgid "Internal users only"
 msgstr "Solo usuarios internos"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__proof
+msgid ""
+"JSON evidence of what was applied (module, version, and rows when the ledger"
+" records them). This module stores it and passes it on; it does not "
+"interpret it."
+msgstr ""
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_area__signal_definition
 msgid ""
 "JSON object mapping a signal key to the count expression used to build the "
 "counters, e.g. {\"my_signal\": {\"model\": \"res.partner\", \"domain\": "
 "[[\"active\", \"=\", True]]}}. See the mail_bot_odooclaw_account module for "
 "real working examples."
-msgstr "Objeto JSON que asigna una clave de señal a la expresión de recuento usada para construir los contadores, por ejemplo {\"mi_senal\": {\"model\": \"res.partner\", ...}}."
+msgstr ""
+"Objeto JSON que asigna una clave de señal a la expresión de recuento usada "
+"para construir los contadores, por ejemplo {\"mi_senal\": {\"model\": "
+"\"res.partner\", ...}}."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__artifact_type
 msgid ""
 "Kind of artifact. Used to group and filter; it does not change how the "
 "content is stored."
-msgstr "Tipo de artefacto. Se usa para agrupar y filtrar; no cambia cómo se guarda el contenido."
+msgstr ""
+"Tipo de artefacto. Se usa para agrupar y filtrar; no cambia cómo se guarda "
+"el contenido."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__write_uid
@@ -486,6 +871,7 @@ msgstr "Tipo de artefacto. Se usa para agrupar y filtrar; no cambia cómo se gua
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__write_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__write_uid
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__write_uid
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__write_uid
 msgid "Last Updated by"
 msgstr "Actualizado por"
 
@@ -497,8 +883,26 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__write_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__write_date
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__write_date
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__write_date
 msgid "Last Updated on"
 msgstr "Actualizado el"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Last message"
+msgstr "Último mensaje"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__last_run_at
+msgid "Last run"
+msgstr "Última ejecución"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__last_status
+msgid "Last status"
+msgstr "Último estado"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__mode
@@ -506,16 +910,24 @@ msgid "Leave empty to inherit the pipeline's mode."
 msgstr "Déjalo vacío para heredar el modo del pipeline."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
+msgid "Ledger change this artifact came from, when it did."
+msgstr ""
+"Cambio del registro del que nació este artefacto, cuando nació de uno."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_mail_message
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__message_id
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__message_id
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__message_id
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__message
 msgid "Message"
 msgstr "Mensaje"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_thread.py:0
+#, python-format
 msgid "Message from %(author)s received; mode %(mode)s."
 msgstr "Mensaje de %(author)s recibido; modo %(mode)s."
 
@@ -528,6 +940,11 @@ msgstr "Mensaje que disparó el run, cuando fue una respuesta del cliente."
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__message_id
 msgid "Message the artifact replies to, when it came from one."
 msgstr "Mensaje al que responde el artefacto, cuando vino de uno."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__every_unit__minutes
+msgid "Minutes"
+msgstr "Minutos"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__mode
@@ -565,23 +982,66 @@ msgid "My artifacts"
 msgstr "Mis artefactos"
 
 #. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+msgid "My tasks"
+msgstr "Mis tareas"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__name
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__name
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__name
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__name
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__name
 msgid "Name"
 msgstr "Nombre"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_pipeline.py:0
+#, python-format
 msgid "New pipeline"
 msgstr "Nuevo pipeline"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__next_run_at
+msgid "Next run"
+msgstr "Próxima ejecución"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "No artifacts in this session"
+msgstr "No hay artefactos en esta sesión"
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_mail_odooclaw_pipeline_run
 msgid "No run yet"
 msgstr "Todavía sin runs"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
+msgid "No scheduled tasks yet"
+msgstr "Todavía no hay tareas programadas"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "No sessions"
+msgstr "Sin sesiones"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "No transcript"
+msgstr "Sin transcripción"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Note"
+msgstr "Nota"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_audience__note
@@ -607,7 +1067,10 @@ msgid "Observed"
 msgstr "Observado"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.res_config_settings_view_form
+#, python-format
 msgid "OdooClaw"
 msgstr "OdooClaw"
 
@@ -662,10 +1125,43 @@ msgid "OdooClaw Reply Token"
 msgstr "Token de respuesta de OdooClaw"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model,name:mail_bot_odooclaw.model_odooclaw_cron_job
+msgid "OdooClaw Scheduled Job"
+msgstr "Tarea programada de OdooClaw"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_mail__odooclaw_area
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_message__odooclaw_area
 msgid "OdooClaw area"
 msgstr "Área de OdooClaw"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "OdooClaw could not delete the task: %s"
+msgstr "OdooClaw no pudo eliminar la tarea: %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "OdooClaw could not update the task: %s"
+msgstr "OdooClaw no pudo actualizar la tarea: %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "OdooClaw did not create the task: %s"
+msgstr "OdooClaw no creó la tarea: %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "OdooClaw did not create the task: no job in the answer."
+msgstr "OdooClaw no creó la tarea: la respuesta no trae ningún job."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_mail__odooclaw_playbook_id
@@ -679,15 +1175,43 @@ msgid "OdooClaw proactive audience"
 msgstr "Audiencia proactiva de OdooClaw"
 
 #. module: mail_bot_odooclaw
+#: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_archive_expired_artifacts_ir_actions_server
+msgid "OdooClaw: Archive expired artifacts"
+msgstr "OdooClaw: Archivar artefactos caducados"
+
+#. module: mail_bot_odooclaw
 #: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_cleanup_reply_tokens_ir_actions_server
 msgid "OdooClaw: Clean up expired reply tokens"
 msgstr "OdooClaw: limpiar tokens de respuesta caducados"
 
 #. module: mail_bot_odooclaw
+#: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_requeue_pipeline_runs_ir_actions_server
+msgid "OdooClaw: Re-send pipeline runs the engine lost"
+msgstr "OdooClaw: Reenviar ejecuciones de pipeline perdidas por el motor"
+
+#. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_pipeline.py:0
+#, python-format
 msgid "OdooClaw: needs a person"
 msgstr "OdooClaw: necesita una persona"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_cron_job__schedule_kind__at
+msgid "Once"
+msgstr "Una vez"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_at
+msgid "Once at"
+msgstr "Ejecución única"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "Once: %s"
+msgstr "Una vez: %s"
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_mail_odooclaw_pipeline
@@ -695,18 +1219,36 @@ msgid ""
 "One pipeline per area. The mode says whether the bot observes,\n"
 "                drafts for a person or answers directly; stage rules refine it\n"
 "                without touching the default."
-msgstr "Un pipeline por área. El modo dice si el bot observa, redacta para una persona o responde directamente; las reglas de etapa lo afinan sin tocar el modo por defecto."
+msgstr ""
+"Un pipeline por área. El modo dice si el bot observa, redacta para una "
+"persona o responde directamente; las reglas de etapa lo afinan sin tocar el "
+"modo por defecto."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.constraint,message:mail_bot_odooclaw.constraint_mail_odooclaw_pipeline_area_unique
 msgid "One pipeline per area. Use the stage rules for finer behaviour."
-msgstr "Un pipeline por área. Usa las reglas de etapa para afinar el comportamiento."
+msgstr ""
+"Un pipeline por área. Usa las reglas de etapa para afinar el comportamiento."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+#, python-format
+msgid "Only a proposed artifact can be rejected; this one is %s."
+msgstr "Solo un artefacto propuesto puede rechazarse; este está %s."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__enabled
+msgid "Only the Pause/Resume actions change this, through the gateway."
+msgstr "Solo las acciones Pausar/Reanudar cambian esto, a través del gateway."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__template_id
 msgid ""
 "Optional template the agent starts from instead of composing from scratch."
-msgstr "Plantilla opcional de la que parte el agente en lugar de redactar desde cero."
+msgstr ""
+"Plantilla opcional de la que parte el agente en lugar de redactar desde "
+"cero."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_audience__company_ids
@@ -718,14 +1260,18 @@ msgstr "Opcional. Vacío = todas las compañías."
 msgid ""
 "Optional. The members of these groups never receive assistance, even when "
 "they meet every other condition."
-msgstr "Opcional. Los miembros de estos grupos nunca reciben asistencia, aunque cumplan todas las demás condiciones."
+msgstr ""
+"Opcional. Los miembros de estos grupos nunca reciben asistencia, aunque "
+"cumplan todas las demás condiciones."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_audience__group_ids
 msgid ""
 "Optional. When set, the audience is further restricted to the members of "
 "these groups. Empty = any internal user."
-msgstr "Opcional. Si se define, la audiencia se limita a los miembros de estos grupos. Vacío = cualquier usuario interno."
+msgstr ""
+"Opcional. Si se define, la audiencia se limita a los miembros de estos "
+"grupos. Vacío = cualquier usuario interno."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_stage__sequence
@@ -738,27 +1284,60 @@ msgid "Other"
 msgstr "Otro"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__last_status
+msgid ""
+"Outcome of the last attempt: 'ok', 'error', or empty when it never ran."
+msgstr ""
+"Resultado del último intento: «ok», «error», o vacío cuando nunca se "
+"ejecutó."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__user_id
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
 msgid "Owner"
 msgstr "Propietario"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__user_id
+msgid "Owner of the task. Only they and administrators see it."
+msgstr "Propietario de la tarea. Solo ellos y los administradores lo ven."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Pause"
+msgstr "Pausar"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Pause the task: the gateway stops scheduling it."
+msgstr "Pausa la tarea: el gateway deja de programarla."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+msgid "Paused"
+msgstr "En pausa"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__stage_rule_ids
 msgid "Per-stage overrides. A stage with no rule uses the area default."
-msgstr "Excepciones por etapa. Una etapa sin regla usa el modo por defecto del área."
+msgstr ""
+"Excepciones por etapa. Una etapa sin regla usa el modo por defecto del área."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__user_id
 msgid "Person the artifact belongs to. Only they and administrators see it."
-msgstr "Persona a la que pertenece el artefacto. Solo ella y administración lo ven."
+msgstr ""
+"Persona a la que pertenece el artefacto. Solo ella y administración lo ven."
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.res_config_settings_view_form
 msgid ""
 "Person who receives the work the bot cannot finish: no answer, an ambiguous "
 "request, or the customer asking for a human."
-msgstr "Persona que recibe el trabajo que el bot no puede terminar: sin respuesta, petición ambigua o cliente que pide una persona."
+msgstr ""
+"Persona que recibe el trabajo que el bot no puede terminar: sin respuesta, "
+"petición ambigua o cliente que pide una persona."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__pipeline_id
@@ -810,9 +1389,65 @@ msgid "Process incoming messages"
 msgstr "Procesar mensajes entrantes"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__proof
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Proof"
+msgstr "Prueba"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__proposed
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Proposed"
+msgstr "Propuesto"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__change
+msgid "Proposed change"
+msgstr "Cambio propuesto"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__mail_odooclaw_pipeline_run__state__queued
 msgid "Queued"
 msgstr "En cola"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__cadence
+msgid ""
+"Readable cadence, exactly as the gateway's schedule describes it. Odoo never"
+" recalculates it."
+msgstr ""
+"Cadencia legible, exactamente como la describe la programación del gateway. "
+"Odoo nunca la recalcula."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__document
+msgid ""
+"Record the session was working on, when there is one (for example "
+"sale.order_21)."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
+msgid "Reject"
+msgstr "Rechazar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__rejected
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Rejected"
+msgstr "Rechazado"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_cron_job
+msgid ""
+"Reminders and recurring messages created by you or by the bot\n"
+"                in a conversation land here. Create one with New: the gateway\n"
+"                schedules it and posts the message to your private chat when\n"
+"                it fires."
+msgstr ""
+"Los recordatorios y mensajes recurrentes que creas tú o el bot en una "
+"conversación aparecen aquí. Crea uno con Nuevo: el gateway lo programará y "
+"publicará el mensaje en tu chat privado cuando se dispare."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__res_id
@@ -836,6 +1471,23 @@ msgid "Restrict to these groups"
 msgstr "Limitar a estos grupos"
 
 #. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Resume"
+msgstr "Reanudar"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Resume the task: the gateway computes its next run."
+msgstr "Reanuda la tarea: el gateway calcula su próxima ejecución."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__artifact_role
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+msgid "Role"
+msgstr "Rol"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__run_ids
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_mail_odooclaw_pipeline_run_form
 msgid "Run"
@@ -853,6 +1505,41 @@ msgid "Runs"
 msgstr "Runs"
 
 #. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Scheduled Task"
+msgstr "Tarea programada"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#: model:ir.actions.act_window,name:mail_bot_odooclaw.action_odooclaw_cron_job
+#: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_cron_job
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+#, python-format
+msgid "Scheduled Tasks"
+msgstr "Tareas programadas"
+
+#. module: mail_bot_odooclaw
+#: model:ir.actions.server,name:mail_bot_odooclaw.action_odooclaw_cron_job_sync_open
+msgid "Scheduled Tasks: synchronize and open"
+msgstr "Tareas programadas: sincronizar y abrir"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Search"
+msgstr "Buscar"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Search subject, document or last message..."
+msgstr "Buscar asunto, documento o último mensaje..."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__plain_text
 msgid "Searchable text version of the content, kept in sync automatically."
 msgstr "Versión en texto plano para buscar, sincronizada automáticamente."
@@ -862,7 +1549,9 @@ msgstr "Versión en texto plano para buscar, sincronizada automáticamente."
 msgid ""
 "Send the work to the pipeline's escalation user when the record is in this "
 "stage, whatever the mode says."
-msgstr "Manda el trabajo al usuario de escalado del pipeline cuando el registro está en esta etapa, diga lo que diga el modo."
+msgstr ""
+"Manda el trabajo al usuario de escalado del pipeline cuando el registro está"
+" en esta etapa, diga lo que diga el modo."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__mail_odooclaw_pipeline_run__state__sent
@@ -876,12 +1565,47 @@ msgid "Sequence"
 msgstr "Secuencia"
 
 #. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__session_id
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+#, python-format
+msgid "Session"
+msgstr "Sesión"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Session not available"
+msgstr "Sesión no disponible"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#: model:ir.actions.act_url,name:mail_bot_odooclaw.action_odooclaw_sessions
+#: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_sessions
+#, python-format
+msgid "Sessions"
+msgstr "Sesiones"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Sessions appear here as soon as the assistant starts one."
+msgstr "Las sesiones aparecerán aquí en cuanto el asistente empiece una."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_mail__odooclaw_proactive
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_message__odooclaw_proactive
 msgid ""
 "Set when this message was an unsolicited suggestion from OdooClaw, not a "
 "reply to a user message."
-msgstr "Se marca cuando este mensaje fue una sugerencia no solicitada de OdooClaw, no una respuesta a un mensaje del usuario."
+msgstr ""
+"Se marca cuando este mensaje fue una sugerencia no solicitada de OdooClaw, "
+"no una respuesta a un mensaje del usuario."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__name
@@ -892,6 +1616,13 @@ msgstr "Se muestra en los listados. Viene del área a la que pertenece."
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__signal_definition
 msgid "Signal Definition"
 msgstr "Definición de señal"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Skills proposed"
+msgstr "Skills propuestas"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__mail_odooclaw_pipeline_run__state__skipped
@@ -929,7 +1660,10 @@ msgstr "ID de la etapa en el momento del run."
 msgid ""
 "Stage name as the administrator sees it. Informative: matching uses the id, "
 "never the name, because names repeat across teams."
-msgstr "Nombre de la etapa tal como lo ve el administrador. Informativo: el emparejamiento usa el id, nunca el nombre, porque los nombres se repiten entre equipos."
+msgstr ""
+"Nombre de la etapa tal como lo ve el administrador. Informativo: el "
+"emparejamiento usa el id, nunca el nombre, porque los nombres se repiten "
+"entre equipos."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__stage_name
@@ -945,16 +1679,42 @@ msgstr "Etapas"
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__state
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
+#, python-format
 msgid "State"
 msgstr "Estado"
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
+msgid "State changed at"
+msgstr "Estado cambiado el"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Subject"
+msgstr "Asunto"
+
+#. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_thread.py:0
+#, python-format
 msgid ""
 "Sugerencias activadas. Te avisaré cuando vea algo útil en la pantalla en la "
 "que estés."
 msgstr "Sugerencias activadas. Te avisaré cuando vea algo útil en la pantalla en la que estés."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_list
+msgid "Synchronize"
+msgstr "Sincronizar"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__synced_date
+msgid "Synchronized"
+msgstr "Sincronizada"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model,name:mail_bot_odooclaw.model_ir_config_parameter
@@ -975,6 +1735,11 @@ msgstr "Tablas"
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__tag_list
 msgid "Tags"
 msgstr "Etiquetas"
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid "Task"
+msgstr "Tarea"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__model_name
@@ -1004,7 +1769,17 @@ msgstr "Plantilla para esta etapa. Sustituye a la del pipeline."
 
 #. module: mail_bot_odooclaw
 #. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid ""
+"The OdooClaw gateway did not answer. Check its URL and the webhook token in "
+"Settings, then reload."
+msgstr "El gateway de OdooClaw no respondió. Revisa su URL y el token del webhook en Ajustes y vuelve a cargar la página."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_area.py:0
+#, python-format
 msgid "The area key must be lowercase and without spaces: %s"
 msgstr "La clave del área debe ir en minúsculas y sin espacios: %s"
 
@@ -1013,42 +1788,100 @@ msgstr "La clave del área debe ir en minúsculas y sin espacios: %s"
 msgid ""
 "The artifact itself, as HTML. Sanitized on write: an artifact is data, never"
 " code that runs."
-msgstr "El artefacto en sí, como HTML. Se sanea al escribir: un artefacto es un dato, nunca código que se ejecuta."
+msgstr ""
+"El artefacto en sí, como HTML. Se sanea al escribir: un artefacto es un "
+"dato, nunca código que se ejecuta."
+
+#. module: mail_bot_odooclaw
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_form
+msgid ""
+"The gateway computes schedules and next runs; this screen is a\n"
+"                            mirror, refreshed when the menu opens, when you press Synchronize,\n"
+"                            and after every action. Between synchronizations a task that\n"
+"                            already fired may still show its old next run."
+msgstr ""
+"El gateway calcula las programaciones y las próximas ejecuciones; esta "
+"pantalla es un espejo que se refresca al abrir el menú, al pulsar "
+"Sincronizar y después de cada acción. Entre sincronizaciones, una tarea que "
+"ya se ejecutó puede seguir mostrando su antigua próxima ejecución."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid ""
+"The gateway rejected the credentials (401). Check odooclaw.webhook_token on "
+"both sides."
+msgstr ""
+"El gateway rechazó las credenciales (401). Comprueba odooclaw.webhook_token "
+"en ambos lados."
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_pipeline.py:0
+#, python-format
 msgid ""
 "The knowledge base is on for %(area)s but the module "
 "mail_bot_odooclaw_knowledge is not installed. Install it or uncheck 'Use the"
 " knowledge base'."
-msgstr "La base de conocimiento está activada para %(area)s, pero el módulo mail_bot_odooclaw_knowledge no está instalado. Instálalo o desmarca «Usar la base de conocimiento»."
+msgstr ""
+"La base de conocimiento está activada para %(area)s, pero el módulo "
+"mail_bot_odooclaw_knowledge no está instalado. Instálalo o desmarca «Usar la"
+" base de conocimiento»."
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/res_config_settings.py:0
+#, python-format
 msgid ""
 "The pipeline is on for %(areas)s but %(modules)s is not installed. Install "
 "it or disable those areas first."
-msgstr "El pipeline está activo para %(areas)s pero %(modules)s no está instalado. Instálalo o desactiva esas áreas primero."
+msgstr ""
+"El pipeline está activo para %(areas)s pero %(modules)s no está instalado. "
+"Instálalo o desactiva esas áreas primero."
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
-msgid "The proof of an applied change is evidence: it cannot be rewritten or erased."
-msgstr "La prueba de un cambio aplicado es evidencia: no se puede reescribir ni borrar."
+#, python-format
+msgid ""
+"The proof of an applied change is evidence: it cannot be rewritten or "
+"erased."
+msgstr ""
+"La prueba de un cambio aplicado es evidencia: no se puede reescribir ni "
+"borrar."
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_pipeline.py:0
+#, python-format
 msgid "The record id must be positive, got %(value)s."
 msgstr "El id del registro debe ser positivo, se recibió %(value)s."
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_pipeline.py:0
+#, python-format
 msgid "The stage ID must be a positive database id, got %(value)s."
-msgstr "El ID de la etapa debe ser un id de base de datos positivo, se recibió %(value)s."
+msgstr ""
+"El ID de la etapa debe ser un id de base de datos positivo, se recibió "
+"%(value)s."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid ""
+"These tasks no longer exist in OdooClaw and were removed from the list: %s"
+msgstr ""
+"Estas tareas ya no existen en OdooClaw y se han eliminado de la lista: %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "This session does not exist, or you do not have access to it."
+msgstr "Esta sesión no existe, o no tienes acceso a ella."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.constraint,message:mail_bot_odooclaw.constraint_mail_odooclaw_pipeline_stage_pipeline_stage_unique
@@ -1056,9 +1889,21 @@ msgid "This stage already has a rule in this pipeline."
 msgstr "Esta etapa ya tiene una regla en este pipeline."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__schedule_tz
+msgid "Timezone"
+msgstr "Zona horaria"
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__token
 msgid "Token"
 msgstr "Token"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Transcript"
+msgstr "Transcripción"
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
@@ -1082,9 +1927,29 @@ msgstr "Desmarca para conservar la configuración sin aplicarla."
 
 #. module: mail_bot_odooclaw
 #. odoo-python
+#: code:addons/mail_bot_odooclaw/models/mail_thread.py:0
+#, python-format
+msgid "Understood. I have not turned suggestions on."
+msgstr "Entendido. No he activado las sugerencias."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__every_unit
+msgid "Unit"
+msgstr "Unidad"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
 #: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
+#, python-format
 msgid "Untitled artifact"
 msgstr "Artefacto sin título"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#, python-format
+msgid "Updated"
+msgstr "Actualizado"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_pipeline__use_knowledge
@@ -1099,9 +1964,18 @@ msgstr "Usado"
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
+#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
 #: model:ir.model,name:mail_bot_odooclaw.model_res_users
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_cron_job__user_id
+#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_cron_job_search
+#, python-format
 msgid "User"
 msgstr "Usuario"
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__uses
+msgid "Uses"
+msgstr "Usos"
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_area__view_ids
@@ -1111,7 +1985,9 @@ msgstr "Vistas"
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_area__view_ids
 msgid "Views that belong to this area. Optional: the model is usually enough."
-msgstr "Vistas que pertenecen a esta área. Opcional: normalmente basta con el modelo."
+msgstr ""
+"Vistas que pertenecen a esta área. Opcional: normalmente basta con el "
+"modelo."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__name
@@ -1119,11 +1995,26 @@ msgid "What the artifact is, in the words of whoever asked for it."
 msgstr "Qué es el artefacto, en palabras de quien lo pidió."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__artifact_role
+msgid ""
+"What the artifact means in the flow: a document, a change still to be "
+"approved, a check that ran, or the proof of what was applied. Independent of"
+" the artifact type."
+msgstr ""
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__message
+msgid "What the bot posts when the task fires."
+msgstr "Lo que el bot publica cuando la tarea se dispara."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__attachment_text
 msgid ""
 "What the multimodal model read from the images and voice notes of the "
 "message: text for a person to check, not a customer field."
-msgstr "Lo que el modelo multimodal leyó de las imágenes y notas de voz del mensaje: texto para que una persona lo compruebe, no un campo para el cliente."
+msgstr ""
+"Lo que el modelo multimodal leyó de las imágenes y notas de voz del mensaje:"
+" texto para que una persona lo compruebe, no un campo para el cliente."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__state
@@ -1131,17 +2022,26 @@ msgid "What the run ended up doing."
 msgstr "Qué acabó haciendo el run."
 
 #. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__name
+msgid "What the task is called. Owned by the gateway: edit it there."
+msgstr "Nombre de la tarea. Propiedad del gateway: edítalo allí."
+
+#. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__mode
 msgid ""
 "What to do by default in this area. Stage rules can override it per stage."
-msgstr "Qué hacer por defecto en esta área. Las reglas de etapa pueden sustituirlo en cada etapa."
+msgstr ""
+"Qué hacer por defecto en esta área. Las reglas de etapa pueden sustituirlo "
+"en cada etapa."
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.res_config_settings_view_form
 msgid ""
 "When a customer writes on a record of an area with a pipeline, the bot "
 "processes it according to that pipeline."
-msgstr "Cuando un cliente escribe en un registro de un área con pipeline, el bot lo procesa según ese pipeline."
+msgstr ""
+"Cuando un cliente escribe en un registro de un área con pipeline, el bot lo "
+"procesa según ese pipeline."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__use_knowledge
@@ -1149,7 +2049,9 @@ msgid ""
 "When checked, the bot searches the knowledge document pages before answering"
 " and cites the page it used. Requires the mail_bot_odooclaw_knowledge "
 "module."
-msgstr "Si se marca, el bot busca en las páginas de conocimiento antes de responder y cita la página que usó. Requiere el módulo mail_bot_odooclaw_knowledge."
+msgstr ""
+"Si se marca, el bot busca en las páginas de conocimiento antes de responder "
+"y cita la página que usó. Requiere el módulo mail_bot_odooclaw_knowledge."
 
 #. module: mail_bot_odooclaw
 #: model_terms:ir.actions.act_window,help:mail_bot_odooclaw.action_odooclaw_artifact
@@ -1157,7 +2059,19 @@ msgid ""
 "When the assistant builds something in a chat (a summary, a table,\n"
 "                a snippet), ask it to keep it. It lands here: named, owned by you\n"
 "                and searchable."
-msgstr "Cuando el asistente construye algo en un chat (un resumen, una tabla, un fragmento), pídele que lo guarde. Aparece aquí: con nombre, tuyo y buscable."
+msgstr ""
+"Cuando el asistente construye algo en un chat (un resumen, una tabla, un "
+"fragmento), pídele que lo guarde. Aparece aquí: con nombre, tuyo y buscable."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
+msgid "When the state last changed. The retention cron reads this."
+msgstr "Cuándo cambió el estado por última vez. Lo lee el cron de retención."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_cron_job__synced_date
+msgid "When this row last heard from the gateway."
+msgstr "Cuándo esta fila supo por última vez del gateway."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_area__enabled
@@ -1169,14 +2083,25 @@ msgstr "Si se desmarca, entrar en esta área nunca lanza una sugerencia."
 msgid ""
 "When unchecked, incoming messages in this area are never processed even if "
 "the global switch is on."
-msgstr "Si está desmarcado, los mensajes entrantes de esta área nunca se procesan aunque el interruptor global esté activo."
+msgstr ""
+"Si está desmarcado, los mensajes entrantes de esta área nunca se procesan "
+"aunque el interruptor global esté activo."
+
+#. module: mail_bot_odooclaw
+#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state
+msgid ""
+"Where the artifact stands. Set from the role when not given: a proposal "
+"waits for a decision, a document is already delivered."
+msgstr ""
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline__escalate_user_id
 msgid ""
 "Who receives the work when the pipeline escalates: the bot cannot answer, or"
 " the customer asked for a person."
-msgstr "Quién recibe el trabajo cuando el pipeline escala: el bot no puede responder o el cliente pidió una persona."
+msgstr ""
+"Quién recibe el trabajo cuando el pipeline escala: el bot no puede responder"
+" o el cliente pidió una persona."
 
 #. module: mail_bot_odooclaw
 #: model:ir.model.fields,help:mail_bot_odooclaw.field_mail_odooclaw_pipeline_run__decision
@@ -1193,363 +2118,83 @@ msgstr "Acciones de ventana que abren esta área."
 msgid ""
 "Without a configured audience nobody is offered assistance: a missing\n"
 "                configuration is never read as \"everyone\"."
-msgstr "Sin una audiencia configurada no se ofrece ayuda a nadie: la ausencia de\n                configuración nunca se interpreta como \"todos\"."
+msgstr ""
+"Sin una audiencia configurada no se ofrece ayuda a nadie: la ausencia de\n"
+"                configuración nunca se interpreta como \"todos\"."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
+#, python-format
+msgid "gateway error %s"
+msgstr "error del gateway %s"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_audience.py:0
+#, python-format
 msgid "it is the bot itself"
 msgstr "es el propio bot"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_audience.py:0
+#, python-format
 msgid "no audience is configured"
 msgstr "no hay una audiencia configurada"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/proactive.py:0
+#, python-format
 msgid "the proactive engine is not configured (odooclaw.proactive_url)"
 msgstr "el motor de proactividad no está configurado (odooclaw.proactive_url)"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/proactive.py:0
+#, python-format
 msgid "the proactive engine is not responding"
 msgstr "el motor de proactividad no responde"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/proactive.py:0
+#, python-format
 msgid "the proactive engine returned %s"
 msgstr "el motor de proactividad devolvió %s"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_audience.py:0
+#, python-format
 msgid "the user does not exist"
 msgstr "el usuario no existe"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_odooclaw_audience.py:0
+#, python-format
 msgid "the user falls outside the configured audience"
 msgstr "el usuario queda fuera de la audiencia configurada"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/proactive.py:0
+#, python-format
 msgid "there is no functional area for this screen"
 msgstr "no hay área funcional para esta pantalla"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/models/mail_thread.py:0
+#, python-format
 msgid "unknown"
 msgstr "desconocido"
 
 #. module: mail_bot_odooclaw
 #. odoo-python
 #: code:addons/mail_bot_odooclaw/controllers/proactive.py:0
+#, python-format
 msgid "unreadable response from the proactive engine"
 msgstr "respuesta ilegible del motor de proactividad"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/models/mail_thread.py:0
-msgid "Understood. I have not turned suggestions on."
-msgstr "Entendido. No he activado las sugerencias."
-
-#. module: mail_bot_odooclaw
-#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
-msgid "A proof is always applied; it cannot be %s."
-msgstr "Una prueba siempre está aplicada; no puede estar %s."
-
-#. module: mail_bot_odooclaw
-#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
-msgid "An artifact must belong to a company."
-msgstr "Un artefacto debe pertenecer a una compañía."
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__applied
-msgid "Applied"
-msgstr "Aplicado"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__proof
-msgid "Apply proof"
-msgstr "Prueba de apply"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
-msgid "Change"
-msgstr "Cambio"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__check
-msgid "Check"
-msgstr "Comprobación"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__company_id
-msgid "Company"
-msgstr "Compañía"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__company_id
-msgid "Company the artifact belongs to. Artifacts never cross companies."
-msgstr "Compañía a la que pertenece el artefacto. Los artefactos nunca cruzan compañías."
-
-#. module: mail_bot_odooclaw
-#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
-msgid "Expire"
-msgstr "Caducar"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__expired
-msgid "Expired"
-msgstr "Caducado"
-
-#. module: mail_bot_odooclaw
-#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_search
-msgid "From a change"
-msgstr "De un cambio"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__change_reference
-msgid "Ledger change this artifact came from, when it did."
-msgstr "Cambio del registro del que nació este artefacto, cuando nació de uno."
-
-#. module: mail_bot_odooclaw
-#: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_archive_expired_artifacts_ir_actions_server
-msgid "OdooClaw: Archive expired artifacts"
-msgstr "OdooClaw: Archivar artefactos caducados"
-
-#. module: mail_bot_odooclaw
-#: model:ir.actions.server,name:mail_bot_odooclaw.ir_cron_requeue_pipeline_runs_ir_actions_server
-msgid "OdooClaw: Re-send pipeline runs the engine lost"
-msgstr "OdooClaw: Reenviar ejecuciones de pipeline perdidas por el motor"
-
-#. module: mail_bot_odooclaw
-#: code:addons/mail_bot_odooclaw/models/odooclaw_artifact.py:0
-msgid "Only a proposed artifact can be rejected; this one is %s."
-msgstr "Solo un artefacto propuesto puede rechazarse; este está %s."
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__proof
-msgid "Proof"
-msgstr "Prueba"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__proposed
-msgid "Proposed"
-msgstr "Propuesto"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__artifact_role__change
-msgid "Proposed change"
-msgstr "Cambio propuesto"
-
-#. module: mail_bot_odooclaw
-#: model_terms:ir.ui.view,arch_db:mail_bot_odooclaw.view_odooclaw_artifact_form
-msgid "Reject"
-msgstr "Rechazar"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields.selection,name:mail_bot_odooclaw.selection__odooclaw_artifact__state__rejected
-msgid "Rejected"
-msgstr "Rechazado"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__artifact_role
-msgid "Role"
-msgstr "Rol"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__session_id
-msgid "Session"
-msgstr "Sesión"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
-msgid "State changed at"
-msgstr "Estado cambiado el"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,field_description:mail_bot_odooclaw.field_mail_odooclaw_reply_token__uses
-msgid "Uses"
-msgstr "Usos"
-
-#. module: mail_bot_odooclaw
-#: model:ir.model.fields,help:mail_bot_odooclaw.field_odooclaw_artifact__state_changed_at
-msgid "When the state last changed. The retention cron reads this."
-msgstr "Cuándo cambió el estado por última vez. Lo lee el cron de retención."
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-#: model:ir.actions.act_url,name:mail_bot_odooclaw.action_odooclaw_sessions
-#: model:ir.ui.menu,name:mail_bot_odooclaw.menu_odooclaw_sessions
-msgid "Sessions"
-msgstr "Sesiones"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Subject"
-msgstr "Asunto"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Channel"
-msgstr "Canal"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Last message"
-msgstr "Último mensaje"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Updated"
-msgstr "Actualizado"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Created"
-msgstr "Creado"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Search"
-msgstr "Buscar"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Search subject, document or last message..."
-msgstr "Buscar asunto, documento o último mensaje..."
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "All channels"
-msgstr "Todos los canales"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "All states"
-msgstr "Todos los estados"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Could not load OdooClaw sessions"
-msgstr "No se pudieron cargar las sesiones de OdooClaw"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "The OdooClaw gateway did not answer. Check its URL and the webhook token in Settings, then reload."
-msgstr "El gateway de OdooClaw no respondió. Revisa su URL y el token del webhook en Ajustes y vuelve a cargar la página."
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "No sessions"
-msgstr "Sin sesiones"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Sessions appear here as soon as the assistant starts one."
-msgstr "Las sesiones aparecerán aquí en cuanto el asistente empiece una."
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Transcript"
-msgstr "Transcripción"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "No transcript"
-msgstr "Sin transcripción"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Assistant"
-msgstr "Asistente"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Artifacts of this session"
-msgstr "Artefactos de esta sesión"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "No artifacts in this session"
-msgstr "No hay artefactos en esta sesión"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Skills proposed"
-msgstr "Skills propuestas"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Changes applied"
-msgstr "Cambios aplicados"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Back to sessions"
-msgstr "Volver a las sesiones"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "Session not available"
-msgstr "Sesión no disponible"
-
-#. module: mail_bot_odooclaw
-#. odoo-python
-#: code:addons/mail_bot_odooclaw/controllers/sessions.py:0
-msgid "This session does not exist, or you do not have access to it."
-msgstr "Esta sesión no existe, o no tienes acceso a ella."
-
-#. module: mail_bot_odooclaw
-#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_list
-msgid "OdooClaw Sessions"
-msgstr "Sesiones de OdooClaw"
-
-#. module: mail_bot_odooclaw
-#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_detail
-msgid "OdooClaw Session"
-msgstr "Sesión de OdooClaw"
-
-#. module: mail_bot_odooclaw
-#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_error
-msgid "OdooClaw Sessions Error"
-msgstr "Error de sesiones de OdooClaw"
-
-#. module: mail_bot_odooclaw
-#: model:ir.ui.view,name:mail_bot_odooclaw.sessions_denied
-msgid "OdooClaw Session Not Available"
-msgstr "Sesión de OdooClaw no disponible"
