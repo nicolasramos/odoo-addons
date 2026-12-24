@@ -12,5 +12,11 @@
          access_odooclaw_artifact_system (unrestricted). The company isolation
          rule of 18.0 is the groupless restriction row
          access_odooclaw_artifact_company, AND-ed over every user: an
-         administrator sees the artifacts of their companies and no others. -->
+         administrator sees the artifacts of their companies and no others.
+         The three cron-job rules of 18.0 (own only, all for administrators,
+         global company isolation — NRA-6603) map the same way onto
+         security/ir.access.csv: access_odooclaw_cron_job_user (own domain,
+         full 'crud' — unlike an artifact a user may delete their own task),
+         access_odooclaw_cron_job_system (unrestricted) and the groupless
+         restriction access_odooclaw_cron_job_company. -->
 </odoo>
