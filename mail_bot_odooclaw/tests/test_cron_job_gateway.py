@@ -361,3 +361,25 @@ class TestCronJobGateway(TransactionCase):
         self.assertEqual(len(rows_b), 0)
         rows_a = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
         self.assertEqual(len(rows_a), 2)
+
+    def test_list_read_syncs_before_returning_rows(self):
+        # NRA-6781 C7: the list view fetches its rows through
+        # ``web_search_read`` — direct URL, F5, filter, page turn, return
+        # from a row button. Entering the list must sync the mirror first:
+        # the job seeded outside Odoo appears in the answer, and the
+        # gateway is asked exactly once for this read.
+        self._seed_gateway(self.user_a, count=1)
+        result = self.env["odooclaw.cron.job"].with_user(self.user_a).web_search_read(
+            [], specification={"id": [], "name": [], "gateway_id": []}
+        )
+        rows = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows.gateway_id, f"job-gw{self.user_a.id}-0")
+        self.assertEqual(result["length"], 1)
+        self.assertEqual(len(result["records"]), 1)
+        gets = [
+            entry
+            for entry in _GatewayHandler.requests_log
+            if entry["method"] == "GET"
+        ]
+        self.assertEqual(len(gets), 1)
