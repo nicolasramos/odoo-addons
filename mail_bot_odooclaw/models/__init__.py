@@ -11,3 +11,4 @@ from . import mail_odooclaw_pipeline
 from . import res_config_settings
 from . import odooclaw_artifact
 from . import odooclaw_cron_job
+from . import odooclaw_session
