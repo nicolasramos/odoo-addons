@@ -16,3 +16,6 @@ access_odooclaw_artifact_comp_rule,odooclaw.artifact multi-company,odooclaw.arti
 access_odooclaw_cron_job_system,odooclaw.cron.job system,odooclaw.cron.job,base.group_system,crud,
 access_odooclaw_cron_job_user,odooclaw.cron.job user,odooclaw.cron.job,base.group_user,crud,"[('user_id','=',user.id)]"
 access_odooclaw_cron_job_comp_rule,odooclaw.cron.job multi-company,odooclaw.cron.job,,crud,"[('company_id', 'in', company_ids)]"
+access_odooclaw_session_system,odooclaw.session system,odooclaw.session,base.group_system,r,
+access_odooclaw_session_user,odooclaw.session user,odooclaw.session,base.group_user,r,"[('user_id','=',user.id)]"
+access_odooclaw_session_comp_rule,odooclaw.session multi-company,odooclaw.session,,r,"[('company_id', 'in', company_ids)]"
