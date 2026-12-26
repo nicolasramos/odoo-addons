@@ -18,5 +18,11 @@
          security/ir.access.csv: access_odooclaw_cron_job_user (own domain,
          full 'crud' — unlike an artifact a user may delete their own task),
          access_odooclaw_cron_job_system (unrestricted) and the groupless
-         restriction access_odooclaw_cron_job_company. -->
+         restriction access_odooclaw_cron_job_company.
+         The sessions mirror of NRA-6780 maps the same way: three rows in
+         security/ir.access.csv — access_odooclaw_session_user (own domain),
+         access_odooclaw_session_system (unrestricted) and the groupless
+         restriction access_odooclaw_session_company. All three are
+         read-only ("r"): the mirror is never written from Odoo, the gateway
+         registry stays the source of truth. -->
 </odoo>
