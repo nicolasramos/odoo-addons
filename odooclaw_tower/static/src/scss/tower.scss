@@ -1,0 +1,34 @@
+.o_odooclaw_tower {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #14101a;
+}
+.o_odooclaw_tower_bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #1a1421;
+    color: #f2edf4;
+}
+.o_odooclaw_tower_title {
+    margin-right: auto;
+    font-weight: 700;
+}
+.o_odooclaw_tower_frame {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+    background: #14101a;
+}
+.o_odooclaw_tower_dialog {
+    height: 78vh;
+}
+.o_odooclaw_tower_systray {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    padding: 0 8px;
+}
