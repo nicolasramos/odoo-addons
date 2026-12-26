@@ -2219,6 +2219,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   }
  ]
 };</script>
+<script>window.__TOWER_CHAT__ = "";</script>
 <script>/* Torre OdooClaw v2: plantas por dominio, salas por estado, presencias por carga.
    Datos: window.__ESTADO. Escena procedural con Three r147. */
 (function () {
@@ -3527,6 +3528,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     const dest = salaMencionada(t);
     const verboMover = /\b(ve|vete|vamos|vayamos|sube|subo|ll[eé]vame|ir|mu[eé]strame|abre|pasa|quiero ver)\b/i.test(t);
     const mueve = dest && dest.id !== id && verboMover;
+    if (window.__TOWER_CHAT__ && !mueve) { preguntarGateway(t, id); return; }
     let resp;
     if (mueve) resp = 'Voy a ' + dest.nombre + '. Te espero allí.';
     else if (dest && dest.id !== id) resp = 'En ' + dest.nombre + ': ' + datosDeSala(dest);
@@ -3547,6 +3549,45 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
         if (chat.oficina === dest.id) pintarChat();
       }
     }, retraso);
+  }
+
+  function preguntarGateway(texto, id) {
+    const o = salas3D[id];
+    const typing = document.createElement('div');
+    typing.className = 'msg agente'; typing.innerHTML = '<span class="q">escribiendo\u2026</span>';
+    hilo.appendChild(typing); hilo.scrollTop = hilo.scrollHeight;
+    fetch(window.__TOWER_CHAT__ + '/ask', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texto: texto, sala: o && o.nombre ? o.nombre : '' }),
+    }).then((r) => r.json()).then((d) => {
+      if (!d || !d.canal) throw new Error((d && d.error) || 'sin canal');
+      let intentos = 0;
+      const mirar = () => {
+        fetch(window.__TOWER_CHAT__ + '/reply?canal=' + d.canal + '&despues=' + d.desde, { credentials: 'same-origin' })
+          .then((r) => r.json()).then((rep) => {
+            if (rep.mensajes && rep.mensajes.length) {
+              typing.remove();
+              rep.mensajes.forEach((m) => chat.historial[id].push({ de: 'agente', texto: m.texto, hora: hora() }));
+              if (chat.oficina === id) pintarChat();
+              return;
+            }
+            intentos += 1;
+            if (intentos > 80) {
+              typing.remove();
+              chat.historial[id].push({ de: 'agente', texto: 'El gateway no ha contestado a tiempo.', hora: hora() });
+              if (chat.oficina === id) pintarChat();
+              return;
+            }
+            setTimeout(mirar, 1500);
+          }).catch(() => { typing.remove(); });
+      };
+      setTimeout(mirar, 1200);
+    }).catch((e) => {
+      typing.remove();
+      chat.historial[id].push({ de: 'agente', texto: 'No he podido hablar con el gateway: ' + e.message, hora: hora() });
+      if (chat.oficina === id) pintarChat();
+    });
   }
 
   /* ---------- eventos ---------- */
@@ -3792,6 +3833,10 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   };
   window.__listo = true;
 
+  if (window.__TOWER_CHAT__) {
+    const pie = $('#pie');
+    if (pie) pie.textContent = 'Edificio de la demo real de Odoo: módulos instalados y contadores de mail.odooclaw.area. El chat va al gateway de OdooClaw; el guion del agente sigue siendo simulado.';
+  }
   iniciar();
   animar();
 })();
