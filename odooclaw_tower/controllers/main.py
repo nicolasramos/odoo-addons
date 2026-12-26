@@ -1,0 +1,112 @@
+# Copyright 2026 Nicolás Ramos
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+import json
+import pathlib
+
+from odoo import http
+from odoo.http import request
+from odoo.tools import html2plaintext
+
+TOWER_FILE = pathlib.Path(__file__).resolve().parent.parent / "static" / "tower" / "torre-odooclaw.html"
+MARKER = b'window.__TOWER_CHAT__ = "";'
+GATEWAY = b'window.__TOWER_CHAT__ = "/odooclaw/tower";'
+
+
+class OdooClawTower(http.Controller):
+    def _bot(self):
+        return request.env.ref("mail_bot_odooclaw.odooclaw_bot", raise_if_not_found=False)
+
+    def _chat_channel(self, user, bot):
+        Channel = request.env["discuss.channel"].with_user(user)
+        ch = Channel.search(
+            [
+                ("channel_type", "=", "chat"),
+                ("channel_member_ids.partner_id", "in", [user.partner_id.id]),
+                ("channel_member_ids.partner_id", "in", [bot.partner_id.id]),
+            ],
+            limit=1,
+        )
+        if not ch:
+            ch = Channel.create(
+                {
+                    "name": "Chat with OdooClaw",
+                    "channel_type": "chat",
+                    "channel_member_ids": [
+                        (0, 0, {"partner_id": user.partner_id.id}),
+                        (0, 0, {"partner_id": bot.partner_id.id}),
+                    ],
+                }
+            )
+        return ch
+
+    @http.route("/odooclaw/tower", type="http", auth="user", methods=["GET"], csrf=False)
+    def tower(self, **kwargs):
+        """Serve the one-file tower. Optional ir.config_parameter odooclaw.tower_url redirects elsewhere."""
+        target = request.env["ir.config_parameter"].sudo().get_param("odooclaw.tower_url")
+        if target:
+            return request.redirect(target, local=True)
+        data = TOWER_FILE.read_bytes()
+        if MARKER in data:
+            data = data.replace(MARKER, GATEWAY, 1)
+        return request.make_response(
+            data,
+            headers=[
+                ("Content-Type", "text/html; charset=utf-8"),
+                ("Cache-Control", "private, max-age=0"),
+            ],
+        )
+
+    @http.route("/odooclaw/tower/ask", type="http", auth="user", methods=["POST"], csrf=False)
+    def tower_ask(self, **kwargs):
+        """Post the question to the OdooClaw bot chat and return the channel to poll."""
+        try:
+            payload = json.loads(request.httprequest.get_data(as_text=True) or "{}")
+        except ValueError:
+            return request.make_json_response({"error": "json invalido"}, status=400)
+        texto = (payload.get("texto") or "").strip()[:2000]
+        sala = (payload.get("sala") or "").strip()[:80]
+        if not texto:
+            return request.make_json_response({"error": "texto vacio"}, status=400)
+        bot = self._bot()
+        if not bot:
+            return request.make_json_response({"error": "OdooClaw no instalado"})
+        user = request.env.user
+        ch = self._chat_channel(user, bot)
+        cuerpo = f"[Torre · {sala}] {texto}" if sala else texto
+        msg = ch.with_user(user).message_post(
+            body=cuerpo, message_type="comment", subtype_xmlid="mail.mt_comment"
+        )
+        return request.make_json_response({"canal": ch.id, "desde": msg.id})
+
+    @http.route("/odooclaw/tower/reply", type="http", auth="user", methods=["GET"], csrf=False)
+    def tower_reply(self, canal=None, despues=0, **kwargs):
+        """Bot answers posted after the question."""
+        bot = self._bot()
+        try:
+            cid, after = int(canal or 0), int(despues or 0)
+        except (TypeError, ValueError):
+            return request.make_json_response({"mensajes": []})
+        if not cid or not bot:
+            return request.make_json_response({"mensajes": []})
+        ch = request.env["discuss.channel"].browse(cid)
+        try:
+            ch.check_access("read")
+        except Exception:  # noqa: BLE001 - a foreign channel is just no answer
+            return request.make_json_response({"mensajes": []})
+        msgs = (
+            request.env["mail.message"]
+            .sudo()
+            .search(
+                [
+                    ("model", "=", "discuss.channel"),
+                    ("res_id", "=", cid),
+                    ("id", ">", after),
+                    ("author_id", "=", bot.partner_id.id),
+                    ("message_type", "in", ["comment", "email"]),
+                ],
+                order="id asc",
+                limit=10,
+            )
+        )
+        out = [{"id": m.id, "texto": html2plaintext(m.body or "").strip()[:4000]} for m in msgs]
+        return request.make_json_response({"mensajes": out, "ultimo": msgs[-1].id if msgs else after})
