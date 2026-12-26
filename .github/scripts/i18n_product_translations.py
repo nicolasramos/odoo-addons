@@ -27,7 +27,6 @@ LANGS = ('de_DE', 'fr_FR', 'it_IT', 'pt_PT', 'pt_BR', 'ca_ES', 'gl_ES')
 # --- Product-specific translations ---
 # Format: msgid -> {lang: translation}
 PRODUCT_TRANSLATIONS = {
-    # === A ===
     "A stage rule wins over the area mode. Use it to answer\n                                only while the ticket is open, or to hand a closed\n                                ticket straight to a person.": {
         "de_DE": "Eine Stufenregel hat Vorrang vor dem Bereichsmodus. Verwenden Sie sie, um nur zu antworten, solange das Ticket offen ist, oder um ein geschlossenes Ticket direkt an eine Person zu übergeben.",
         "fr_FR": "Une règle d'étape prime sur le mode du domaine. Utilisez-la pour répondre uniquement tant que le ticket est ouvert, ou pour transmettre directement un ticket fermé à une personne.",
@@ -217,6 +216,15 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Artefactes",
         "gl_ES": "Artefactos",
     },
+    "Ask the gateway for the sessions again and refresh or remove the rows.": {
+        "de_DE": "Frag die Sitzungen erneut beim Gateway an und aktualisiere oder entferne die Zeilen.",
+        "fr_FR": "Redemande les sessions au gateway et actualise ou retire les lignes.",
+        "it_IT": "Chiedi di nuovo le sessioni al gateway e aggiorna o rimuovi le righe.",
+        "pt_PT": "Pede novamente as sessões ao gateway e atualiza ou remove as linhas.",
+        "pt_BR": "Peça novamente as sessões ao gateway e atualize ou remova as linhas.",
+        "ca_ES": "Torna a demanar les sessions al gateway i refresca o treu les files.",
+        "gl_ES": "Volve pedir as sesións ao gateway e refresca ou quita as filas.",
+    },
     "Assistance is offered to <b>any internal user</b> (employee). Portal\n                            users and the public user never receive it: they are not company\n                            staff and the counters quoted in the offer are business\n                            figures.": {
         "de_DE": "Unterstützung wird <b>jedem internen Benutzer</b> (Mitarbeiter) angeboten. Portalbenutzer und der öffentliche Benutzer erhalten sie nie: sie sind kein Firmenpersonal und die in dem Angebot genannten Zähler sind Geschäftszahlen.",
         "fr_FR": "L'assistance est proposée à <b>n'importe quel utilisateur interne</b> (employé). Les utilisateurs du portail et l'utilisateur public ne la reçoivent jamais : ils ne sont pas personnel de l'entreprise et les compteurs cités dans l'offre sont des chiffres d'affaires.",
@@ -271,7 +279,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Audiències",
         "gl_ES": "Públicos",
     },
-    # === B ===
     "Business operations run with this user, never with sudo().": {
         "de_DE": "Geschäftsvorgänge werden mit diesem Benutzer ausgeführt, niemals mit sudo().",
         "fr_FR": "Les opérations métier s'exécutent avec cet utilisateur, jamais avec sudo().",
@@ -281,7 +288,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Les operacions de negoci s'executen amb aquest usuari, mai amb sudo().",
         "gl_ES": "As operacións de negocio execútanse con este usuario, nunca con sudo().",
     },
-    # === C ===
     "Call to %(name)s is not allowed in generated code (%(file)s).": {
         "de_DE": "Aufruf von %(name)s ist in generiertem Code nicht erlaubt (%(file)s).",
         "fr_FR": "L'appel à %(name)s n'est pas autorisé dans le code généré (%(file)s).",
@@ -390,6 +396,24 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Conversa",
         "gl_ES": "Conversa",
     },
+    "Could not load the session transcript from OdooClaw: %s": {
+        "de_DE": "Das Transkript der Sitzung konnte nicht von OdooClaw geladen werden: %s",
+        "fr_FR": "Impossible de charger la transcription de la session depuis OdooClaw : %s",
+        "it_IT": "Impossibile caricare la trascrizione della sessione da OdooClaw: %s",
+        "pt_PT": "Não foi possível carregar a transcrição da sessão do OdooClaw: %s",
+        "pt_BR": "Não foi possível carregar a transcrição da sessão do OdooClaw: %s",
+        "ca_ES": "No s'ha pogut carregar la transcripció de la sessió des d'OdooClaw: %s",
+        "gl_ES": "Non se puido cargar a transcripción da sesión desde OdooClaw: %s",
+    },
+    "Could not synchronize sessions with OdooClaw: %s": {
+        "de_DE": "Sitzungen konnten nicht mit OdooClaw synchronisiert werden: %s",
+        "fr_FR": "Impossible de synchroniser les sessions avec OdooClaw : %s",
+        "it_IT": "Impossibile sincronizzare le sessioni con OdooClaw: %s",
+        "pt_PT": "Não foi possível sincronizar as sessões com o OdooClaw: %s",
+        "pt_BR": "Não foi possível sincronizar as sessões com o OdooClaw: %s",
+        "ca_ES": "No s'han pogut sincronitzar les sessions amb OdooClaw: %s",
+        "gl_ES": "Non se puideron sincronizar as sesións con OdooClaw: %s",
+    },
     "Create does not accept ids.": {
         "de_DE": "Create akzeptiert keine IDs.",
         "fr_FR": "Create n'accepte pas les identifiants.",
@@ -444,7 +468,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Definir a qui se li ofereix assistència",
         "gl_ES": "Definir a quen se lle ofrece asistencia",
     },
-    # === D ===
     "Dependency %s is not installed.": {
         "de_DE": "Abhängigkeit %s ist nicht installiert.",
         "fr_FR": "La dépendance %s n'est pas installée.",
@@ -517,7 +540,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Redactat",
         "gl_ES": "Redactado",
     },
-    # === E ===
     "Each selection value must be a [value, label] pair.": {
         "de_DE": "Jeder Auswahlwert muss ein [Wert, Bezeichnung]-Paar sein.",
         "fr_FR": "Chaque valeur de sélection doit être un pair [valeur, libellé].",
@@ -653,6 +675,24 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Àrea funcional á que pertence a suxerencia.",
         "gl_ES": "Área funcional á que pertence a suxerencia.",
     },
+    "My sessions": {
+        "de_DE": "Meine Sitzungen",
+        "fr_FR": "Mes sessions",
+        "it_IT": "Le mie sessioni",
+        "pt_PT": "Minhas sessões",
+        "pt_BR": "Minhas sessões",
+        "ca_ES": "Les meves sessions",
+        "gl_ES": "As miñas sesións",
+    },
+    "No gateway URL configured (odooclaw.webhook_url).": {
+        "de_DE": "Keine Gateway-URL konfiguriert (odooclaw.webhook_url).",
+        "fr_FR": "Aucune URL de gateway configurée (odooclaw.webhook_url).",
+        "it_IT": "Nessun URL del gateway configurato (odooclaw.webhook_url).",
+        "pt_PT": "Nenhuma URL de gateway configurada (odooclaw.webhook_url).",
+        "pt_BR": "Nenhuma URL de gateway configurada (odooclaw.webhook_url).",
+        "ca_ES": "Cap URL de gateway configurada (odooclaw.webhook_url).",
+        "gl_ES": "Ningunha URL de gateway configurada (odooclaw.webhook_url).",
+    },
     "Python module": {
         "de_DE": "Python-Modul",
         "fr_FR": "Module Python",
@@ -689,7 +729,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Caducitat",
         "gl_ES": "Caducidade",
     },
-    # === F ===
     "Failure detail when the run ended in error.": {
         "de_DE": "Fehlerdetail, wenn der Lauf mit einem Fehler endete.",
         "fr_FR": "Détail de l'échec quand l'exécution s'est terminée en erreur.",
@@ -798,7 +837,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Arxius eliminats: %s",
         "gl_ES": "Ficheiros eliminados: %s",
     },
-    # === G ===
     "Forge": {
         "de_DE": "Schmiede",
         "fr_FR": "Forge",
@@ -862,7 +900,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Agrupar per",
         "gl_ES": "Agrupar por",
     },
-    # === H ===
     "HTTP endpoint of the overlay host.": {
         "de_DE": "HTTP-Endpunkt des Overlay-Hosts.",
         "fr_FR": "Point de terminaison HTTP de l'hôte overlay.",
@@ -908,7 +945,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Com el bot ha d'actuar en aquesta àrea: to, què demanar, què no prometre mai, quan escalar. Escrit com a regles que una persona seguiria, curt i concret. Les regles d'etapa poden afegir-hi.",
         "gl_ES": "Como o bot debe actuar nesta área: ton, que preguntar, que nunca prometer, cando escalar. Escrito como regras que unha persoa seguiría, curto e concreto. As regras de etapa poden engadir.",
     },
-    # === I ===
     "Id of the record the pipeline looked at.": {
         "de_DE": "ID des Datensatzes, den die Pipeline betrachtet hat.",
         "fr_FR": "Identifiant de l'enregistrement que le pipeline a regardé.",
@@ -1053,7 +1089,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "É una escriptura",
         "gl_ES": "É una escritura",
     },
-    # === J ===
     "JSON Schema of the arguments, as the MCP client will see it.": {
         "de_DE": "JSON-Schema der Argumente, so wie der MCP-Client es sehen wird.",
         "fr_FR": "Schéma JSON des arguments, tel que le client MCP le verra.",
@@ -1072,7 +1107,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Objecte JSON mapant una clau de senyal a l'expressió de recompte usada per construir els comptadors, per ex. {\"my_signal\": {\"model\": \"res.partner\", \"domain\": [[\"active\", \"=\", True]]}}. Veure el mòdul mail_bot_odooclaw_account per a exemples reals funcionals.",
         "gl_ES": "Obxecto JSON mapeando una chave de sinal para a expresión de contaxe usada para construir os contadores, por ex. {\"my_signal\": {\"model\": \"res.partner\", \"domain\": [[\"active\", \"=\", True]]}}. Ver o módulo mail_bot_odooclaw_account para exemplos reais funcionais.",
     },
-    # === K ===
     "Kind": {
         "de_DE": "Art",
         "fr_FR": "Type",
@@ -1091,7 +1125,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Tipus d'artefacte. Usat per agrupar i filtrar; no canvia com el contingut es emmagatzema.",
         "gl_ES": "Tipo de artefacto. Usado para agrupar e filtrar; non cambia como o contido se almacena.",
     },
-    # === L ===
     "Last Error": {
         "de_DE": "Letzter Fehler",
         "fr_FR": "Dernière erreur",
@@ -1128,7 +1161,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Deixar buit per heretar el mode del pipeline.",
         "gl_ES": "Deixar baleiro para herdar o modo do pipeline.",
     },
-    # === M ===
     "MCP key": {
         "de_DE": "MCP-Schlüssel",
         "fr_FR": "Clé MCP",
@@ -1201,9 +1233,24 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "La versió del manifest ha de començar amb 18.0.",
         "gl_ES": "A versión do manifest debe comezar con 18.0.",
     },
-    # State/Status must not collapse (gate requirement). Base TM has them
-    # collapsed in ca_ES and pt_PT; these override with distinct forms.
-    # Pattern follows es_ES: State=Estado, Status=Situación.
+    "Sessions are a read-only mirror of the OdooClaw gateway: they cannot be created, edited or deleted in Odoo.": {
+        "de_DE": "Sitzungen sind ein schreibgeschütztes Spiegelbild des OdooClaw-Gateways: sie können in Odoo nicht erstellt, bearbeitet oder gelöscht werden.",
+        "fr_FR": "Les sessions sont un miroir en lecture seule du gateway OdooClaw : elles ne peuvent pas être créées, modifiées ou supprimées dans Odoo.",
+        "it_IT": "Le sessioni sono uno specchio in sola lettura del gateway OdooClaw: non possono essere create, modificate o eliminate in Odoo.",
+        "pt_PT": "As sessões são um espelho de somente leitura do gateway OdooClaw: não podem ser criadas, editadas nem eliminadas no Odoo.",
+        "pt_BR": "As sessões são um espelho de somente leitura do gateway OdooClaw: não podem ser criadas, editadas ou excluídas no Odoo.",
+        "ca_ES": "Les sessions són un mirall de només lectura del gateway d'OdooClaw: no es poden crear, editar ni eliminar a Odoo.",
+        "gl_ES": "As sesións son un espello de só lectura do gateway de OdooClaw: non se poden crear, editar nin eliminar en Odoo.",
+    },
+    "Sessions: synchronize and open": {
+        "de_DE": "Sitzungen: synchronisieren und öffnen",
+        "fr_FR": "Sessions : synchroniser et ouvrir",
+        "it_IT": "Sessioni: sincronizza e apri",
+        "pt_PT": "Sessões: sincronizar e abrir",
+        "pt_BR": "Sessões: sincronizar e abrir",
+        "ca_ES": "Sessions: sincronitza i obre",
+        "gl_ES": "Sesións: sincronizar e abrir",
+    },
     "State": {
         "ca_ES": "Estat",
         "gl_ES": "Estado",
@@ -1426,7 +1473,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Mòdul visible: %s",
         "gl_ES": "Módulo visible: %s",
     },
-    # === N ===
     "My artifacts": {
         "de_DE": "Meine Artefakte",
         "fr_FR": "Mes artefacts",
@@ -1571,7 +1617,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Ainda nada gardado",
         "gl_ES": "Ainda nada gardado",
     },
-    # === O ===
     "Observe only": {
         "de_DE": "Nur beobachten",
         "fr_FR": "Observer uniquement",
@@ -1977,7 +2022,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Orde das regras no formulari. Non afecta a correspondencia.",
         "gl_ES": "Orde das regras no formulario. Non afecta a correspondencia.",
     },
-    # === P ===
     "Overlay": {
         "de_DE": "Overlay",
         "fr_FR": "Overlay",
@@ -2239,7 +2283,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Proxectos máis aló da súa data de fin",
         "gl_ES": "Proxectos máis aló da súa data de fin",
     },
-    # === Q ===
     "Queued": {
         "de_DE": "In Warteschlange",
         "fr_FR": "En file d'attente",
@@ -2249,7 +2292,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "En cua",
         "gl_ES": "En cola",
     },
-    # === R ===
     "Raise needs a message up to 500 characters.": {
         "de_DE": "Raise benötigt eine Nachricht bis zu 500 Zeichen.",
         "fr_FR": "Raise nécessite un message jusqu'à 500 caractères.",
@@ -2484,7 +2526,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Execucións",
         "gl_ES": "Execucións",
     },
-    # === S ===
     "Sales: CRM": {
         "de_DE": "Vertrieb: CRM",
         "fr_FR": "Ventes : CRM",
@@ -2692,7 +2733,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Suxerencias activadas. T'avisarei quando vexe algo útil na pantalla na que estás.",
         "gl_ES": "Suxerencias activadas. Avisarcheille cando vexa algo útil na pantalla na que está.",
     },
-    # === T ===
     "Syntax error in %(file)s: %(err)s": {
         "de_DE": "Syntaxfehler in %(file)s: %(err)s",
         "fr_FR": "Erreur de syntaxe dans %(file)s : %(err)s",
@@ -2936,7 +2976,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Token",
         "gl_ES": "Token",
     },
-    # === U ===
     "Uncheck to archive the artifact without deleting it.": {
         "de_DE": "Deaktivieren Sie, um das Artefakt zu archivieren, ohne es zu löschen.",
         "fr_FR": "Décochez pour archiver l'artefact sans le supprimer.",
@@ -3090,7 +3129,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Utilizacións",
         "gl_ES": "Utilizacións",
     },
-    # === V ===
     "Validate": {
         "de_DE": "Validieren",
         "fr_FR": "Valider",
@@ -3127,7 +3165,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Vistas que pertencen a esta área. Opcional: o modelo xeralmente é suficiente.",
         "gl_ES": "Vistas que pertencen a esta área. Opcional: o modelo xeralmente é suficiente.",
     },
-    # === W ===
     "What do you want to change?": {
         "de_DE": "Was möchten Sie ändern?",
         "fr_FR": "Que voulez-vous modifier ?",
@@ -3290,7 +3327,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "O espazo de traballo non existe: %s",
         "gl_ES": "O espazo de traballo non existe: %s",
     },
-    # === Lowercase entries ===
     "it is the bot itself": {
         "de_DE": "es ist der Bot selbst",
         "fr_FR": "c'est le bot lui-même",
@@ -3399,7 +3435,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Resposta ilexible do motor proactivo",
         "gl_ES": "Resposta ilexible do motor proactivo",
     },
-    # === NRA-5685 artifact (session link, lifecycle, retention) ===
     "A proof is always applied; it cannot be %s.": {
         "de_DE": "Ein Nachweis ist immer angewendet; er kann nicht %s sein.",
         "fr_FR": "Une preuve est toujours appliquée ; elle ne peut pas être %s.",
@@ -3625,25 +3660,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "En quin punt està l'artefacte. Es defineix a partir del rol quan no s'indica: una proposta espera una decisió, un document ja s'ha lliurat.",
         "gl_ES": "En que punto está o artefacto. Defínese a partir do rol cando non se indica: unha proposta agarda unha decisión, un documento xa se entregou.",
     },
-    # === NRA-6602 sessions section (labels, page titles, banners) ===
-    "All channels": {
-        "de_DE": "Alle Kanäle",
-        "fr_FR": "Tous les canaux",
-        "it_IT": "Tutti i canali",
-        "pt_PT": "Todos os canais",
-        "pt_BR": "Todos os canais",
-        "ca_ES": "Tots els canals",
-        "gl_ES": "Todos os canles",
-    },
-    "All states": {
-        "de_DE": "Alle Status",
-        "fr_FR": "Tous les états",
-        "it_IT": "Tutti gli stati",
-        "pt_PT": "Todos os estados",
-        "pt_BR": "Todos os estados",
-        "ca_ES": "Tots els estats",
-        "gl_ES": "Todos os estados",
-    },
     "Artifacts of this session": {
         "de_DE": "Artefakte dieser Sitzung",
         "fr_FR": "Artefacts de cette session",
@@ -3662,15 +3678,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Assistent",
         "gl_ES": "Asistente",
     },
-    "Back to sessions": {
-        "de_DE": "Zurück zu den Sitzungen",
-        "fr_FR": "Retour aux sessions",
-        "it_IT": "Torna alle sessioni",
-        "pt_PT": "Voltar às sessões",
-        "pt_BR": "Voltar para as sessões",
-        "ca_ES": "Torna a les sessions",
-        "gl_ES": "Volver ás sesións",
-    },
     "Changes applied": {
         "de_DE": "Angewandte Änderungen",
         "fr_FR": "Modifications appliquées",
@@ -3688,15 +3695,6 @@ PRODUCT_TRANSLATIONS = {
         "pt_BR": "Canal",
         "ca_ES": "Canal",
         "gl_ES": "Canle",
-    },
-    "Could not load OdooClaw sessions": {
-        "de_DE": "OdooClaw-Sitzungen konnten nicht geladen werden",
-        "fr_FR": "Impossible de charger les sessions OdooClaw",
-        "it_IT": "Impossibile caricare le sessioni OdooClaw",
-        "pt_PT": "Não foi possível carregar as sessões do OdooClaw",
-        "pt_BR": "Não foi possível carregar as sessões do OdooClaw",
-        "ca_ES": "No s'han pogut carregar les sessions d'OdooClaw",
-        "gl_ES": "Non se puideron cargar as sesións de OdooClaw",
     },
     "Created": {
         "de_DE": "Erstellt",
@@ -3779,24 +3777,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Error de sessions OdooClaw",
         "gl_ES": "Erro de sesións OdooClaw",
     },
-    "Search": {
-        "de_DE": "Suchen",
-        "fr_FR": "Rechercher",
-        "it_IT": "Cerca",
-        "pt_PT": "Pesquisar",
-        "pt_BR": "Pesquisar",
-        "ca_ES": "Cercar",
-        "gl_ES": "Buscar",
-    },
-    "Search subject, document or last message...": {
-        "de_DE": "Betreff, Dokument oder letzte Nachricht durchsuchen...",
-        "fr_FR": "Rechercher dans le sujet, le document ou le dernier message...",
-        "it_IT": "Cerca oggetto, documento o ultimo messaggio...",
-        "pt_PT": "Pesquisar assunto, documento ou última mensagem...",
-        "pt_BR": "Pesquisar assunto, documento ou última mensagem...",
-        "ca_ES": "Cerca assumpte, document o darrer missatge...",
-        "gl_ES": "Buscar asunto, documento ou última mensaxe...",
-    },
     "Session not available": {
         "de_DE": "Sitzung nicht verfügbar",
         "fr_FR": "Session indisponible",
@@ -3842,15 +3822,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Assumpte",
         "gl_ES": "Asunto",
     },
-    "The OdooClaw gateway did not answer. Check its URL and the webhook token in Settings, then reload.": {
-        "de_DE": "Das OdooClaw-Gateway hat nicht geantwortet. Prüfen Sie URL und Webhook-Token in den Einstellungen und laden Sie neu.",
-        "fr_FR": "La passerelle OdooClaw n'a pas répondu. Vérifiez son URL et le jeton webhook dans les Paramètres, puis rechargez la page.",
-        "it_IT": "Il gateway OdooClaw non ha risposto. Controlla URL e token webhook nelle Impostazioni, poi ricarica.",
-        "pt_PT": "O gateway OdooClaw não respondeu. Verifique o URL e o token webhook nas Configurações e recarregue.",
-        "pt_BR": "O gateway OdooClaw não respondeu. Verifique o URL e o token webhook nas Configurações e recarregue.",
-        "ca_ES": "L'encaminament OdooClaw no ha respost. Comprova l'URL i el token del webhook a Configuració i torna a carregar.",
-        "gl_ES": "A pasarela OdooClaw non respondeu. Comprobe o URL e o token webhook en Axustes e recarregue.",
-    },
     "This session does not exist, or you do not have access to it.": {
         "de_DE": "Diese Sitzung existiert nicht, oder Sie haben keinen Zugriff darauf.",
         "fr_FR": "Cette session n'existe pas, ou vous n'y avez pas accès.",
@@ -3878,7 +3849,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Actualitzat",
         "gl_ES": "Actualizado",
     },
-    # === NRA-6604 artifact proof integrity (readable card, evidence guards) ===
     "A proof must keep naming the change it proves: its change reference cannot be rewritten.": {
         "de_DE": "Ein Nachweis muss die Änderung, die er belegt, weiterhin nennen: seine Änderungsreferenz kann nicht überschrieben werden.",
         "fr_FR": "Une preuve doit continuer à nommer la modification qu'elle atteste : sa référence de modification ne peut pas être réécrite.",
@@ -3960,8 +3930,6 @@ PRODUCT_TRANSLATIONS = {
         "ca_ES": "Versió",
         "gl_ES": "Versión",
     },
-
-    # === NRA-6603 scheduled tasks section (mail_bot_odooclaw) ===
     "A cron expression task needs its expression.": {
         "de_DE": "Eine Aufgabe mit Cron-Ausdruck braucht ihren Ausdruck.",
         "fr_FR": "Une tâche à expression cron nécessite son expression.",

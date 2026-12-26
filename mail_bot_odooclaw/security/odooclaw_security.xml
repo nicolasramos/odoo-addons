@@ -47,4 +47,27 @@
         <field name="model_id" ref="model_odooclaw_cron_job"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_odooclaw_session_own" model="ir.rule">
+        <field name="name">OdooClaw sessions: own only</field>
+        <field name="model_id" ref="model_odooclaw_session"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_odooclaw_session_all" model="ir.rule">
+        <field name="name">OdooClaw sessions: all for administrators</field>
+        <field name="model_id" ref="model_odooclaw_session"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <!-- Global on purpose, like the two above: rules inside a group are
+         OR-ed together, so a non-global company rule would leak other
+         companies' sessions to administrators. A global rule is AND-ed
+         against them: "your companies, and only yours" (C13). The mirror is
+         read-only for every group (D8): the ACLs carry no write either, and
+         the model raises on any user-route create/write/unlink. -->
+    <record id="rule_odooclaw_session_company" model="ir.rule">
+        <field name="name">OdooClaw sessions: company isolation</field>
+        <field name="model_id" ref="model_odooclaw_session"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>
