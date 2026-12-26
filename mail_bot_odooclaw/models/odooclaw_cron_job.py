@@ -500,6 +500,31 @@ class OdooclawCronJob(models.Model):
         self._sync_from_gateway()
         return self._open_action()
 
+    @api.model
+    def web_search_read(self, domain, specification, offset=0, limit=None,
+                        order=None, count_limit=None):
+        """Sync the mirror before the list view reads it (NRA-6781).
+
+        The list view fetches its rows through ``web_search_read`` — from
+        the menu, a direct URL, F5, a filter, a page turn or back from a row
+        button. Syncing here makes every one of those entry points show what
+        the gateway holds; a gateway that does not answer raises the same
+        UserError the Synchronize button raises, never an empty list. The
+        grouped view reads through ``web_read_group`` and is out of scope.
+        """
+        self._sync_from_gateway()
+        return super().web_search_read(
+            domain, specification, offset=offset, limit=limit,
+            order=order, count_limit=count_limit,
+        )
+
+    # ``web_search_read`` is @api.readonly on 18+ and the JSON-RPC controller
+    # picks the first ``_readonly`` in the MRO (web/controllers/dataset.py).
+    # The sync above writes, so this override declares itself read/write:
+    # without the flag the request would abort and be retried on a write
+    # cursor — two gateway calls per list load (spec risk 2, criterion C8).
+    web_search_read._readonly = False
+
     # -- mutations (every one goes through the gateway) -------------------------------
 
     def action_pause(self):
