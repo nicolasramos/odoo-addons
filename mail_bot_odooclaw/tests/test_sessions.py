@@ -770,14 +770,59 @@ class TestSessionsSectionRecords(SessionsFixture):
         )
         # Odoo 19+/20: ir.ui.menu renamed groups_id to group_ids.
         self.assertIn(self.env.ref("base.group_user"), menu.group_ids)
+        # Review r1 (NRA-6789 C1): on Odoo 20 the install-time administrator
+        # holds base.group_system but NOT base.group_user (verified on a clean
+        # 20.0 database), and menu visibility filters on all_group_ids — so
+        # the menu must also carry group_system or the administrator never
+        # sees it.
+        self.assertIn(self.env.ref("base.group_system"), menu.group_ids)
 
-    def test_menu_opens_through_the_synchronizing_server_action(self):
-        # D2/C1: the menu synchronizes and returns the window action — the
-        # list opens inside the web client, never a standalone URL.
+    def test_menu_action_runs_for_an_internal_user(self):
+        # D2/C1 + review r1 (NRA-6789 C1): the menu's server action must
+        # actually RUN for the menu's audience. ir.actions.server.run() checks
+        # write access on model_id unless the action carries groups, and the
+        # mirror's ACL is read-only — so the action carries its groups, and
+        # this test executes it. The previous version only read action.code
+        # and passed while /web/action/run raised AccessError for every user.
         menu = self.env.ref("mail_bot_odooclaw.menu_odooclaw_sessions")
         action = menu.action  # a Reference field on every supported version
         self.assertEqual(action._name, "ir.actions.server")
         self.assertIn("_sync_and_open", action.code)
+        internal = self.env["res.users"].create(
+            {
+                "name": "Sessions Internal",
+                "login": "sessions_internal@example.com",
+                "company_id": self.company_a.id,
+                "company_ids": [(4, self.company_a.id)],
+                "group_ids": [(6, 0, [self.env.ref("base.group_user").id])],
+                "password": "SessionsInternal6780",
+            }
+        )
+        sessions = [session_json(user_id=internal.id)]
+        with mock.patch.object(
+            SessionGatewayClient,
+            "list_sessions",
+            return_value=(200, {"ok": True, "sessions": sessions}),
+        ):
+            result = action.with_user(internal).run()
+        self.assertEqual(result["type"], "ir.actions.act_window")
+        self.assertEqual(result["res_model"], "odooclaw.session")
+        self.assertEqual(len(self._mirror_rows(internal)), 1)
+
+    def test_menu_action_runs_for_an_administrator(self):
+        # Review r1 (NRA-6789 C1): the administrator reached the menu too and
+        # got AccessError — the same write check, the same groups fix.
+        action = self.env.ref("mail_bot_odooclaw.action_odooclaw_session_sync_open")
+        sessions = [session_json(user_id=self.user_a.id)]
+        with mock.patch.object(
+            SessionGatewayClient,
+            "list_sessions",
+            return_value=(200, {"ok": True, "sessions": sessions}),
+        ):
+            result = action.with_user(self.admin_a).run()
+        self.assertEqual(result["type"], "ir.actions.act_window")
+        # D3: the administrator's sync mirrors the whole workspace.
+        self.assertEqual(len(self._mirror_rows(self.admin_a)), 1)
 
     def test_window_action_lists_and_forms_with_help(self):
         action = self.env.ref("mail_bot_odooclaw.action_odooclaw_session")
