@@ -120,20 +120,32 @@
     </record>
 
     <!-- Menu entry: synchronize on open, then show the list (D2). A gateway
-         that does not answer is a user error, never an empty list (C16). -->
+         that does not answer is a user error, never an empty list (C16).
+
+         Review r1 (NRA-6789 C1): ir.actions.server.run() checks write access
+         on model_id unless the action carries groups, and the mirror's ACL is
+         read-only — without groups, /web/action/run raised AccessError for
+         every user (administrators included). The groups gate execution
+         instead; the synchronization itself writes under sudo() (D8), so the
+         read-only mirror invariant holds. Odoo 19+/20 renamed the field to
+         group_ids. -->
     <record id="action_odooclaw_session_sync_open" model="ir.actions.server">
         <field name="name">Sessions: synchronize and open</field>
         <field name="model_id" ref="model_odooclaw_session" />
         <field name="state">code</field>
         <field name="code">action = env["odooclaw.session"]._sync_and_open()</field>
+        <field name="group_ids" eval="[(4, ref('base.group_user')), (4, ref('base.group_system'))]" />
     </record>
 
+    <!-- group_system as well as group_user: on Odoo 20 the install-time
+         administrator holds group_system but not group_user, and menu
+         visibility filters on all_group_ids (review r1, NRA-6789 C1). -->
     <menuitem
         id="menu_odooclaw_sessions"
         name="Sessions"
         action="action_odooclaw_session_sync_open"
         parent="mail.menu_root_discuss"
         sequence="62"
-        groups="base.group_user"
+        groups="base.group_user,base.group_system"
     />
 </odoo>
