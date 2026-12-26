@@ -126,8 +126,8 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
 <body>
 <div id="escena"><canvas id="lienzo"></canvas></div>
 
-<button id="volver" type="button">← Volver a la torre</button>
-<div id="pista"><kbd>1</kbd><kbd>5</kbd> plantas · <kbd>C</kbd> seguir al agente · <kbd>N</kbd> día/noche · <kbd>Espacio</kbd> pausa · <kbd>Esc</kbd> torre</div>
+<button id="volver" type="button" data-i18n="volver">← Volver a la torre</button>
+<div id="pista"><kbd>1</kbd><kbd>5</kbd> <span data-i18n="p_plantas">plantas</span> · <kbd>C</kbd> <span data-i18n="p_agente">seguir al agente</span> · <kbd>N</kbd> <span data-i18n="p_dia">día/noche</span> · <kbd>Espacio</kbd> <span data-i18n="p_pausa">pausa</span> · <kbd>Esc</kbd> <span data-i18n="p_torre">torre</span></div>
 
 <aside id="panel">
   <button id="plegar" type="button" title="Plegar panel">☰</button>
@@ -137,6 +137,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
       <div id="titulo">Torre OdooClaw</div>
       <div id="subtitulo">JJ Gestiones (demo) · 25 apps · 36 salas</div>
     </div>
+    <button id="idioma" type="button" title="Idioma">ES</button>
     <button id="tema" type="button" title="Día o noche">◐</button>
     <div id="reloj"></div>
   </header>
@@ -149,7 +150,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
 
   <section id="foco" class="tarjeta"></section>
 
-  <div id="seccion"><b>PLANTAS</b><span>clic para entrar</span></div>
+  <div id="seccion"><b data-i18n="plantas">PLANTAS</b><span data-i18n="clic">clic para entrar</span></div>
   <div id="plantas"></div>
 
   <div id="chat">
@@ -157,15 +158,15 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     <div id="hilo"></div>
     <div id="chips"></div>
     <form id="form" autocomplete="off">
-      <input id="texto" placeholder="Escribe a OdooClaw…" maxlength="500">
-      <button id="enviar" type="submit">Enviar</button>
+      <input id="texto" data-i18n-ph="chat_ph" placeholder="Escribe a OdooClaw…" maxlength="500">
+      <button id="enviar" type="submit" data-i18n="enviar">Enviar</button>
     </form>
   </div>
 
-  <div id="pie">Edificio de la demo real de Odoo: módulos instalados y contadores de mail.odooclaw.area. El guion del agente y el chat son simulados en esta demo. En producción, el chat va al gateway de OdooClaw.</div>
+  <div id="pie" data-i18n="pie">Edificio de la demo real de Odoo: módulos instalados y contadores de mail.odooclaw.area. El guion del agente y el chat son simulados en esta demo. En producción, el chat va al gateway de OdooClaw.</div>
 </aside>
 
-<div id="carga"><div class="caja"><div class="logo">OC</div><p>Abriendo la torre…</p></div></div>
+<div id="carga"><div class="caja"><div class="logo">OC</div><p data-i18n="carga">Abriendo la torre…</p></div></div>
 
 <script>/**
  * @license
@@ -2220,12 +2221,46 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
  ]
 };</script>
 <script>window.__TOWER_CHAT__ = "";</script>
+<script>window.__IDIOMAS = {"es": {"ui": {"volver": "← Volver a la torre", "p_plantas": "plantas", "p_agente": "seguir al agente", "p_dia": "día/noche", "p_pausa": "pausa", "p_torre": "torre", "plegar": "Plegar panel", "tema": "Día o noche", "idioma": "Idioma: ES / EN", "subtitulo": "{cliente} · {apps} apps · {salas} salas", "plantas": "PLANTAS", "clic": "clic para entrar", "azotea": "Azotea", "nucleo": "Núcleo", "nucleo_cifra": "modelo · skills", "nucleo_sub": "Modelo · skills · memoria", "trabajando": "Trabajando en <b>{sala}</b>", "hace": "hace {n} s", "noche": "noche", "dia": "día", "obras_cifra": "obras", "sin_senal_cifra": "sin señal", "al_dia_cifra": "Al día", "estado_obras": "EN OBRAS", "estado_sin_senal": "sin señal", "estado_al_dia": "Al día", "terraza": "Terraza", "cafeteria": "Cafetería", "descanso": "descanso", "maquinas": "SALA DE MÁQUINAS", "maquinas_sub": "gateway · MCP", "ascensor": "ASCENSOR", "azotea_rot": "azotea", "foco_modelo": "Modelo", "foco_salas": "Salas abiertas", "foco_presencias": "Presencias", "foco_personas": "Personas en la sala", "foco_contigo": " (contigo)", "foco_trabajando": "trabajando aquí", "foco_obra": "En obras: el módulo {m} no está instalado en este Odoo.", "foco_sin": "Sin contadores definidos para esta sala.", "chat_titulo": "Hablar con OdooClaw · {sala}", "enviar": "Enviar", "chat_ph": "Escribe a OdooClaw…", "chip_pend": "¿Qué tienes pendiente aquí?", "chip_resumen": "Resume esta oficina", "chip_ventas": "¿Y si subo a Ventas?", "chip_donde": "¿Dónde estás?", "escribiendo": "escribiendo…", "pie": "Edificio de la demo real de Odoo: módulos instalados y contadores de mail.odooclaw.area. El guion del agente y el chat son simulados en esta demo. En producción, el chat va al gateway de OdooClaw.", "pie_gateway": "Edificio de la demo real de Odoo: módulos instalados y contadores de mail.odooclaw.area. El chat va al gateway de OdooClaw; el guion del agente sigue siendo simulado.", "carga": "Abriendo la torre…", "chat_hola": "Hola. Estoy en {sala}. {datos}", "chat_estoy": "Estoy en {sala} ({planta}).", "chat_total": "En {sala} suman {n} € entre los {c} {etq}.", "chat_top": "Los {n} más antiguos de {sala}: {lista}.", "chat_pesa": "Lo que más pesa en {sala}: {v} {etq}.", "chat_tambien": " También: {lista}.", "chat_nada": "En {sala} no hay nada pendiente: {datos}", "chat_fallback": "Eso no lo tengo preparado en la demo. De {sala} puedo darte el recuento, los 3 más antiguos o el total; por ejemplo: «¿Cuáles son los más viejos?».", "chat_saludo_obra": "Esta sala está en obras: falta el módulo {m} en tu Odoo.", "chat_saludo_nucleo": "Estás en el núcleo: modelo, skills y memoria. Pregúntame lo que quieras.", "chat_saludo_principal": "Aquí hay {v} {etq}. ¿Lo miramos?", "chat_saludo_generico": "Estoy en {sala}. ¿Qué necesitas?", "chat_voy": "Voy a {sala}. Te espero allí.", "chat_ya": "Ya estoy en {sala}. {datos}", "chat_gw_timeout": "El gateway no ha contestado a tiempo.", "chat_gw_error": "No he podido hablar con el gateway: {e}", "chat_dest": "En {sala}: {datos}", "chat_datos_obra": "está en obras: falta el módulo {m}.", "act0": "Revisando 38 oportunidades abiertas; 17 llevan un mes paradas", "act1": "19 presupuestos en borrador: mirando los tres más antiguos", "act2": "41 pedidos confirmados; dos esperan entrega esta semana", "act3": "16 pedidos de compra en borrador", "act4": "8 recepciones pendientes de entrar en almacén", "act5": "2 productos con stock negativo", "act6": "13 facturas emitidas sin cobrar", "act7": "22 gastos esperando aprobación", "act8": "Banco conciliado: no queda nada pendiente", "act9": "12 tareas vencidas, 7 urgentes", "act10": "10 ausencias pendientes de responder", "act11": "6 vehículos sin matricular", "act12": "Sin órdenes de fabricación abiertas", "act13": "Clasificando el correo de esta mañana", "act14": "Repasando la cartera de clientes", "chat_yendo": "Yendo a {sala} porque me lo pides"}}, "en": {"ui": {"volver": "← Back to the tower", "p_plantas": "floors", "p_agente": "follow the agent", "p_dia": "day/night", "p_pausa": "pause", "p_torre": "tower", "plegar": "Collapse panel", "tema": "Day or night", "idioma": "Language: ES / EN", "subtitulo": "{cliente} · {apps} apps · {salas} rooms", "plantas": "FLOORS", "clic": "click to enter", "azotea": "Rooftop", "nucleo": "Core", "nucleo_cifra": "model · skills", "nucleo_sub": "Model · skills · memory", "trabajando": "Working in <b>{sala}</b>", "hace": "{n} s ago", "noche": "night", "dia": "day", "obras_cifra": "wip", "sin_senal_cifra": "no signal", "al_dia_cifra": "Up to date", "estado_obras": "UNDER CONSTRUCTION", "estado_sin_senal": "no signal", "estado_al_dia": "Up to date", "terraza": "Terrace", "cafeteria": "Cafeteria", "descanso": "break room", "maquinas": "SERVER ROOM", "maquinas_sub": "gateway · MCP", "ascensor": "ELEVATOR", "azotea_rot": "rooftop", "foco_modelo": "Model", "foco_salas": "Open rooms", "foco_presencias": "People", "foco_personas": "People in the room", "foco_contigo": " (with you)", "foco_trabajando": "working here", "foco_obra": "Under construction: module {m} is not installed in this Odoo.", "foco_sin": "No counters defined for this room.", "chat_titulo": "Talk to OdooClaw · {sala}", "enviar": "Send", "chat_ph": "Write to OdooClaw…", "chip_pend": "What's pending here?", "chip_resumen": "Summarise this office", "chip_ventas": "What if I go up to Sales?", "chip_donde": "Where are you?", "escribiendo": "typing…", "pie": "Building from the live Odoo demo: installed modules and mail.odooclaw.area counters. The agent script and chat are simulated in this demo. In production the chat goes to the OdooClaw gateway.", "pie_gateway": "Building from the live Odoo demo: installed modules and mail.odooclaw.area counters. The chat goes to the OdooClaw gateway; the agent script is still simulated.", "carga": "Opening the tower…", "chat_hola": "Hi. I'm in {sala}. {datos}", "chat_estoy": "I'm in {sala} ({planta}).", "chat_total": "In {sala} they add up to {n} € across the {c} {etq}.", "chat_top": "The {n} oldest in {sala}: {lista}.", "chat_pesa": "Top of the pile in {sala}: {v} {etq}.", "chat_tambien": " Also: {lista}.", "chat_nada": "Nothing pending in {sala}: {datos}", "chat_fallback": "I don't have that ready in the demo. From {sala} I can give you the count, the 3 oldest or the total; for example: «Which are the oldest?».", "chat_saludo_obra": "This room is under construction: module {m} is missing in your Odoo.", "chat_saludo_nucleo": "You're in the core: model, skills and memory. Ask me anything.", "chat_saludo_principal": "There are {v} {etq} here. Shall we look?", "chat_saludo_generico": "I'm in {sala}. What do you need?", "chat_voy": "Heading to {sala}. I'll wait there.", "chat_ya": "Now in {sala}. {datos}", "chat_gw_timeout": "The gateway did not answer in time.", "chat_gw_error": "Could not talk to the gateway: {e}", "chat_dest": "In {sala}: {datos}", "chat_datos_obra": "is under construction: module {m} is missing.", "act0": "Reviewing 38 open opportunities; 17 have stalled for a month", "act1": "19 draft quotations: looking at the three oldest", "act2": "41 confirmed sales orders; two await delivery this week", "act3": "16 draft purchase orders", "act4": "8 receipts pending into the warehouse", "act5": "2 products with negative stock", "act6": "13 invoices issued and unpaid", "act7": "22 expenses awaiting approval", "act8": "Bank reconciled: nothing pending", "act9": "12 overdue tasks, 7 urgent", "act10": "10 leave requests awaiting an answer", "act11": "6 vehicles without a plate", "act12": "No open manufacturing orders", "act13": "Classifying this morning's mail", "act14": "Going over the customer portfolio", "chat_yendo": "Heading to {sala} because you asked"}, "salas": {"recepcion": {"n": "Reception"}, "web": {"n": "Website"}, "calendario": {"n": "Calendar"}, "conocimiento": {"n": "Knowledge"}, "soporte": {"n": "Helpdesk"}, "app_contacts": {"n": "Contacts"}, "app_survey": {"n": "Surveys"}, "app_website_slides": {"n": "Courses"}, "oportunidades": {"n": "Opportunities"}, "presupuestos": {"n": "Quotations"}, "enviados": {"n": "Quotations sent"}, "pedidos": {"n": "Sales orders"}, "clientes": {"n": "Customers"}, "app_point_of_sale": {"n": "POS"}, "proveedores": {"n": "Vendors"}, "compras": {"n": "Purchase orders"}, "compras_env": {"n": "POs sent"}, "recepciones": {"n": "Receipts"}, "almacen": {"n": "Warehouse"}, "facturacion": {"n": "Invoicing"}, "facturas_prov": {"n": "Vendor bills"}, "cobros": {"n": "Payments"}, "bancos": {"n": "Banks"}, "gastos": {"n": "Expenses"}, "proyectos": {"n": "Projects"}, "rrhh": {"n": "HR"}, "flota": {"n": "Fleet"}, "mantenimiento": {"n": "Maintenance"}, "fabricacion": {"n": "Manufacturing"}, "app_hr_attendance": {"n": "Attendance"}, "app_hr_contract": {"n": "Contracts"}, "app_hr_holidays": {"n": "Time off"}, "app_hr_recruitment": {"n": "Recruitment"}, "app_hr_skills": {"n": "Skills"}, "app_project_todo": {"n": "My tasks"}, "app_website_hr_recruitment": {"n": "Job board"}}, "plantas": {"pb": {"n": "Ground floor", "s": "Reception and service"}, "p1": {"n": "Floor 1", "s": "Sales"}, "p2": {"n": "Floor 2", "s": "Purchases and warehouse"}, "p3": {"n": "Floor 3", "s": "Finance"}, "p4": {"n": "Floor 4", "s": "Operations and people"}}, "etiquetas": {"Ausencias pendientes": "Pending absences", "Clientes activos": "Active customers", "Contactos en la agenda": "Contacts in the book", "Enviados sin confirmar": "Sent, unconfirmed", "Estancadas más de 30 días": "Stalled over 30 days", "Eventos esta semana": "Events this week", "Facturas de proveedor": "Vendor bills", "Facturas emitidas": "Invoices issued", "Facturas sin cobrar": "Unpaid invoices", "Gastos en borrador": "Draft expenses", "Gastos esperando aprobación": "Expenses awaiting approval", "Movimientos sin conciliar": "Unreconciled entries", "Oportunidades abiertas": "Open opportunities", "Pedidos confirmados": "Confirmed orders", "Pedidos en borrador": "Draft orders", "Presupuestos en borrador": "Draft quotations", "Productos en stock negativo": "Products with negative stock", "Proveedores": "Vendors", "Páginas publicadas": "Published pages", "Recepciones pendientes": "Pending receipts", "Solicitudes abiertas": "Open requests", "Tareas urgentes": "Urgent tasks", "Tareas vencidas": "Overdue tasks", "Vehículos sin matricular": "Unregistered vehicles", "Órdenes abiertas": "Open orders"}}};</script>
 <script>/* Torre OdooClaw v2: plantas por dominio, salas por estado, presencias por carga.
    Datos: window.__ESTADO. Escena procedural con Three r147. */
 (function () {
   'use strict';
   const ESTADO = window.__ESTADO || { plantas: [] };
   const $ = (s) => document.querySelector(s);
+  const IDIOMAS = window.__IDIOMAS || { es: { ui: {} }, en: { ui: {} } };
+  let idioma = 'es';
+  try {
+    const ql = new URLSearchParams(location.search).get('lang');
+    idioma = ql || localStorage.getItem('torre-idioma') || (String(navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'es');
+    if (idioma !== 'en') idioma = 'es';
+  } catch (e) { idioma = 'es'; }
+  const LOC = idioma === 'en' ? 'en-GB' : 'es-ES';
+  function t(clave, vars) {
+    const d = (IDIOMAS[idioma] && IDIOMAS[idioma].ui) || {};
+    const base = (IDIOMAS.es && IDIOMAS.es.ui) || {};
+    let s = d[clave] !== undefined ? d[clave] : (base[clave] !== undefined ? base[clave] : clave);
+    if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+    return s;
+  }
+  (function traducirEstado() {
+    if (idioma === 'en' && IDIOMAS.en) {
+      const en = IDIOMAS.en;
+      (ESTADO.plantas || []).forEach((pp) => {
+        const tp = (en.plantas || {})[pp.id];
+        if (tp) { if (tp.n) pp.nombre = tp.n; if (tp.s) pp.subtitulo = tp.s; }
+        (pp.salas || []).forEach((sl) => {
+          const ts = (en.salas || {})[sl.id];
+          if (ts) { if (ts.n) sl.nombre = ts.n; if (ts.a) sl.apps = ts.a; }
+          const trE = (e) => (en.etiquetas && en.etiquetas[e]) || e;
+          if (sl.principal) sl.principal.etiqueta = trE(sl.principal.etiqueta);
+          (sl.extra || []).forEach((x) => { x.etiqueta = trE(x.etiqueta); });
+        });
+      });
+    }
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  })();
 
   /* ---------- geometria del edificio ---------- */
   const NPL = ESTADO.plantas.length || 5;
@@ -2245,6 +2280,8 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   const ISLA = Math.max(54, ANCHO + 30), MITAD = ISLA / 2;
 
   /* ---------- materiales y helpers ---------- */
+  const personasAnim = [];
+  const vida = { asientos: [], corredores: [], tobogan: null };
   const COLOR = {
     losa: 0xece4ea, canto: 0x714b67, pared: 0xf2ede3, tabique: 0xece6db,
     acero: 0x4a525c, aceroOscuro: 0x2c333c, madera: 0xc39a66, maderaOscura: 0x8a6a44,
@@ -2521,7 +2558,86 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     caja(plaza, ISLA, 0.09, 3.5, 0xd6ccd8, 0, 0.045, 12.25).receiveShadow = true;
     caja(plaza, ISLA * 0.36, 0.05, 2.7, 0x7f9a72, -ISLA * 0.2, 0.1, 12.25);
     caja(plaza, ISLA * 0.22, 0.05, 2.7, 0x7f9a72, ISLA * 0.28, 0.1, 12.25);
-    caja(plaza, ISLA, 0.06, 20, 0xd3cbd6, 0, 0.03, 24);
+    // explanada: parking a la izquierda, parque a la derecha
+    caja(plaza, ISLA, 0.05, 19.8, 0x8fbf7a, 0, 0.025, 24.1);
+    {
+      const pkx0 = -ISLA * 0.46, pkx1 = -ISLA * 0.08, pkz = 21.6;
+      caja(plaza, pkx1 - pkx0, 0.06, 12.2, 0x6c6472, (pkx0 + pkx1) / 2, 0.03, pkz);
+      for (let k = 0; k <= 7; k++) caja(plaza, 0.12, 0.02, 5.4, 0xf0e6d8, pkx0 + 0.8 + k * ((pkx1 - pkx0 - 1.6) / 7), 0.065, pkz - 2.2);
+      caja(plaza, pkx1 - pkx0 - 1.2, 0.02, 0.12, 0xf0e6d8, (pkx0 + pkx1) / 2, 0.065, pkz + 0.5);
+      const colA = [0x714b67, 0x017e84, 0xc8bfb2, 0x875a7b, 0x3a2f44];
+      for (let k = 0; k < 5; k++) {
+        const g = new THREE.Group();
+        caja(g, 1.7, 0.45, 0.85, colA[k], 0, 0.45, 0);
+        caja(g, 0.9, 0.4, 0.8, 0xe3e6ea, 0.05, 0.85, 0);
+        caja(g, 0.5, 0.3, 0.82, 0x76879a, 0.1, 0.87, 0);
+        [[-0.55, 0.45], [0.55, 0.45], [-0.55, -0.45], [0.55, -0.45]].forEach(([wx, wz]) => {
+          const ww = cil(g, 0.2, 0.14, 0x1b1f24, wx, 0.2, wz, null, 10); ww.rotation.x = Math.PI / 2;
+        });
+        g.rotation.y = Math.PI / 2;
+        g.position.set(pkx0 + 2.0 + k * ((pkx1 - pkx0 - 2.6) / 5), 0.07, pkz - 2.0);
+        plaza.add(g);
+      }
+    }
+    // parque
+    caja(plaza, 1.7, 0.06, 18.5, 0xe6dcc8, 11.5, 0.06, 24.5);
+    caja(plaza, ISLA * 0.44, 0.06, 1.5, 0xe6dcc8, ISLA * 0.24, 0.06, 24.2);
+    {
+      const nino = (x, z, col, sc, mir) => {
+        const p = crearPersona(col, false); p.scale.setScalar(sc); p.position.set(x, 0.07, z);
+        if (mir !== undefined) p.rotation.y = mir;
+        plaza.add(p);
+        personasAnim.push({ g: p, fase: Math.random() * 6, coral: false, baseY: 0.07 });
+        return p;
+      };
+      // columpio
+      const col = new THREE.Group(); col.position.set(6.5, 0.07, 27.5); plaza.add(col);
+      [-2.5, 2.5].forEach((sx) => cil(col, 0.08, 3.1, 0x8f98a3, sx, 1.55, 0, null, 6));
+      const barra = cil(col, 0.07, 5.4, 0x8f98a3, 0, 3.05, 0, null, 8); barra.rotation.z = Math.PI / 2;
+      [-0.7, 0.7].forEach((sx, k) => {
+        const as = new THREE.Group(); as.position.set(sx, 3.0, 0); col.add(as);
+        [-0.22, 0.22].forEach((cx2) => cil(as, 0.02, 1.7, COLOR.aceroOscuro, cx2, -0.85, 0, null, 4));
+        caja(as, 0.62, 0.06, 0.3, COLOR.madera, 0, -1.72, 0);
+        vida.asientos.push({ g: as, fase: k * 2.1 });
+      });
+      const nCol = crearPersona(0xffac00, false); nCol.scale.setScalar(0.58);
+      nCol.position.set(0, -1.66, 0.02); nCol.rotation.y = Math.PI / 2;
+      nCol.userData.piernaI.rotation.x = -1.4; nCol.userData.piernaD.rotation.x = -1.4;
+      vida.asientos[0].g.add(nCol);
+      // tobogan
+      const tob = new THREE.Group(); tob.position.set(18.5, 0.07, 22.5); plaza.add(tob);
+      caja(tob, 1.1, 0.08, 1.1, COLOR.madera, 0, 1.5, 0);
+      [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].forEach(([sx, sz]) => cil(tob, 0.06, 1.5, 0x8f98a3, sx, 0.75, sz, null, 6));
+      for (let k = 0; k < 3; k++) caja(tob, 0.9, 0.05, 0.32, 0x8f98a3, 0, 0.28 + k * 0.38, -0.85 - k * 0.05);
+      const rampa = caja(tob, 0.8, 0.07, 3.6, 0x38c9c4, 0, 0.95, 1.75); rampa.rotation.x = 0.46;
+      const nTob = crearPersona(0x58b7c9, false); nTob.scale.setScalar(0.56); nTob.rotation.y = 0;
+      plaza.add(nTob);
+      vida.tobogan = { g: nTob, base: tob.position };
+      // arenero y ninos
+      cil(plaza, 2.15, 0.16, 0xc9b98a, 1.5, 0.08, 21.0, null, 18);
+      cil(plaza, 1.95, 0.05, 0xe8d9a8, 1.5, 0.17, 21.0, null, 18);
+      caja(plaza, 0.3, 0.3, 0.3, 0x38c9c4, 1.9, 0.35, 21.2);
+      nino(0.9, 21.6, 0x8fd0a8, 0.58, 0.4);
+      [[9.5, 22.5, 3.2, 0.9, 0xff8f6b], [21.0, 28.5, 2.6, -0.7, 0xd7a6e0]].forEach(([cx2, cz2, r, v, colr]) => {
+        const p = nino(cx2, cz2, colr, 0.6, 0);
+        p.rotation.x = 0.16;
+        vida.corredores.push({ g: p, cx: cx2, cz: cz2, r: r, a: Math.random() * 6, v: v });
+      });
+      const adulto = crearPersona(0x875a7b, false); adulto.position.set(0.2, 0.07, 20.3); adulto.rotation.y = 2.6; plaza.add(adulto);
+      personasAnim.push({ g: adulto, fase: 1.1, coral: false, baseY: 0.07 });
+      // bancos
+      [[15.5, 18.0], [28.0, 29.5]].forEach(([bx, bz], k) => {
+        caja(plaza, 2.0, 0.1, 0.55, COLOR.madera, bx, 0.45, bz);
+        caja(plaza, 2.0, 0.5, 0.08, COLOR.madera, bx, 0.72, bz - 0.3);
+        [-0.85, 0.85].forEach((dx) => caja(plaza, 0.1, 0.45, 0.5, 0x8f98a3, bx + dx, 0.22, bz));
+        if (k === 0) {
+          const ad = crearPersona(0x00a09d, false); sentar(ad, bx + 0.45, 0.5, bz + 0.02, Math.PI);
+          plaza.add(ad); personasAnim.push({ g: ad, fase: 2.0, coral: false, baseY: ad.position.y });
+        }
+      });
+      arbol(plaza, 2.5, 31.5, 1.05); arbol(plaza, 25, 31, 0.95); arbol(plaza, 34, 25, 1.0); arbol(plaza, 31, 16.5, 0.85);
+      farola(plaza, 4.5, 16.6); farola(plaza, 24, 16.9); farola(plaza, 36, 28);
+    }
     // arboles y setos repartidos
     [-0.36, -0.30, -0.24, -0.17, 0.20, 0.27, 0.34].forEach((f, k) => arbol(plaza, ISLA * f, 12.2 + (k % 2) * 0.7, 0.95 + (k % 3) * 0.08));
     [-0.40, -0.21, -0.13, 0.16, 0.30, 0.40].forEach((f, k) => {
@@ -2783,7 +2899,6 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   mundo.add(edificio);
   const salas3D = {};
   const clicables = [];
-  const personasAnim = [];
   const presencias = {}; // id -> [grupos]
 
   function registrarClic(grupo, idSala) {
@@ -2908,7 +3023,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     const cx = (x0 + x1) / 2, w = x1 - x0, ys = yb + LOSA;
     const g = new THREE.Group(); edificio.add(g);
     caja(g, w - 0.4, 0.03, 3.4, 0xdfd5e2, cx, ys + 0.02, 0.4);
-    planoTexto(texRotulo('Terraza', '\u00b7', '#9aa7b6', false), Math.min(3.9, w - 0.3), 0.48, cx, yb + LOSA / 2 + 0.02, FONDO / 2 + 0.26, g);
+    planoTexto(texRotulo(t('terraza'), '\u00b7', '#9aa7b6', false), Math.min(3.9, w - 0.3), 0.48, cx, yb + LOSA / 2 + 0.02, FONDO / 2 + 0.26, g);
     const nM = Math.max(1, Math.floor(w / 3.2));
     for (let k = 0; k < nM; k++) {
       const mx = x0 + (k + 0.5) * (w / nM);
@@ -2942,7 +3057,8 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
         for (let k = 1; k < n; k++) caja(edificio, 0.14, ALTO - LOSA, 5.2, COLOR.tabique, BORDE + PASO * k, cy, -1.2);
         caja(edificio, ANCHO - 0.5, 0.02, 1.9, 0xe4d9e4, BORDE + ANCHO / 2, yb + LOSA + 0.011, 2.75);
         caja(edificio, ANCHO - 0.8, 0.85, 0.04, COLOR.cristal, BORDE + ANCHO / 2, yb + LOSA + 0.44, FONDO / 2 + 0.08, { transparent: true, opacity: 0.16 });
-        if (n < NSALAS) terraza(i, n, yb);
+        const nT = i === 0 ? n + 1 : n;
+        if (nT < NSALAS) terraza(i, nT, yb);
       }
     }
     [BORDE + 0.1, BORDE + ANCHO - 0.1].forEach((cx) => {
@@ -2954,7 +3070,8 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     });
 
     construirAzotea();
-    construirSotano();
+    construirAscensor();
+    construirSalaMaquinas();
   }
 
   function construirSala(sala, pi, si) {
@@ -2971,9 +3088,9 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     g.add(planoLuz);
 
     let estadoTxt, colLinea;
-    if (obra) { estadoTxt = 'EN OBRAS'; colLinea = '#e6a93c'; }
-    else if (!sala.principal) { estadoTxt = 'sin señal'; colLinea = '#8a97a6'; }
-    else if (sala.principal.valor === 0) { estadoTxt = 'Al día'; colLinea = '#48d68e'; }
+    if (obra) { estadoTxt = t('estado_obras'); colLinea = '#e6a93c'; }
+    else if (!sala.principal) { estadoTxt = t('estado_sin_senal'); colLinea = '#8a97a6'; }
+    else if (sala.principal.valor === 0) { estadoTxt = t('estado_al_dia'); colLinea = '#48d68e'; }
     else { estadoTxt = String(sala.principal.valor); colLinea = '#f0b64a'; }
 
     let puestos;
@@ -3054,7 +3171,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
       cil(g, 0.2, 0.06, 0x4f5d6b, cx + dx, y + 0.62, dz, null, 10);
       cil(g, 0.04, 0.6, COLOR.aceroOscuro, cx + dx, y + 0.31, dz, null, 6);
     });
-    planoTexto(texRotulo('Cafetería', 'descanso', '#38c9c4', false), 3.6, 0.45, cx, y + 2.72, -3.72, g);
+    planoTexto(texRotulo(t('cafeteria'), t('descanso'), '#38c9c4', false), 3.6, 0.45, cx, y + 2.72, -3.72, g);
     function mesaCafe(mx, mz, colSomb) {
       cil(g, 0.5, 0.06, 0x8a5f3c, mx, y + 0.74, mz, null, 14);
       cil(g, 0.04, 0.72, COLOR.aceroOscuro, mx, y + 0.36, mz, null, 6);
@@ -3075,9 +3192,9 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     });
     edificio.add(g);
     salas3D['nucleo'] = {
-      id: 'nucleo', nombre: 'Núcleo', grupo: g, planta: NPL, si: -1, x: nx, yb: y, ySuelo: y,
+      id: 'nucleo', nombre: t('nucleo'), grupo: g, planta: NPL, si: -1, x: nx, yb: y, ySuelo: y,
       centro: new THREE.Vector3(nx, y, 0), puestos: [{ x: 0, z: 0, mirar: 0 }],
-      planoLuz: null, monitores: [], obra: false, data: { nombre: 'Núcleo', apps: 'Modelo · skills · memoria', estado: 'abierta' }
+      planoLuz: null, monitores: [], obra: false, data: { nombre: t('nucleo'), apps: t('nucleo_sub'), estado: 'abierta' }
     };
     presencias['nucleo'] = [];
     window.__nucleo = { cup: cup, wire: cupWire, a: anilloA, b: anilloB, pil: pil };
@@ -3085,27 +3202,82 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     registrarClic(g, 'nucleo');
   }
 
-  function construirSotano() {
+  function construirSalaMaquinas() {
+    // dentro del edificio: vano 5 de la planta baja (el anexo exterior ya no existe)
     const g = new THREE.Group();
-    const x0 = BORDE - 3.4, y0 = 0.02;
-    caja(g, 5.6, 0.24, 4.6, 0x2a313a, x0, y0, 0);
-    caja(g, 5.6, 2.6, 0.2, 0x232a32, x0, y0 + 1.35, -2.2);
-    caja(g, 0.2, 2.6, 4.6, 0x232a32, x0 - 2.7, y0 + 1.35, 0);
-    caja(g, 0.2, 2.6, 4.6, 0x232a32, x0 + 2.7, y0 + 1.35, 0);
+    const vi = 5;
+    const cx = BORDE + PASO * vi + PASO / 2;
+    const ys = LOSA;
+    caja(g, PASO - 0.15, 0.03, 3.6, 0x2a313a, cx, ys + 0.015, -0.6);
+    caja(g, 0.14, ALTO - LOSA, FONDO * 0.82, COLOR.pared, BORDE + PASO * (vi + 1), ys + (ALTO - LOSA) / 2, -0.7);
     for (let i = 0; i < 3; i++) {
+      const rx = cx - 1.25 + i * 1.2;
+      caja(g, 0.85, 1.9, 0.9, 0x1e2731, rx, ys + 0.95, -2.0);
       for (let k = 0; k < 5; k++) {
-        const l = caja(g, 0.5, 0.05, 0.02, 0x1e2731, x0 - 1.9 + i * 0.85, y0 + 0.4 + k * 0.3 + 0.5, -1.6 + 0.41);
-        l.material = new THREE.MeshBasicMaterial({ color: (i + k) % 3 === 0 ? 0x48d68e : 0x3b7ea8 });
+        caja(g, 0.7, 0.05, 0.02, 0x0f151b, rx, ys + 0.35 + k * 0.32, -1.54);
+        const led = caja(g, 0.1, 0.05, 0.02, 0x48d68e, rx - 0.2, ys + 0.35 + k * 0.32, -1.53);
+        led.material = new THREE.MeshBasicMaterial({ color: (i + k) % 3 === 0 ? 0x48d68e : 0x3b7ea8 });
       }
-      caja(g, 0.7, 1.9, 0.8, 0x1e2731, x0 - 1.9 + i * 0.85, y0 + 0.95, -1.6);
     }
-    planoTexto(texPlanta('SALA DE MÁQUINAS  ·  gateway · MCP · Odoo'), 4.6, 0.3, x0, y0 + 0.45, 2.32, g);
-    g.position.set(0, 0, 0);
+    planoTexto(texRotulo(t('maquinas'), t('maquinas_sub'), '#38c9c4', false), 3.6, 0.44, cx, LOSA / 2 + 0.02, FONDO / 2 + 0.26, g);
+    edificio.add(g);
+  }
+
+  const elevador = { cab: null, y: LOSA, idx: 0, dir: 1, espera: 1.5 };
+
+  function construirAscensor() {
+    const g = new THREE.Group();
+    const x = BORDE - 1.15, z = 1.1, w = 2.5, d = 2.4;
+    const yTop = SUELO_CUBIERTA + 2.2;
+    // zocalo y postes
+    caja(g, w + 0.3, 0.3, d + 0.3, 0x7c7870, x, 0.15, z);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      caja(g, 0.14, yTop, 0.14, 0x8f98a3, x + sx * (w / 2 - 0.07), yTop / 2 + 0.1, z + sz * (d / 2 - 0.07));
+    });
+    // cristal en las caras visibles
+    caja(g, w - 0.2, yTop - 0.4, 0.05, COLOR.cristal, x, yTop / 2 + 0.1, z + d / 2 - 0.05, { transparent: true, opacity: 0.24 });
+    caja(g, 0.05, yTop - 0.4, d - 0.2, COLOR.cristal, x - w / 2 + 0.05, yTop / 2 + 0.1, z, { transparent: true, opacity: 0.24 });
+    // puertas por planta (frente) y remate
+    for (let i = 0; i <= NPL; i++) {
+      const yp = i * ALTO + LOSA + 0.95;
+      if (i < NPL) {
+        caja(g, 1.15, 1.95, 0.04, 0x8f98a3, x, yp, z + d / 2 - 0.02);
+        caja(g, 0.95, 1.8, 0.05, 0x3d4a57, x, yp, z + d / 2 - 0.01);
+        caja(g, 0.05, 1.8, 0.06, 0xcfd6de, x, yp, z + d / 2);
+        caja(g, 0.5, 0.1, 0.03, 0x38c9c4, x, yp + 1.35, z + d / 2 - 0.005);
+      }
+    }
+    caja(g, w + 0.08, 0.12, d + 0.08, 0x8f98a3, x, yTop - 0.06, z);
+    // guias interiores
+    [-0.75, 0.75].forEach((dx) => caja(g, 0.06, yTop - 0.6, 0.06, 0x2c333c, x + dx, yTop / 2 + 0.1, z - d / 2 + 0.2));
+    // caseton de salida en la azotea
+    const cx = BORDE + 1.75, cz = 1.5;
+    caja(g, 2.6, 2.3, 2.3, 0xcfc6b8, cx, SUELO_CUBIERTA + 1.15, cz);
+    caja(g, 2.7, 0.12, 2.4, 0x8f98a3, cx, SUELO_CUBIERTA + 2.36, cz);
+    caja(g, 0.9, 1.9, 0.06, 0x2b3642, cx, SUELO_CUBIERTA + 0.95, cz + 1.16);
+    planoTexto(texRotulo(t('ascensor'), t('azotea_rot'), '#38c9c4', false), 2.1, 0.38, cx, SUELO_CUBIERTA + 1.95, cz + 1.17, g);
+    caja(g, 1.6, 0.12, 1.7, 0xcfc6b8, (x + cx) / 2, SUELO_CUBIERTA + 0.1, z);
+    // cabina con pasajero
+    const cab = new THREE.Group();
+    caja(cab, w - 0.5, 0.12, d - 0.5, 0x00a09d, 0, 0.06, 0);
+    caja(cab, w - 0.5, 0.12, d - 0.5, 0x00a09d, 0, 2.12, 0);
+    caja(cab, w - 0.6, 1.95, 0.07, 0x017e84, 0, 1.08, -d / 2 + 0.35);
+    caja(cab, 0.07, 1.95, d - 0.6, 0x017e84, -w / 2 + 0.33, 1.08, 0);
+    caja(cab, 0.07, 1.95, d - 0.6, 0x017e84, w / 2 - 0.33, 1.08, 0);
+    caja(cab, 0.06, 1.8, 0.06, 0x00a09d, w / 2 - 0.4, 1.05, d / 2 - 0.32);
+    const lam = new THREE.Mesh(esfGeo(0.16, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }));
+    lam.position.set(0, 1.98, 0.1); cab.add(lam);
+    const lamLuz = new THREE.PointLight(0xffe2a8, 0.7, 6);
+    lamLuz.position.set(0, 1.7, 0.2); cab.add(lamLuz);
+    const per = crearPersona(0x875a7b, false);
+    per.position.set(0.22, 0.1, 0.15); per.rotation.y = Math.PI; cab.add(per);
+    cab.position.set(x, LOSA, z);
+    g.add(cab);
+    elevador.cab = cab;
     edificio.add(g);
   }
 
   construirEdificio();
-  const salaMaquinas = edificio.children[edificio.children.length - 1];
 
   /* ---------- efectos ---------- */
   const pulsos = [];
@@ -3239,6 +3411,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     { sala: 'recepcion', tool: 'mail_search', modelo: 'mail.message', texto: 'Clasificando el correo de esta mañana', seg: 11 },
     { sala: 'clientes', tool: 'odoo_search_read', modelo: 'res.partner', texto: 'Repasando la cartera de clientes', seg: 11 }
   ];
+  GUION.forEach((g, i) => { g.texto = t('act' + i); });
   let pasoGuion = 0, tiempoPaso = 0, pausado = false, noche = false, segundosAqui = 0;
 
   function ponerAgenteEn(id) {
@@ -3295,28 +3468,28 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   const panel = $('#panel');
   const hilo = $('#hilo');
 
-  function hora() { return new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
+  function hora() { return new Date().toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }); }
   function refrescarReloj() {
     const d = new Date();
-    $('#reloj').innerHTML = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '<br>' + (noche ? 'noche' : 'día');
+    $('#reloj').innerHTML = d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) + '<br>' + (noche ? t('noche') : t('dia'));
   }
   function cifraDe(s) {
-    if (s.estado !== 'abierta') return 'obras';
-    if (!s.principal) return 'sin señal';
-    if (s.principal.valor === 0) return 'Al día';
+    if (s.estado !== 'abierta') return t('obras_cifra');
+    if (!s.principal) return t('sin_senal_cifra');
+    if (s.principal.valor === 0) return t('al_dia_cifra');
     return '<b>' + s.principal.valor + '</b>';
   }
   function refrescarAhora() {
     const o = salas3D[agente.oficina];
     const nombre = o ? o.nombre : agente.oficina;
     const donde = $('#donde'), act = $('#actividad'), chips = $('#chipsAhora'), pt = $('#puntoAhora');
-    donde.innerHTML = 'Trabajando en <b>' + nombre + '</b>';
+    donde.innerHTML = t('trabajando', { sala: nombre });
     pt.className = 'punto';
     act.textContent = agente.actividad || '';
     chips.innerHTML = '';
     if (agente.tool) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = agente.tool; chips.appendChild(c); }
     if (agente.modelo) { const c = document.createElement('span'); c.className = 'chip verde'; c.textContent = agente.modelo; chips.appendChild(c); }
-    const c = document.createElement('span'); c.className = 'chip'; c.id = 'chipTiempo'; c.textContent = 'hace ' + Math.floor(segundosAqui) + ' s'; chips.appendChild(c);
+    const c = document.createElement('span'); c.className = 'chip'; c.id = 'chipTiempo'; c.textContent = t('hace', { n: Math.floor(segundosAqui) }); chips.appendChild(c);
     if (focoId) renderFoco(focoId);
   }
 
@@ -3343,11 +3516,11 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     });
     // nucleo
     const d = document.createElement('div'); d.className = 'planta';
-    d.innerHTML = '<h4><span>Azotea</span><span>Núcleo</span></h4>';
+    d.innerHTML = '<h4><span>' + t('azotea') + '</span><span>' + t('nucleo') + '</span></h4>';
     const el = document.createElement('div');
     el.className = 'sala' + (agente.oficina === 'nucleo' ? ' activa' : '');
     el.dataset.sala = 'nucleo';
-    el.innerHTML = '<span class="punto gris"></span><span class="nom">Núcleo</span><span class="cifra">modelo · skills</span>';
+    el.innerHTML = '<span class="punto gris"></span><span class="nom">' + t('nucleo') + '</span><span class="cifra">' + t('nucleo_cifra') + '</span>';
     el.addEventListener('click', () => enfocarSala('nucleo'));
     d.appendChild(el);
     cont.appendChild(d);
@@ -3382,21 +3555,21 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     const d = o.data;
     let html = '<div class="focoCab"><b>' + d.nombre + '</b><span>' + (d.apps || '') + '</span></div>';
     if (o.obra) {
-      html += '<div class="focoObra">En obras: el módulo ' + (d.modulo || '') + ' no está instalado en este Odoo.</div>';
+      html += '<div class="focoObra">' + t('foco_obra', { m: d.modulo || '' }) + '</div>';
     } else if (id === 'nucleo') {
-      html += '<div class="focoDato"><span>Modelo</span><b>' + ((ESTADO.nucleo && ESTADO.nucleo.modelo) || 'agente-odoo') + '</b></div>';
-      html += '<div class="focoDato"><span>Salas abiertas</span><b>' + Object.values(salas3D).filter((x) => !x.obra && x.id !== 'nucleo').length + '</b></div>';
-      html += '<div class="focoDato"><span>Presencias</span><b>' + personasAnim.filter((p) => !p.coral).length + '</b></div>';
+      html += '<div class="focoDato"><span>' + t('foco_modelo') + '</span><b>' + ((ESTADO.nucleo && ESTADO.nucleo.modelo) || 'agente-odoo') + '</b></div>';
+      html += '<div class="focoDato"><span>' + t('foco_salas') + '</span><b>' + Object.values(salas3D).filter((x) => !x.obra && x.id !== 'nucleo').length + '</b></div>';
+      html += '<div class="focoDato"><span>' + t('foco_presencias') + '</span><b>' + personasAnim.filter((p) => !p.coral).length + '</b></div>';
     } else {
       const lista = [];
       if (d.principal) lista.push(d.principal);
       (d.extra || []).forEach((x) => lista.push(x));
-      if (!lista.length) html += '<div class="focoObra">Sin contadores definidos para esta sala.</div>';
+      if (!lista.length) html += '<div class="focoObra">' + t('foco_sin') + '</div>';
       lista.forEach((c) => {
         html += '<div class="focoDato"><span>' + c.etiqueta + '</span><b class="' + (c.valor > 0 ? 'ambar' : 'verde') + '">' + c.valor + '</b></div>';
       });
-      html += '<div class="focoDato"><span>Personas en la sala</span><b>' + (agente.oficina === id ? (d.personas || 0) + ' (contigo)' : (d.personas || 0)) + '</b></div>';
-      if (agente.oficina === id) html += '<div class="focoAct"><span class="punto"></span>' + (agente.actividad || 'trabajando aquí') + '</div>';
+      html += '<div class="focoDato"><span>' + t('foco_personas') + '</span><b>' + (agente.oficina === id ? (d.personas || 0) + t('foco_contigo') : (d.personas || 0)) + '</b></div>';
+      if (agente.oficina === id) html += '<div class="focoAct"><span class="punto"></span>' + (agente.actividad || t('foco_trabajando')) + '</div>';
     }
     cont.innerHTML = html;
   }
@@ -3421,7 +3594,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   const chat = { oficina: null, historial: {} };
   function datosDeSala(o) {
     const d = (o && o.data) || {};
-    if (o && o.obra) return 'está en obras: falta el módulo ' + (d.modulo || 'por instalar') + '.';
+    if (o && o.obra) return t('chat_datos_obra', { m: d.modulo || '?' });
     const partes = [];
     if (d.principal) partes.push(d.principal.valor + ' ' + d.principal.etiqueta.toLowerCase());
     (d.extra || []).forEach((x) => partes.push(x.valor + ' ' + x.etiqueta.toLowerCase()));
@@ -3446,50 +3619,50 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
       const p = ESTADO.plantas[i];
       if ((p.salas || []).some((s) => s.id === id)) return p.nombre + ', ' + (p.subtitulo || '');
     }
-    return 'azotea';
+    return t('azotea_rot');
   }
-  function fmtF(s) { const p = String(s).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0].slice(2) : s; }
-  function fmtN(v) { return Number(v).toLocaleString('es-ES', { maximumFractionDigits: 2 }); }
+  function fmtF(s) { const p = String(s).split('-'); if (p.length !== 3) return s; return idioma === 'en' ? p[1] + '/' + p[2] + '/' + p[0].slice(2) : p[2] + '/' + p[1] + '/' + p[0].slice(2); }
+  function fmtN(v) { return Number(v).toLocaleString(LOC, { maximumFractionDigits: 2 }); }
   function responderChat(o, texto) {
     const d = o.data || {};
-    const t = (texto || '').toLowerCase();
+    const q = (texto || '').toLowerCase();
     const det = d.detalle;
-    if (/\b(hola|buenas|buenos)\b/.test(t)) return 'Hola. Estoy en ' + o.nombre + '. ' + datosDeSala(o);
-    if (/\b(resumen|resume|res[uú]meme|panorama)\b/.test(t)) return o.nombre + ': ' + datosDeSala(o);
-    if (/\b(d[oó]nde|donde)\b/.test(t) && /(est[aá]s|estoy|estamos)/.test(t)) return 'Estoy en ' + o.nombre + ' (' + plantaDeSala(o.id) + ').';
+    if (/\b(hola|buenas|buenos|hi|hello)\b/.test(q)) return t('chat_hola', { sala: o.nombre, datos: datosDeSala(o) });
+    if (/\b(resumen|resume|res[uú]meme|panorama|summar\w*)\b/.test(q)) return o.nombre + ': ' + datosDeSala(o);
+    if (/\b(d[oó]nde|donde|where)\b/.test(q) && /(est[aá]s|estoy|estamos|are you)/.test(q)) return t('chat_estoy', { sala: o.nombre, planta: plantaDeSala(o.id) });
     if (det && det.top && det.top.length) {
       const linea = (x) => x.n + (x.x ? ' (' + x.x + ')' : '') + (x.f ? ', ' + fmtF(x.f) : '') + (x.i != null ? ', ' + fmtN(x.i) + ' €' : '');
-      if (/\b(cu[aá]nto|total|suman|suma|importe|valor)\b/.test(t) && det.total != null) {
-        return 'En ' + o.nombre + ' suman ' + fmtN(det.total) + ' € entre los ' + d.principal.valor + ' ' + d.principal.etiqueta.toLowerCase() + '.';
+      if (/\b(cu[aá]nto|total|suman|suma|importe|valor|how much)\b/.test(q) && det.total != null) {
+        return t('chat_total', { sala: o.nombre, n: fmtN(det.total), c: d.principal.valor, etq: d.principal.etiqueta.toLowerCase() });
       }
-      if (/\b(m[aá]s viejo|m[aá]s vieja|m[aá]s antiguo|m[aá]s antigua|viejos|viejas|antiguos|antiguas|primeros|primeras|lista|detalle|ense[nñ]a|cu[aá]les|cu[aá]l)\b/.test(t) ||
-          /^(s[ií]|vale|adelante|dale|venga|lo miramos|vamos|claro)([\s,.;!]|$)/.test(t)) {
-        return 'Los ' + det.top.length + ' más antiguos de ' + o.nombre + ': ' + det.top.map(linea).join('; ') + '.';
+      if (/\b(m[aá]s viejo|m[aá]s vieja|m[aá]s antiguo|m[aá]s antigua|viejos|viejas|antiguos|antiguas|primeros|primeras|lista|detalle|ense[nñ]a|cu[aá]les|cu[aá]l|oldest|list)\b/.test(q) ||
+          /^(s[ií]|si|yes|vale|adelante|dale|venga|lo miramos|vamos|claro|ok)([\s,.;!]|$)/.test(q)) {
+        return t('chat_top', { n: det.top.length, sala: o.nombre, lista: det.top.map(linea).join('; ') });
       }
     }
-    if (/\b(pendiente|pendientes|tareas|tienes|hay|cu[aá]nt)\b/.test(t)) {
+    if (/\b(pendiente|pendientes|tareas|tienes|hay|cu[aá]nt|pending|what)\b/.test(q)) {
       if (d.principal && d.principal.valor > 0) {
-        let s = 'Lo que más pesa en ' + o.nombre + ': ' + d.principal.valor + ' ' + d.principal.etiqueta.toLowerCase() + '.';
+        let s2 = t('chat_pesa', { sala: o.nombre, v: d.principal.valor, etq: d.principal.etiqueta.toLowerCase() });
         const ex = (d.extra || []).filter((x) => x.valor > 0).slice(0, 2);
-        if (ex.length) s += ' También: ' + ex.map((x) => x.valor + ' ' + x.etiqueta.toLowerCase()).join('; ') + '.';
-        return s;
+        if (ex.length) s2 += t('chat_tambien', { lista: ex.map((x) => x.valor + ' ' + x.etiqueta.toLowerCase()).join('; ') });
+        return s2;
       }
-      return 'En ' + o.nombre + ' no hay nada pendiente: ' + datosDeSala(o);
+      return t('chat_nada', { sala: o.nombre, datos: datosDeSala(o) });
     }
-    return 'Eso no lo tengo preparado en la demo. De ' + o.nombre + ' puedo darte el recuento, los 3 más antiguos o el total; por ejemplo: «¿Cuáles son los más viejos?».';
+    return t('chat_fallback', { sala: o.nombre });
   }
   function saludoSala(id) {
     const o = salas3D[id];
     if (!o) return '';
-    if (o.obra) return 'Esta sala está en obras: falta el módulo ' + (o.data.modulo || '') + ' en tu Odoo.';
-    if (id === 'nucleo') return 'Estás en el núcleo: modelo, skills y memoria. Pregúntame lo que quieras.';
-    if (o.data.principal) return 'Aquí hay ' + o.data.principal.valor + ' ' + o.data.principal.etiqueta.toLowerCase() + '. ¿Lo miramos?';
-    return 'Estoy en ' + o.nombre + '. ¿Qué necesitas?';
+    if (o.obra) return t('chat_saludo_obra', { m: o.data.modulo || '' });
+    if (id === 'nucleo') return t('chat_saludo_nucleo');
+    if (o.data.principal) return t('chat_saludo_principal', { v: o.data.principal.valor, etq: o.data.principal.etiqueta.toLowerCase() });
+    return t('chat_saludo_generico', { sala: o.nombre });
   }
   function cambiarChat(id) {
     chat.oficina = id;
     const o = salas3D[id];
-    $('#chatTitulo').textContent = 'Hablar con OdooClaw · ' + (o ? o.nombre : '');
+    $('#chatTitulo').textContent = t('chat_titulo', { sala: o ? o.nombre : '' });
     if (!chat.historial[id]) chat.historial[id] = [{ de: 'agente', texto: saludoSala(id), hora: hora() }];
     pintarChat();
   }
@@ -3509,7 +3682,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     const cont = $('#chips');
     cont.innerHTML = '';
     const o = salas3D[chat.oficina];
-    const sugerencias = o && o.data && o.data.principal ? ['¿Qué tienes pendiente aquí?', 'Resume esta oficina', '¿Y si subo a Ventas?'] : ['Resume esta oficina', '¿Dónde estás?', '¿Y si subo a Ventas?'];
+    const sugerencias = o && o.data && o.data.principal ? [t('chip_pend'), t('chip_resumen'), t('chip_ventas')] : [t('chip_resumen'), t('chip_donde'), t('chip_ventas')];
     sugerencias.forEach((s) => {
       const b = document.createElement('button'); b.textContent = s;
       b.addEventListener('click', () => enviarChat(s));
@@ -3517,35 +3690,35 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     });
   }
   function enviarChat(texto) {
-    const t = (texto || '').trim();
-    if (!t) return;
+    const q = (texto || '').trim();
+    if (!q) return;
     const id = chat.oficina;
     if (!chat.historial[id]) chat.historial[id] = [];
-    chat.historial[id].push({ de: 'yo', texto: t, hora: hora() });
+    chat.historial[id].push({ de: 'yo', texto: q, hora: hora() });
     pintarChat();
     $('#texto').value = '';
     ultimaInteraccion = Date.now();
-    const dest = salaMencionada(t);
-    const verboMover = /\b(ve|vete|vamos|vayamos|sube|subo|ll[eé]vame|ir|mu[eé]strame|abre|pasa|quiero ver)\b/i.test(t);
+    const dest = salaMencionada(q);
+    const verboMover = /\b(ve|vete|vamos|vayamos|sube|subo|ll[eé]vame|ir|mu[eé]strame|abre|pasa|quiero ver|go to|take me|show me)\b/i.test(q);
     const mueve = dest && dest.id !== id && verboMover;
-    if (window.__TOWER_CHAT__ && !mueve) { preguntarGateway(t, id); return; }
+    if (window.__TOWER_CHAT__ && !mueve) { preguntarGateway(q, id); return; }
     let resp;
-    if (mueve) resp = 'Voy a ' + dest.nombre + '. Te espero allí.';
-    else if (dest && dest.id !== id) resp = 'En ' + dest.nombre + ': ' + datosDeSala(dest);
-    else resp = responderChat(salas3D[id], t);
+    if (mueve) resp = t('chat_voy', { sala: dest.nombre });
+    else if (dest && dest.id !== id) resp = t('chat_dest', { sala: dest.nombre, datos: datosDeSala(dest) });
+    else resp = responderChat(salas3D[id], q);
     const retraso = 500 + Math.min(900, resp.length * 6);
     const typing = document.createElement('div');
-    typing.className = 'msg agente'; typing.innerHTML = '<span class="q">escribiendo…</span>';
+    typing.className = 'msg agente'; typing.innerHTML = '<span class="q">' + t('escribiendo') + '</span>';
     hilo.appendChild(typing); hilo.scrollTop = hilo.scrollHeight;
     setTimeout(() => {
       typing.remove();
       chat.historial[id].push({ de: 'agente', texto: resp, hora: hora() });
       if (chat.oficina === id) pintarChat();
       if (mueve) {
-        irASala(dest.id, { tool: 'chat', modelo: (dest.data && dest.data.modulo) || 'chat', texto: 'Yendo a ' + dest.nombre + ' porque me lo pides' });
+        irASala(dest.id, { tool: 'chat', modelo: (dest.data && dest.data.modulo) || 'chat', texto: t('chat_yendo', { sala: dest.nombre }) });
         enfocarSala(dest.id);
         if (!chat.historial[dest.id]) chat.historial[dest.id] = [];
-        chat.historial[dest.id].push({ de: 'agente', texto: 'Ya estoy en ' + dest.nombre + '. ' + datosDeSala(dest), hora: hora() });
+        chat.historial[dest.id].push({ de: 'agente', texto: t('chat_ya', { sala: dest.nombre, datos: datosDeSala(dest) }), hora: hora() });
         if (chat.oficina === dest.id) pintarChat();
       }
     }, retraso);
@@ -3554,7 +3727,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   function preguntarGateway(texto, id) {
     const o = salas3D[id];
     const typing = document.createElement('div');
-    typing.className = 'msg agente'; typing.innerHTML = '<span class="q">escribiendo\u2026</span>';
+    typing.className = 'msg agente'; typing.innerHTML = '<span class=\"q\">' + t('escribiendo') + '</span>';
     hilo.appendChild(typing); hilo.scrollTop = hilo.scrollHeight;
     fetch(window.__TOWER_CHAT__ + '/ask', {
       method: 'POST', credentials: 'same-origin',
@@ -3575,7 +3748,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
             intentos += 1;
             if (intentos > 80) {
               typing.remove();
-              chat.historial[id].push({ de: 'agente', texto: 'El gateway no ha contestado a tiempo.', hora: hora() });
+              chat.historial[id].push({ de: 'agente', texto: t('chat_gw_timeout'), hora: hora() });
               if (chat.oficina === id) pintarChat();
               return;
             }
@@ -3585,7 +3758,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
       setTimeout(mirar, 1200);
     }).catch((e) => {
       typing.remove();
-      chat.historial[id].push({ de: 'agente', texto: 'No he podido hablar con el gateway: ' + e.message, hora: hora() });
+      chat.historial[id].push({ de: 'agente', texto: t('chat_gw_error', { e: e.message }), hora: hora() });
       if (chat.oficina === id) pintarChat();
     });
   }
@@ -3768,6 +3941,45 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
       if (c.position.x > MITAD + 10) c.position.x = -MITAD - 10;
       if (c.position.x < -MITAD - 10) c.position.x = MITAD + 10;
     }
+    // parque y ascensor
+    for (let i = 0; i < vida.asientos.length; i++) {
+      const a2 = vida.asientos[i];
+      a2.g.rotation.x = Math.sin(t * 1.5 + a2.fase) * 0.32;
+    }
+    for (let i = 0; i < vida.corredores.length; i++) {
+      const c = vida.corredores[i];
+      c.a += c.v * dt;
+      c.g.position.x = c.cx + Math.cos(c.a) * c.r;
+      c.g.position.z = c.cz + Math.sin(c.a) * c.r;
+      c.g.rotation.y = -c.a - Math.PI / 2;
+    }
+    if (vida.tobogan) {
+      const u = (t * 0.42) % 1;
+      const n = vida.tobogan;
+      if (u < 0.72) {
+        const k = u / 0.72;
+        n.g.visible = true;
+        n.g.position.set(n.base.x, n.base.y + 1.6 - k * 1.5, n.base.z + 0.15 + k * 3.1);
+        n.g.rotation.x = -0.4;
+      } else n.g.visible = false;
+    }
+    {
+      const E = elevador;
+      if (E.cab) {
+        if (E.espera > 0) E.espera -= dt;
+        else {
+          const destino = LOSA + (E.idx + E.dir) * ALTO;
+          const dy = destino - E.y;
+          const paso = 3.2 * dt;
+          if (Math.abs(dy) <= paso) {
+            E.y = destino; E.idx += E.dir;
+            E.espera = (E.idx === 0 || E.idx === NPL) ? 1.9 : 1.1;
+            if (E.idx >= NPL) E.dir = -1; else if (E.idx <= 0) E.dir = 1;
+          } else E.y += Math.sign(dy) * paso;
+          E.cab.position.y = E.y;
+        }
+      }
+    }
     luzTrabajo.intensity = (noche ? 1.45 : 0.95) + Math.sin(t * 2.2) * 0.12;
 
     // destello
@@ -3833,9 +4045,19 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   };
   window.__listo = true;
 
-  if (window.__TOWER_CHAT__) {
+  {
     const pie = $('#pie');
-    if (pie) pie.textContent = 'Edificio de la demo real de Odoo: módulos instalados y contadores de mail.odooclaw.area. El chat va al gateway de OdooClaw; el guion del agente sigue siendo simulado.';
+    if (pie) pie.textContent = window.__TOWER_CHAT__ ? t('pie_gateway') : t('pie');
+    const sub = $('#subtitulo');
+    if (sub) sub.textContent = t('subtitulo', { cliente: ESTADO.cliente || '', apps: ESTADO.edificio ? ESTADO.edificio.apps_instaladas : '', salas: Object.keys(salas3D).filter((k) => k !== 'nucleo').length });
+    if ($('#plegar')) $('#plegar').title = t('plegar');
+    if ($('#tema')) $('#tema').title = t('tema');
+    const bi = $('#idioma');
+    if (bi) {
+      bi.textContent = idioma.toUpperCase();
+      bi.title = t('idioma');
+      bi.addEventListener('click', () => { try { localStorage.setItem('torre-idioma', idioma === 'es' ? 'en' : 'es'); } catch (e) {} location.reload(); });
+    }
   }
   iniciar();
   animar();
