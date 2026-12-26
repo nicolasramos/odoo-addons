@@ -2282,6 +2282,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   /* ---------- materiales y helpers ---------- */
   const personasAnim = [];
   const vida = { asientos: [], corredores: [], tobogan: null };
+  const luzSalas = [];
   const COLOR = {
     losa: 0xece4ea, canto: 0x714b67, pared: 0xf2ede3, tabique: 0xece6db,
     acero: 0x4a525c, aceroOscuro: 0x2c333c, madera: 0xc39a66, maderaOscura: 0x8a6a44,
@@ -2291,6 +2292,17 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     libroA: 0xc85c4a, libroB: 0x4a7fb0, libroC: 0xd6a83c, libroD: 0x5f9a6e, libroE: 0x8a6aa0,
   };
   const mats = new Map();
+  const TEX_LUZ = (function () {
+    const c = lienzo(128, 128), x = c.getContext('2d');
+    const gr = x.createRadialGradient(64, 64, 6, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.5, 'rgba(255,246,224,0.8)');
+    gr.addColorStop(0.85, 'rgba(255,236,200,0.3)');
+    gr.addColorStop(1, 'rgba(255,230,190,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+
   function mat(color, opts) {
     const k = color + '|' + (opts ? JSON.stringify(opts) : '');
     if (mats.has(k)) return mats.get(k);
@@ -3082,10 +3094,29 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     const obra = sala.estado !== 'abierta';
     const monitores = [];
 
-    const planoLuz = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.2), new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0, depthWrite: false }));
+    const planoLuz = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.6), new THREE.MeshBasicMaterial({ color: 0xffd9a0, map: TEX_LUZ, transparent: true, opacity: 0, depthWrite: false }));
     planoLuz.rotation.x = -Math.PI / 2;
-    planoLuz.position.set(0, YS + 0.02, -1.0);
+    planoLuz.position.set(0, YS + 0.025, -1.0);
     g.add(planoLuz);
+    const notif = !obra && !!(sala.principal && sala.principal.valor > 0);
+    const paredLuz = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.2), new THREE.MeshBasicMaterial({ color: 0xffdba8, map: TEX_LUZ, transparent: true, opacity: 0, depthWrite: false }));
+    paredLuz.position.set(0, YS + 1.3, -FONDO / 2 + 0.13);
+    g.add(paredLuz);
+    const plafon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.55), new THREE.MeshBasicMaterial({ color: 0xe9e2d6 }));
+    plafon.position.set(0, ALTO - LOSA - 0.06, -0.6);
+    g.add(plafon);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_LUZ, color: 0xffbf6a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    halo.position.set(0, ALTO - LOSA - 0.4, -0.6);
+    halo.scale.setScalar(notif ? 1.9 : 1.35);
+    g.add(halo);
+    let anillo = null;
+    if (notif) {
+      anillo = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.95, 36), new THREE.MeshBasicMaterial({ color: 0xff9d00, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+      anillo.rotation.x = -Math.PI / 2;
+      anillo.position.set(0, YS + 0.04, 0.72);
+      g.add(anillo);
+    }
+    luzSalas.push({ id: sala.id, planoLuz: planoLuz, paredLuz: paredLuz, plafon: plafon, halo: halo, anillo: anillo, notif: notif, obra: obra, fase: x * 0.37 + pi * 1.3 });
 
     let estadoTxt, colLinea;
     if (obra) { estadoTxt = t('estado_obras'); colLinea = '#e6a93c'; }
@@ -3441,7 +3472,6 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
   function marcarActiva(id) {
     Object.keys(salas3D).forEach((k) => {
       const o = salas3D[k];
-      if (o.planoLuz) o.planoLuz.material.opacity = 0;
       o.monitores.forEach((m) => { m.color.setHex(0x1d2b30); });
       // las presencias vuelven a mostrarse segun su carga
       (presencias[k] || []).forEach((p, i) => { p.visible = i < (o.data.personas || 0); });
@@ -3449,7 +3479,6 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     });
     const o = salas3D[id];
     if (!o) return;
-    if (o.planoLuz) o.planoLuz.material.opacity = 0.16;
     o.monitores.forEach((m) => { m.color.setHex(0x2fc4bf); });
     luzTrabajo.position.set(o.x, o.ySuelo + 2.6, -0.3);
     if (id !== 'nucleo') {
@@ -3941,6 +3970,25 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
       if (c.position.x > MITAD + 10) c.position.x = -MITAD - 10;
       if (c.position.x < -MITAD - 10) c.position.x = MITAD + 10;
     }
+    // luces de oficina: leve en todas, mas fuerte + anillo en las que tienen notificacion
+    {
+      const luzBase = noche ? 0.56 : 0.46;
+      for (let i = 0; i < luzSalas.length; i++) {
+        const L = luzSalas[i];
+        let op = L.obra ? 0.08 : luzBase;
+        if (L.notif) op = (noche ? 0.86 : 0.74) + Math.sin(t * 2.3 + L.fase) * 0.05;
+        if (L.id === agente.oficina) op = Math.max(op, 0.88);
+        L.planoLuz.material.opacity = op;
+        L.paredLuz.material.opacity = L.obra ? 0.04 : (L.notif ? (noche ? 0.66 : 0.5) : (noche ? 0.42 : 0.3));
+        L.plafon.material.color.setHex(L.obra ? 0x8d8578 : (L.notif ? (noche ? 0xfff0c4 : 0xfff6e2) : (noche ? 0xd8ccb6 : 0xe9e2d6)));
+        L.halo.material.opacity = L.obra ? 0 : (L.id === agente.oficina ? (noche ? 0.72 : 0.55) : (L.notif ? (noche ? 0.55 : 0.4) : (noche ? 0.32 : 0.2))) + Math.sin(t * 1.7 + L.fase) * 0.03;
+        if (L.anillo) {
+          const k = 0.5 + 0.5 * Math.sin(t * 2.1 + L.fase * 0.6);
+          L.anillo.material.opacity = 0.38 + k * 0.34;
+          L.anillo.scale.setScalar(0.94 + k * 0.14);
+        }
+      }
+    }
     // parque y ascensor
     for (let i = 0; i < vida.asientos.length; i++) {
       const a2 = vida.asientos[i];
@@ -4044,6 +4092,7 @@ html,body{margin:0;height:100%;background:var(--suelo);color:var(--tinta);
     estado: ESTADO
   };
   window.__listo = true;
+  window.__debug = window.__debug || {}; window.__debug.luces = luzSalas;
 
   {
     const pie = $('#pie');
