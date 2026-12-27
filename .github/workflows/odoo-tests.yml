@@ -7,6 +7,8 @@ on:
       - 'odoo_agent_sale/**'
       - 'odooclaw_mcp/**'
       - 'odooclaw_tower/**'
+      - 'odooclaw_evolution/**'
+      - 'mail_bot_odooclaw*/**'
       - '.github/workflows/odoo-tests.yml'
   push:
     branches:
@@ -16,6 +18,8 @@ on:
       - 'odoo_agent_sale/**'
       - 'odooclaw_mcp/**'
       - 'odooclaw_tower/**'
+      - 'odooclaw_evolution/**'
+      - 'mail_bot_odooclaw*/**'
       - '.github/workflows/odoo-tests.yml'
   workflow_dispatch:
 
@@ -84,9 +88,9 @@ jobs:
             --db_user=odoo \
             --db_password=odoo \
             -d odoo_agent_ci \
-            -i odoo_agent,odoo_agent_sale,odooclaw_mcp,odooclaw_tower \
+            -i odoo_agent,odoo_agent_sale,odooclaw_mcp,odooclaw_evolution,odooclaw_tower,mail_bot_odooclaw,mail_bot_odooclaw_account,mail_bot_odooclaw_crm,mail_bot_odooclaw_expense,mail_bot_odooclaw_fleet,mail_bot_odooclaw_hr,mail_bot_odooclaw_project,mail_bot_odooclaw_purchase,mail_bot_odooclaw_sale,mail_bot_odooclaw_stock \
             --test-enable \
-            --test-tags=/odoo_agent,/odoo_agent_sale,/odooclaw_mcp,/odooclaw_tower \
+            --test-tags=/odoo_agent,/odoo_agent_sale,/odooclaw_mcp,/odooclaw_evolution,/odooclaw_tower,/mail_bot_odooclaw,/mail_bot_odooclaw_account,/mail_bot_odooclaw_crm,/mail_bot_odooclaw_expense,/mail_bot_odooclaw_fleet,/mail_bot_odooclaw_hr,/mail_bot_odooclaw_project,/mail_bot_odooclaw_purchase,/mail_bot_odooclaw_sale,/mail_bot_odooclaw_stock \
             --stop-after-init \
             --without-demo=all \
             --log-level=test 2>&1 | tee odoo-ci.log
@@ -94,4 +98,5 @@ jobs:
       - name: Fail when the suite did not actually run
         run: |
           grep -q "odoo.tests.stats: odooclaw_mcp:" odoo-ci.log
+          grep -q "odoo.tests.stats: mail_bot_odooclaw:" odoo-ci.log
           grep -q "Modules loaded" odoo-ci.log
