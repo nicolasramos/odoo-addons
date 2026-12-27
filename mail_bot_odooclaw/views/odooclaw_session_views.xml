@@ -86,7 +86,14 @@
         <field name="model">odooclaw.session</field>
         <field name="arch" type="xml">
             <search string="Sessions">
-                <field name="subject" />
+                <!-- §4.4/C4: the search bar owns its domain through the
+                     filter_domain of the first field — search_model.js
+                     _getFieldDomain evaluates it with self = the typed text.
+                     Without it the client falls back to
+                     [("subject", "ilike", text)] and free text only covers
+                     Subject. Five leaves need four "|" operators (prefix
+                     notation), the same idiom as the core product view. -->
+                <field name="subject" filter_domain="['|','|','|','|',('subject','ilike',self),('document','ilike',self),('last_message','ilike',self),('channel','ilike',self),('state','ilike',self)]"/>
                 <field name="document" />
                 <field name="last_message" />
                 <field name="channel" />
