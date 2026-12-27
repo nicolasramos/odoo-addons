@@ -124,6 +124,7 @@ export class OdooClawVoiceCallService {
         this._startedAt = 0;
         this._timer = null;
         this._intentionalEnd = false;
+        this._starting = false;
     }
 
     // ------------------------------------------------------------------
@@ -178,9 +179,22 @@ export class OdooClawVoiceCallService {
     // ------------------------------------------------------------------
 
     async startCall() {
-        if (this.isActive) {
+        if (this.isActive || this._starting) {
             return;
         }
+        // Synchronous reentrancy guard (NRA-6813 B4): the startup window
+        // (RPCs + getUserMedia + socket) keeps the state IDLE, so a second
+        // click must not start a parallel call and leak the first
+        // MediaStream. Set before the first await, cleared on every exit.
+        this._starting = true;
+        try {
+            await this._startCallInner();
+        } finally {
+            this._starting = false;
+        }
+    }
+
+    async _startCallInner() {
         await this.loadConfig();
         if (!this.canCall) {
             return;
@@ -254,6 +268,9 @@ export class OdooClawVoiceCallService {
                 ws.send(JSON.stringify({ type: "auth", token: session.token }));
             };
             ws.onmessage = (ev) => {
+                if (this._ws !== ws) {
+                    return; // stale socket from a previous call (B3b)
+                }
                 if (typeof ev.data === "string") {
                     let event;
                     try {
@@ -281,6 +298,9 @@ export class OdooClawVoiceCallService {
                 this._enqueuePlayback(new Int16Array(ev.data));
             };
             ws.onerror = () => {
+                if (this._ws !== ws) {
+                    return; // stale socket from a previous call (B3b)
+                }
                 if (!settled) {
                     settled = true;
                     clearTimeout(timeout);
@@ -288,6 +308,9 @@ export class OdooClawVoiceCallService {
                 }
             };
             ws.onclose = () => {
+                if (this._ws !== ws) {
+                    return; // an old call closing must never end a new one (B3b)
+                }
                 this._ws = null;
                 if (!settled) {
                     // Closed before `ready`: auth failure, gateway down or
@@ -350,6 +373,9 @@ export class OdooClawVoiceCallService {
         if (this._ws && this._ws.readyState === WebSocket.OPEN) {
             this._ws.send(JSON.stringify({ type: "end" }));
         }
+        // Close AND detach the socket: an in-flight frame must never reach
+        // playback after hanging up (NRA-6813 B3a).
+        this._closeSocket();
         this._stopTimer();
         this._teardownAudio();
         this.state.callState = CALL_STATE_ENDED;
@@ -454,6 +480,11 @@ export class OdooClawVoiceCallService {
     // ------------------------------------------------------------------
 
     _enqueuePlayback(pcm) {
+        if (this._intentionalEnd || this.state.callState === CALL_STATE_ENDED) {
+            // Hung up or call over: never lazily recreate an AudioContext
+            // for a frame that was still in flight (NRA-6813 B3a).
+            return;
+        }
         if (!this._playbackCtx) {
             this._playbackCtx = new AudioContext({ sampleRate: this._playbackRate });
         }
@@ -510,17 +541,32 @@ export class OdooClawVoiceCallService {
         }
     }
 
+    /**
+     * Detach every handler and close the current socket. Detaching first
+     * guarantees no late event of a hung-up or superseded call can touch
+     * the service state (NRA-6813 B3).
+     */
+    _closeSocket() {
+        const ws = this._ws;
+        this._ws = null;
+        if (!ws) {
+            return;
+        }
+        ws.onopen = null;
+        ws.onmessage = null;
+        ws.onerror = null;
+        ws.onclose = null;
+        try {
+            ws.close();
+        } catch (ev) {
+            /* already closed */
+        }
+    }
+
     _teardown() {
         this._intentionalEnd = true;
         this._teardownAudio();
-        if (this._ws) {
-            try {
-                this._ws.close();
-            } catch (ev) {
-                /* already closed */
-            }
-            this._ws = null;
-        }
+        this._closeSocket();
     }
 
     _teardownAudio() {

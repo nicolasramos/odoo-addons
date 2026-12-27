@@ -8,10 +8,10 @@
 <templates xml:space="preserve">
     <t t-inherit="mail.ChatWindow" t-inherit-mode="extension">
         <xpath expr="//Thread" position="before">
-            <OdooClawCallPanel t-if="thread"/>
+            <OdooClawCallPanel t-if="thread" thread="thread"/>
         </xpath>
         <xpath expr="//Composer" position="before">
-            <OdooClawCallButton t-if="thread"/>
+            <OdooClawCallButton t-if="thread" thread="thread"/>
         </xpath>
     </t>
 

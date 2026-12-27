@@ -15,3 +15,4 @@ from . import test_cron_job
 from . import test_cron_job_gateway
 from . import test_call
 from . import test_voice_token
+from . import test_voice_ui_contract
