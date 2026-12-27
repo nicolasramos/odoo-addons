@@ -203,3 +203,66 @@ class TestVoiceCallServiceLifecycle(BaseCase):
             "throws a TypeError in setup() and the voice UI never mounts "
             "(review round 5, UX blocker). Use onWillUnmount.",
         )
+
+
+@tagged("post_install", "-at_install")
+class TestVoiceCallDiscussTemplateInheritance(BaseCase):
+    """NRA-6794 verify round 6 blocker: in the Odoo 18 build under test the
+    Discuss action renders `mail.Discuss` (mail/static/src/core/public_web/
+    discuss.xml inlines <Thread> and <Composer> inside
+    `<div class="o-mail-Discuss-threadContainer">`), NOT `mail.ChatWindow` —
+    which in this build is only rendered by chat_hub (livechat bubbles).
+
+    An extension of `mail.ChatWindow` alone is therefore inert: the template
+    registers fine (the bundle carries the t-inherit XML and the runtime
+    applyInheritance runs) but no component ever renders it, so the call
+    button never mounts and the DOM has zero odooclaw elements. The XML must
+    extend `mail.Discuss` (and keep `mail.ChatWindow` for the livechat
+    context, where it is the rendered template)."""
+
+    def setUp(self):
+        self.xml = _read(XML_PATH)
+        self.blocks = dict(
+            (name, body)
+            for name, body in re.findall(
+                r'<t t-inherit="([^"]+)"[^>]*>(.*?)</t>', self.xml, re.S
+            )
+        )
+
+    def test_extends_mail_discuss(self):
+        self.assertIn(
+            "mail.Discuss",
+            self.blocks,
+            "voice_call.xml must extend mail.Discuss: it is the template the "
+            "Discuss action renders in this Odoo 18 build; extending only "
+            "mail.ChatWindow leaves the call UI unreachable (verify r6)",
+        )
+
+    def test_discuss_extension_anchors_thread_and_composer(self):
+        block = self.blocks.get("mail.Discuss", "")
+        self.assertTrue(block, "a mail.Discuss inherit block must exist")
+        self.assertIn(
+            'expr="//Thread"',
+            block,
+            "the mail.Discuss extension must insert before //Thread (panel)",
+        )
+        self.assertIn(
+            'expr="//Composer"',
+            block,
+            "the mail.Discuss extension must insert before //Composer (button)",
+        )
+        self.assertEqual(
+            block.count('position="before"'),
+            2,
+            "both mail.Discuss insertions must use position=\"before\"",
+        )
+        self.assertIn("<OdooClawCallPanel", block)
+        self.assertIn("<OdooClawCallButton", block)
+
+    def test_keeps_chat_window_extension(self):
+        self.assertIn(
+            "mail.ChatWindow",
+            self.blocks,
+            "keep the mail.ChatWindow extension: chat_hub (livechat) still "
+            "renders that template in this build",
+        )

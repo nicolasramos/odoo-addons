@@ -1,12 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Browser voice call UI (NRA-6794 F1).
 
-     Extends `mail.ChatWindow` the same way Odoo core's discuss call
-     patch does: the call panel goes above the thread, the call button
+     Extends the Discuss chat templates the same way Odoo core's discuss
+     call patch does: the call panel goes above the thread, the call button
      above the composer. Both components self-hide unless the voice
-     channel is enabled and the user may call (CA1/CA6). -->
+     channel is enabled and the user may call (CA1/CA6).
+
+     TWO inherit targets, because the Odoo 18 build under test renders the
+     Discuss action from `mail.Discuss` (mail/static/src/core/public_web/
+     discuss.xml inlines <Thread> and <Composer> inside
+     div.o-mail-Discuss-threadContainer), while `mail.ChatWindow` is only
+     rendered by chat_hub (livechat bubbles). Extending only one of them
+     leaves the call UI unreachable in the other context (verify round 6:
+     zero odooclaw elements in the DOM). Same anchors on both. -->
 <templates xml:space="preserve">
     <t t-inherit="mail.ChatWindow" t-inherit-mode="extension">
+        <xpath expr="//Thread" position="before">
+            <OdooClawCallPanel t-if="thread" thread="thread"/>
+        </xpath>
+        <xpath expr="//Composer" position="before">
+            <OdooClawCallButton t-if="thread" thread="thread"/>
+        </xpath>
+    </t>
+
+    <t t-inherit="mail.Discuss" t-inherit-mode="extension">
         <xpath expr="//Thread" position="before">
             <OdooClawCallPanel t-if="thread" thread="thread"/>
         </xpath>
