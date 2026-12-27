@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nicolás Ramos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="action_odooclaw_tower" model="ir.actions.client">
+        <field name="name">La Torre</field>
+        <field name="tag">odooclaw_tower</field>
+    </record>
+
+    <menuitem
+        id="menu_odooclaw_tower"
+        name="La Torre"
+        action="action_odooclaw_tower"
+        parent="mail.menu_root_discuss"
+        sequence="61"
+    />
+</odoo>
