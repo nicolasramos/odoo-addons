@@ -16,6 +16,12 @@
  */
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
+// Raw JSON transport for the two Odoo json routes. This build registers the
+// ORM service under "orm" and the services registry carries no "rpc" entry,
+// so a registry lookup for rpc yields undefined; @web/core/network/rpc
+// exports the rpc() function instead (verify round 7: "this.rpc is not a
+// function" on the first mount of the call button).
+import { rpc } from "@web/core/network/rpc";
 
 export const CALL_STATE_IDLE = "idle";
 export const CALL_STATE_LISTENING = "listening";
@@ -95,7 +101,6 @@ export const CLOSE_REASON_TEXTS = {
 export class OdooClawVoiceCallService {
     constructor(env) {
         this.env = env;
-        this.rpc = env.services.rpc;
         // Plain (non-reactive) state with auto-notify setters. A web client
         // service is started OUTSIDE any OWL component, so an OWL hook here
         // would throw "No active component" and blank the whole backend
@@ -185,7 +190,7 @@ export class OdooClawVoiceCallService {
     /** Fetch the call config once; the button shows only when allowed. */
     loadConfig() {
         if (!this._configPromise) {
-            this._configPromise = this.rpc("/odooclaw/call/config", {})
+            this._configPromise = rpc("/odooclaw/call/config", {})
                 .then((result) => {
                     this.state.config = result;
                 })
@@ -259,7 +264,7 @@ export class OdooClawVoiceCallService {
 
         let session;
         try {
-            session = await this.rpc("/odooclaw/call/token", {});
+            session = await rpc("/odooclaw/call/token", {});
         } catch (ev) {
             this.state.error = _t("The voice call could not be started.");
             return;
