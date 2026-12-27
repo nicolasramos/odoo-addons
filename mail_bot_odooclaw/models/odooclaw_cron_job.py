@@ -485,9 +485,11 @@ class OdooclawCronJob(models.Model):
         match = re.match(r"^(?:discuss|mail)\.channel_(\d+)$", job_data.get("to") or "")
         if not match:
             return self.env["res.users"]
-        channel = (
-            self.env["discuss.channel"].sudo().browse(int(match.group(1))).exists()
-        )
+        try:
+            channel_model = self.env["discuss.channel"]
+        except KeyError:  # Odoo 16 names it mail.channel
+            channel_model = self.env["mail.channel"]
+        channel = channel_model.sudo().browse(int(match.group(1))).exists()
         if not channel:
             return self.env["res.users"]
         if "channel_member_ids" in channel._fields:

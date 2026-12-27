@@ -611,15 +611,20 @@ class TestCronJobOwnershipMigration(TransactionCase):
         )
 
     def _chat(self, *partners):
-        return self.env["discuss.channel"].sudo().create(
-            {
-                "name": "OdooClaw test chat",
-                "channel_type": "group",
+        try:
+            channel_model = self.env["discuss.channel"]
+        except KeyError:
+            channel_model = self.env["mail.channel"]
+        if "channel_member_ids" in channel_model._fields:
+            vals = {
                 "channel_member_ids": [
                     (0, 0, {"partner_id": p.id}) for p in partners
-                ],
+                ]
             }
-        )
+        else:
+            vals = {"channel_partner_ids": [(6, 0, [p.id for p in partners])]}
+        vals.update({"name": "OdooClaw test chat", "channel_type": "group"})
+        return channel_model.sudo().create(vals)
 
     def _orphan(self, to):
         return {
