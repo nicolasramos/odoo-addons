@@ -87,6 +87,11 @@ class OdooClawTower(http.Controller):
         ch = self._chat_channel(user, bot)
         # The question goes in as written (no interface prefix: the model took
         # "Torre" for a customer name), escaped for HTML so newlines survive.
+        # "aquí" en la pregunta apunta a la sala de la torre; nota al final, no etiqueta
+        sala = payload.get("sala")
+        sala = sala.strip()[:60] if isinstance(sala, str) else ""
+        if sala:
+            texto = texto + "\n\n(Contexto: «aquí» es la sala «" + sala + "».)"
         cuerpo = html_escape(texto).replace("\n", "<br>")
         msg = ch.with_user(user).message_post(
             body=cuerpo, message_type="comment", subtype_xmlid="mail.mt_comment"

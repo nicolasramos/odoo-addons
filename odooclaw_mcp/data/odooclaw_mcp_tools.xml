@@ -27,19 +27,19 @@ try:
 except (TypeError, ValueError):
     limit = 20
 domain = ['|', ('name', 'ilike', query), ('vat', 'ilike', query)] if query else []
-records = env['res.partner'].search_read(domain, ['name', 'email', 'phone', 'vat'], limit=limit)
+records = env['res.partner'].search_read(domain, ['name', 'email', 'phone', 'vat'], limit=limit, order='id desc')
 action = {'count': len(records), 'records': records}
 ]]></field>
         </record>
 
         <record id="tool_search_partners" model="odooclaw.mcp.tool">
             <field name="name">search_partners</field>
-            <field name="description">Find customers and suppliers by name or VAT. Returns name, email, phone and VAT, up to 50 records. Read-only.</field>
+            <field name="description">Find customers and suppliers by name or VAT; with no query lists the most recent ones. Returns name, email, phone and VAT, up to 50 records. Read-only.</field>
             <field name="model_name">res.partner</field>
             <field name="action_id" ref="action_mcp_search_partners" />
             <field name="is_write" eval="False" />
             <field name="sequence">10</field>
-            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Text to match against the name or the VAT number."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Text to match against the name or the VAT number. Leave empty to list the most recent ones."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
         </record>
 
         <record id="action_mcp_search_sale_orders" model="ir.actions.server">
@@ -54,19 +54,19 @@ try:
 except (TypeError, ValueError):
     limit = 20
 domain = [('name', 'ilike', query)] if query else []
-records = env['sale.order'].search_read(domain, ['name', 'partner_id', 'state', 'amount_total', 'date_order'], limit=limit)
+records = env['sale.order'].search_read(domain, ['name', 'partner_id', 'state', 'amount_total', 'date_order'], limit=limit, order='date_order desc, id desc')
 action = {'count': len(records), 'records': records}
 ]]></field>
         </record>
 
         <record id="tool_search_sale_orders" model="odooclaw.mcp.tool">
             <field name="name">search_sale_orders</field>
-            <field name="description">Find quotations and sale orders by reference. Returns reference, customer, status, total and order date. Read-only.</field>
+            <field name="description">Find quotations and sale orders by reference; with no query lists the most recent orders. Returns reference, customer, status, total and order date. Read-only.</field>
             <field name="model_name">sale.order</field>
             <field name="action_id" ref="action_mcp_search_sale_orders" />
             <field name="is_write" eval="False" />
             <field name="sequence">20</field>
-            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Order reference or part of it, for example S00021."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Order reference or part of it, for example S00021. Leave empty to list the most recent orders."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
         </record>
 
         <record id="action_mcp_search_purchase_orders" model="ir.actions.server">
@@ -81,19 +81,19 @@ try:
 except (TypeError, ValueError):
     limit = 20
 domain = [('name', 'ilike', query)] if query else []
-records = env['purchase.order'].search_read(domain, ['name', 'partner_id', 'state', 'amount_total', 'date_order'], limit=limit)
+records = env['purchase.order'].search_read(domain, ['name', 'partner_id', 'state', 'amount_total', 'date_order'], limit=limit, order='date_order desc, id desc')
 action = {'count': len(records), 'records': records}
 ]]></field>
         </record>
 
         <record id="tool_search_purchase_orders" model="odooclaw.mcp.tool">
             <field name="name">search_purchase_orders</field>
-            <field name="description">Find purchase orders by reference. Returns reference, supplier, status, total and order date. Read-only.</field>
+            <field name="description">Find purchase orders by reference; with no query lists the most recent orders. Returns reference, supplier, status, total and order date. Read-only.</field>
             <field name="model_name">purchase.order</field>
             <field name="action_id" ref="action_mcp_search_purchase_orders" />
             <field name="is_write" eval="False" />
             <field name="sequence">30</field>
-            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Purchase order reference or part of it, for example P00042."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Purchase order reference or part of it, for example P00042. Leave empty to list the most recent orders."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
         </record>
 
         <record id="action_mcp_search_invoices" model="ir.actions.server">
@@ -108,19 +108,19 @@ try:
 except (TypeError, ValueError):
     limit = 20
 domain = [('name', 'ilike', query)] if query else []
-records = env['account.move'].search_read(domain, ['name', 'partner_id', 'move_type', 'state', 'amount_total', 'invoice_date'], limit=limit)
+records = env['account.move'].search_read(domain, ['name', 'partner_id', 'move_type', 'state', 'amount_total', 'invoice_date'], limit=limit, order='invoice_date desc, id desc')
 action = {'count': len(records), 'records': records}
 ]]></field>
         </record>
 
         <record id="tool_search_invoices" model="odooclaw.mcp.tool">
             <field name="name">search_invoices</field>
-            <field name="description">Find customer invoices and vendor bills by number. Returns number, partner, type, status, total and invoice date. Read-only.</field>
+            <field name="description">Find customer invoices and vendor bills by number; with no query lists the most recent ones. Returns number, partner, type, status, total and invoice date. Read-only.</field>
             <field name="model_name">account.move</field>
             <field name="action_id" ref="action_mcp_search_invoices" />
             <field name="is_write" eval="False" />
             <field name="sequence">40</field>
-            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Invoice or bill number, for example INV/2026/0001."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Invoice or bill number, for example INV/2026/0001. Leave empty to list the most recent ones."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
         </record>
 
         <record id="action_mcp_search_products" model="ir.actions.server">
@@ -135,19 +135,19 @@ try:
 except (TypeError, ValueError):
     limit = 20
 domain = ['|', ('name', 'ilike', query), ('default_code', 'ilike', query)] if query else []
-records = env['product.product'].search_read(domain, ['name', 'default_code', 'list_price', 'qty_available'], limit=limit)
+records = env['product.product'].search_read(domain, ['name', 'default_code', 'list_price', 'qty_available'], limit=limit, order='id desc')
 action = {'count': len(records), 'records': records}
 ]]></field>
         </record>
 
         <record id="tool_search_products" model="odooclaw.mcp.tool">
             <field name="name">search_products</field>
-            <field name="description">Find products and services by name or internal reference. Returns name, reference, sale price and quantity on hand. Read-only.</field>
+            <field name="description">Find products and services by name or internal reference; with no query lists the most recent ones. Returns name, reference, sale price and quantity on hand. Read-only.</field>
             <field name="model_name">product.product</field>
             <field name="action_id" ref="action_mcp_search_products" />
             <field name="is_write" eval="False" />
             <field name="sequence">50</field>
-            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Product name or internal reference."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}, "required": ["query"]}</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Product name or internal reference. Leave empty to list the most recent ones."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
         </record>
     </data>
 </odoo>
