@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import json
 import pathlib
+import re
 
 from urllib.parse import urlparse
 
@@ -11,9 +12,26 @@ from odoo import http
 from odoo.http import request
 from odoo.tools import html2plaintext
 
+from ..models.tower_estado import build_state
+
 TOWER_FILE = pathlib.Path(__file__).resolve().parent.parent / "static" / "tower" / "torre-odooclaw.html"
-MARKER = b'window.__TOWER_CHAT__ = "";'
-GATEWAY = b'window.__TOWER_CHAT__ = "/odooclaw/tower";'
+MARKER = 'window.__TOWER_CHAT__ = "";'
+GATEWAY = 'window.__TOWER_CHAT__ = "/odooclaw/tower";'
+
+_ESTADO_RE = re.compile(r"window\.__ESTADO = .*?;\s*</script>", re.S)
+_SUBTITULO_RE = re.compile(r'(<div id="subtitulo">).*?(</div>)')
+
+
+def render_estado(html, estado):
+    """Embed the live state (calculated from this database) in the tower page."""
+    salas = sum(len(p["salas"]) for p in estado["plantas"])
+    sub = "%s · %d apps · %d salas" % (
+        estado["cliente"], estado["edificio"]["apps_instaladas"], salas)
+    js = json.dumps(estado, ensure_ascii=False).replace("</", "<\\/")
+    html = _ESTADO_RE.sub(lambda m: "window.__ESTADO = " + js + ";\n</script>", html, count=1)
+    html = _SUBTITULO_RE.sub(
+        lambda m: m.group(1) + str(html_escape(sub)) + m.group(2), html, count=1)
+    return html
 
 
 class OdooClawTower(http.Controller):
@@ -49,7 +67,7 @@ class OdooClawTower(http.Controller):
         target = request.env["ir.config_parameter"].sudo().get_param("odooclaw.tower_url")
         if target:
             return request.redirect(target, local=True)
-        data = TOWER_FILE.read_bytes()
+        data = render_estado(TOWER_FILE.read_text(encoding="utf-8"), build_state(request.env))
         if MARKER in data:
             data = data.replace(MARKER, GATEWAY, 1)
         return request.make_response(
@@ -59,6 +77,11 @@ class OdooClawTower(http.Controller):
                 ("Cache-Control", "private, max-age=0"),
             ],
         )
+
+    @http.route("/odooclaw/tower/estado", type="http", auth="user", methods=["GET"], csrf=False)
+    def tower_estado(self, **kwargs):
+        """Live state as JSON: the same payload the page embeds at render time."""
+        return request.make_json_response(build_state(request.env))
 
     @http.route("/odooclaw/tower/ask", type="http", auth="user", methods=["POST"], csrf=False)
     def tower_ask(self, **kwargs):
