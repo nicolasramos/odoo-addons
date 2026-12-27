@@ -14,7 +14,7 @@
  *   (listening/thinking/speaking/ended), the line-by-line transcript,
  *   the interrupt and hangup buttons, and the call duration (CA2-CA5).
  */
-import { Component, onMounted } from "@odoo/owl";
+import { Component, onMounted, onUnmounted, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ChatWindow } from "@mail/core/common/chat_window";
@@ -35,16 +35,29 @@ export class OdooClawCallButton extends Component {
 
     setup() {
         this.callService = useService("odooclaw_voice_call");
+        // Reactive mirror of the service's plain state. The service is a
+        // web-client service (started outside any component), so it cannot
+        // hold OWL reactive state; this component owns the useState and
+        // keeps the mirror in sync through subscribe() (verify round 5).
+        this._callState = useState({ ...this.callService.snapshot() });
+        this._unsub = this.callService.subscribe(
+            (snapshot) => Object.assign(this._callState, snapshot)
+        );
         onMounted(() => {
             this.callService.loadConfig();
+        });
+        onUnmounted(() => {
+            if (this._unsub) {
+                this._unsub();
+            }
         });
     }
 
     get visible() {
         return (
-            !this.callService.isActive &&
-            this.callService.canCall &&
-            this.callService.isBotChat(this.props.thread)
+            !this.callService.isActive(this._callState) &&
+            this.callService.canCall(this._callState) &&
+            this.callService.isBotChat(this.props.thread, this._callState)
         );
     }
 
@@ -69,10 +82,21 @@ export class OdooClawCallPanel extends Component {
 
     setup() {
         this.callService = useService("odooclaw_voice_call");
+        // Reactive mirror of the service's plain state (the service holds
+        // no OWL state); kept in sync through subscribe() (verify round 5).
+        this._callState = useState({ ...this.callService.snapshot() });
+        this._unsub = this.callService.subscribe(
+            (snapshot) => Object.assign(this._callState, snapshot)
+        );
+        onUnmounted(() => {
+            if (this._unsub) {
+                this._unsub();
+            }
+        });
     }
 
     get state() {
-        return this.callService.state;
+        return this._callState;
     }
 
     get show() {
@@ -82,7 +106,7 @@ export class OdooClawCallPanel extends Component {
     }
 
     get isActive() {
-        return this.callService.isActive;
+        return this.callService.isActive(this._callState);
     }
 
     get dismissible() {

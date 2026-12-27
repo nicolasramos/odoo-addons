@@ -147,3 +147,45 @@ class TestVoiceCallServiceLifecycle(BaseCase):
             "the ended-call guard must run BEFORE lazily creating the "
             "AudioContext, or a frame in flight replays audio after hangup (B3a)",
         )
+
+    def test_service_never_calls_owl_hooks(self):
+        """A web client service is started OUTSIDE any OWL component
+        (registry category start -> _startServices -> mountComponent runs
+        it before the backend has a mounted component). An OWL hook called
+        there throws "No active component (a hook function should only be
+        called in 'setup')" and the whole backend blanks for every user
+        (verify round 5: OwlError from the service constructor packaged in
+        web.assets_backend). The service must stay hook-free; reactive
+        state lives in the components, which mirror the service's plain
+        state through subscribe()."""
+        # No import of any OWL symbol (the service must not depend on a
+        # component context at all).
+        owl_imports = re.findall(r'from "@odoo/owl"', self.js)
+        self.assertEqual(
+            owl_imports,
+            [],
+            "voice_call_service.js must not import from @odoo/owl: it runs "
+            "outside any component context (blank backend, verify round 5)",
+        )
+        # No OWL hook call anywhere in the service body.
+        hook_calls = re.findall(
+            r"\b(?:useState|useMounted|onMounted|onUnmounted|useObservable)\s*\(",
+            self.js,
+        )
+        self.assertEqual(
+            hook_calls,
+            [],
+            f"OWL hook call(s) {hook_calls} in a web client service blank the "
+            "backend (verify round 5)",
+        )
+
+    def test_components_mirror_service_state(self):
+        """The components own the reactive state (useState inside setup) and
+        keep it in sync with the service's plain state through subscribe() +
+        Object.assign of snapshots, unsubscribing on unmount."""
+        vc = _read(SRC_DIR / "js" / "voice_call.js")
+        for needle in ("useState(", "subscribe(", "Object.assign(", "onUnmounted("):
+            self.assertTrue(
+                needle in vc,
+                f"voice_call.js must use {needle} to mirror the service state",
+            )

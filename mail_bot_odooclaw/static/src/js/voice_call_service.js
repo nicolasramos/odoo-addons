@@ -16,7 +16,6 @@
  */
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
-import { useState } from "@odoo/owl";
 
 export const CALL_STATE_IDLE = "idle";
 export const CALL_STATE_LISTENING = "listening";
@@ -97,16 +96,34 @@ export class OdooClawVoiceCallService {
     constructor(env) {
         this.env = env;
         this.rpc = env.services.rpc;
-        this.state = useState({
+        // Plain (non-reactive) state with auto-notify setters. A web client
+        // service is started OUTSIDE any OWL component, so an OWL hook here
+        // would throw "No active component" and blank the whole backend
+        // (verify round 5). Components own the reactive state and mirror a
+        // snapshot through subscribe(); every assignment below notifies them.
+        this._listeners = new Set();
+        this.state = {};
+        for (const [key, value] of Object.entries({
             config: null,
             configChecked: false,
             callState: CALL_STATE_IDLE,
-            transcript: [], // [{role: "user"|"assistant", text}]
+            // [{role: "user"|"assistant", text}]
+            transcript: [],
             warning: "",
             error: "",
             endReason: "",
             elapsedSeconds: 0,
-        });
+        })) {
+            let current = value;
+            Object.defineProperty(this.state, key, {
+                enumerable: true,
+                get: () => current,
+                set: (next) => {
+                    current = next;
+                    this._notify();
+                },
+            });
+        }
         this._configPromise = null;
         this._ws = null;
         this._captureCtx = null;
@@ -125,6 +142,40 @@ export class OdooClawVoiceCallService {
         this._timer = null;
         this._intentionalEnd = false;
         this._starting = false;
+    }
+
+    /**
+     * Register a listener notified with a fresh snapshot on every state
+     * change. Returns an unsubscribe function. Components use this to keep
+     * their own reactive mirror in sync (the service holds no OWL state).
+     */
+    subscribe(listener) {
+        this._listeners.add(listener);
+        return () => this._listeners.delete(listener);
+    }
+
+    /**
+     * Snapshot of the plain state for the reactive mirrors. The transcript
+     * is copied so a component never mutates the service's array in place.
+     */
+    snapshot() {
+        return {
+            config: this.state.config,
+            configChecked: this.state.configChecked,
+            callState: this.state.callState,
+            transcript: [...this.state.transcript],
+            warning: this.state.warning,
+            error: this.state.error,
+            endReason: this.state.endReason,
+            elapsedSeconds: this.state.elapsedSeconds,
+        };
+    }
+
+    _notify() {
+        const snapshot = this.snapshot();
+        for (const listener of [...this._listeners]) {
+            listener(snapshot);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -149,14 +200,14 @@ export class OdooClawVoiceCallService {
         return this._configPromise;
     }
 
-    get canCall() {
-        const config = this.state.config;
+    canCall(state = this.state) {
+        const config = state.config;
         return Boolean(config && config.enabled && config.has_bot_chat);
     }
 
     /** True for the 1:1 chat channel with the OdooClaw bot user. */
-    isBotChat(thread) {
-        const config = this.state.config;
+    isBotChat(thread, state = this.state) {
+        const config = state.config;
         if (!config || !config.bot_partner_id || !thread) {
             return false;
         }
@@ -166,12 +217,12 @@ export class OdooClawVoiceCallService {
         );
     }
 
-    get isActive() {
+    isActive(state = this.state) {
         return [
             CALL_STATE_LISTENING,
             CALL_STATE_THINKING,
             CALL_STATE_SPEAKING,
-        ].includes(this.state.callState);
+        ].includes(state.callState);
     }
 
     // ------------------------------------------------------------------
@@ -179,7 +230,7 @@ export class OdooClawVoiceCallService {
     // ------------------------------------------------------------------
 
     async startCall() {
-        if (this.isActive || this._starting) {
+        if (this.isActive() || this._starting) {
             return;
         }
         // Synchronous reentrancy guard (NRA-6813 B4): the startup window
@@ -196,7 +247,7 @@ export class OdooClawVoiceCallService {
 
     async _startCallInner() {
         await this.loadConfig();
-        if (!this.canCall) {
+        if (!this.canCall()) {
             return;
         }
         this.state.error = "";
@@ -340,10 +391,13 @@ export class OdooClawVoiceCallService {
                 }
                 break;
             case "transcript":
-                this.state.transcript.push({
-                    role: event.role,
-                    text: event.text,
-                });
+                // Reassign (not push) so the auto-notify setter fires and
+                // the components' mirrors refresh; snapshot() copies the
+                // array, so the mirror never aliases the service's.
+                this.state.transcript = [
+                    ...this.state.transcript,
+                    { role: event.role, text: event.text },
+                ];
                 break;
             case "warning":
                 this.state.warning = this._textFor(WARNING_TEXTS, event.code);
