@@ -64,7 +64,6 @@ class OdooClawTower(http.Controller):
         except ValueError:
             return request.make_json_response({"error": "json invalido"}, status=400)
         texto = (payload.get("texto") or "").strip()[:2000]
-        sala = (payload.get("sala") or "").strip()[:80]
         if not texto:
             return request.make_json_response({"error": "texto vacio"}, status=400)
         bot = self._bot()
@@ -72,9 +71,11 @@ class OdooClawTower(http.Controller):
             return request.make_json_response({"error": "OdooClaw no instalado"})
         user = request.env.user
         ch = self._chat_channel(user, bot)
-        cuerpo = f"[Torre · {sala}] {texto}" if sala else texto
+        # The question goes in as written: an interface prefix such as
+        # "[Torre · sala]" is read by the model as part of the message (it took
+        # "Torre" for a customer name).
         msg = ch.with_user(user).message_post(
-            body=cuerpo, message_type="comment", subtype_xmlid="mail.mt_comment"
+            body=texto, message_type="comment", subtype_xmlid="mail.mt_comment"
         )
         return request.make_json_response({"canal": ch.id, "desde": msg.id})
 
