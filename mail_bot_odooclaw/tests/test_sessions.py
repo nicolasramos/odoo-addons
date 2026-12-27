@@ -661,6 +661,58 @@ class TestSessionsSearchView(SessionsFixture):
         for name in ("subject", "document", "last_message", "channel", "state"):
             self.assertIn(name, fields_)
 
+    def _search_bar_domain(self, arch, text):
+        """The domain the web client sends for search-bar text (§4.4).
+
+        ``search_model.js::_getFieldDomain``: the first field item of the
+        search view owns the free text. Its ``filter_domain`` is evaluated
+        with ``self`` = the typed text; without one the client falls back to
+        ``[[fieldName, 'ilike', text]]``, which scopes the search to that
+        single field — the C4 failure (Subject only).
+        """
+        first_field = arch.find("field")
+        filter_domain = first_field.get("filter_domain")
+        if filter_domain:
+            return safe_eval(filter_domain, {"self": text, "uid": self.user_a.id})
+        return [[first_field.get("name"), "ilike", text]]
+
+    def test_free_text_domain_finds_on_the_five_spec_fields(self):
+        # C4 / §4.4: free text finds by Subject, Document, Last message,
+        # Channel and State. A term carried by only one of the five must
+        # still return its row — and only that row.
+        tokens = {
+            "subject": "ztok-subject",
+            "document": "ztok-document",
+            "last_message": "ztok-lastmessage",
+            "channel": "ztok-channel",
+            "state": "ztok-state",
+        }
+        sessions = []
+        for field, token in tokens.items():
+            # every other field keeps a neutral value no token collides with
+            session = session_json(
+                sid="s-" + field,
+                user_id=self.user_a.id,
+                subject="asunto",
+                channel="canal",
+                document="doc",
+                state="estado",
+                last_message="mensaje",
+            )
+            session[field] = token
+            sessions.append(session)
+        self._sync_as(self.user_a, sessions)
+        arch = self._search_arch(self.user_a)
+        rows = self._mirror_rows(self.user_a)
+        for field, token in tokens.items():
+            found = rows.search(self._search_bar_domain(arch, token))
+            self.assertEqual(
+                {row.gateway_id for row in found},
+                {"s-" + field},
+                "free text %r must find only the session carrying it in %s"
+                % (token, field),
+            )
+
     def test_mine_filter_is_present(self):
         arch = self._search_arch(self.user_a)
         mine = arch.xpath('//filter[@name="mine"]')
