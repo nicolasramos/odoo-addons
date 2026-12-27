@@ -7,7 +7,7 @@
     "license": "AGPL-3",
     "depends": ["mail", "web"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/tower_views.xml",
     ],
     "assets": {
