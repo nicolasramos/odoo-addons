@@ -119,6 +119,29 @@ body.panel-plegado #escena{right:0}
 .focoObra{font-size:12px;color:var(--ambar);line-height:1.45}
 .focoAct{display:flex;gap:7px;align-items:center;font-size:12px;margin-top:8px;color:#cfe7da}
 .oficina.elegida{outline:1px solid rgba(56,201,196,.55);outline-offset:-1px}
+#pestanas{display:flex;gap:6px}
+#pestanas button{flex:1;font-size:11px;padding:5px 8px;border-radius:9px;border:1px solid var(--borde);background:rgba(255,255,255,.04);color:var(--tenue);cursor:pointer}
+#pestanas button.on{background:rgba(0,160,157,.18);color:#8ff0ea}
+#controles{display:flex;gap:6px;flex-wrap:wrap}
+#controles button{font-size:10.5px;padding:4px 8px;border-radius:999px;border:1px solid var(--borde);background:rgba(255,255,255,.04);color:#d3c8d8;cursor:pointer}
+#controles button.on{background:rgba(255,172,0,.2);border-color:rgba(255,172,0,.5)}
+body.solo-alertas .sala:not(.nivel-alerta){opacity:.35}
+body.tab-chat #plantas,body.tab-chat #seccion,body.tab-chat #controles,body.tab-chat #foco,body.tab-chat #ahora,body.tab-chat #pestanas{display:none}
+body.tab-chat #chat{flex:1 1 auto}
+body.tab-chat #hilo{max-height:none;flex:1 1 auto}
+body.tab-oficinas #chat{display:none}
+.punto.rojo{background:#ff5a4d;animation:none}
+.sala .delta{margin-left:4px;font-size:10px;color:var(--verde2)}
+.sala .delta.baja{color:#ff8b7e}
+#pisos{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:4px}
+#pisos button{font-size:10.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--borde);background:rgba(14,19,27,.78);color:var(--tenue);cursor:pointer;backdrop-filter:blur(6px)}
+#pisos button:hover{color:var(--tinta);background:rgba(14,19,27,.95)}
+#tipSala{position:fixed;z-index:8;pointer-events:none;font-size:11px;background:rgba(10,8,16,.92);border:1px solid var(--borde);border-radius:8px;padding:5px 8px;color:var(--tinta);max-width:260px}
+.focoTop{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11.5px;padding:4px 0;border-top:1px dashed rgba(255,255,255,.08)}
+.focoTop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focoAbrir,.focoIr{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--borde);background:rgba(255,255,255,.05);color:#cfe7ff;cursor:pointer;white-space:nowrap}
+.focoIr{margin-top:8px;padding:5px 10px}
+.focoAbrir:hover,.focoIr:hover{background:rgba(0,160,157,.22)}
 
 #tema{background:rgba(255,255,255,.05);border:1px solid var(--borde);color:var(--tenue);width:28px;height:28px;border-radius:9px;cursor:pointer;font-size:13px;flex:none}
 #tema:hover{background:rgba(255,255,255,.1)}
@@ -138,6 +161,8 @@ body.panel-plegado #escena{right:0}
 
 <button id="volver" type="button" data-i18n="volver">← Volver a la torre</button>
 <div id="salaHud"></div>
+<div id="pisos"></div>
+<div id="tipSala" class="oculto"></div>
 <div id="pista"><kbd>1</kbd><kbd>5</kbd> <span data-i18n="p_plantas">plantas</span> · <kbd>C</kbd> <span data-i18n="p_agente">seguir al agente</span> · <kbd>N</kbd> <span data-i18n="p_dia">día/noche</span> · <kbd>Espacio</kbd> <span data-i18n="p_pausa">pausa</span> · <kbd>Esc</kbd> <span data-i18n="p_torre">torre</span></div>
 
 <aside id="panel">
@@ -153,6 +178,8 @@ body.panel-plegado #escena{right:0}
     <div id="reloj"></div>
   </header>
 
+  <div id="pestanas"><button id="tabOficinas" type="button" class="on">Oficinas</button><button id="tabChat" type="button">Chat</button></div>
+
   <section id="ahora" class="tarjeta">
     <div class="fila"><span id="puntoAhora" class="punto"></span><span id="donde">Trabajando en <b>Ventas</b></span></div>
     <div id="actividad"></div>
@@ -161,6 +188,7 @@ body.panel-plegado #escena{right:0}
 
   <section id="foco" class="tarjeta"></section>
 
+  <div id="controles"><button id="urg" type="button">Urgencias</button><button id="briefing" type="button">▶ Lo que quema</button><button id="modoMio" type="button">Solo mío</button></div>
   <div id="seccion"><b data-i18n="plantas">PLANTAS</b><span data-i18n="clic">clic para entrar</span></div>
   <div id="plantas"></div>
 
@@ -1299,6 +1327,18 @@ body.panel-plegado #escena{right:0}
   const ESTADO = window.__ESTADO || { plantas: [] };
   const $ = (s) => document.querySelector(s);
   const IDIOMAS = window.__IDIOMAS || { es: { ui: {} }, en: { ui: {} } };
+  Object.assign(IDIOMAS.es.ui, {
+    urg: 'Urgencias', briefing: '▶ Lo que quema', modo_mio: 'Solo mío', tab_oficinas: 'Oficinas', tab_chat: 'Chat',
+    foco_abrir: 'Abrir', foco_ver: 'Ver en Odoo', ver_modulo: 'Ver módulo en Aplicaciones',
+    briefing_txt: 'Lo que más quema: {texto}', chip_prioridad: '¿Qué hago primero aquí?',
+    chat_consultando: 'Consultando {sala}…', p_torre_btn: 'Torre'
+  });
+  Object.assign(IDIOMAS.en.ui, {
+    urg: 'Urgencies', briefing: '▶ What burns', modo_mio: 'Mine only', tab_oficinas: 'Offices', tab_chat: 'Chat',
+    foco_abrir: 'Open', foco_ver: 'Open in Odoo', ver_modulo: 'Open module in Apps',
+    briefing_txt: 'Hottest: {texto}', chip_prioridad: 'What should I do first here?',
+    chat_consultando: 'Checking {sala}…', p_torre_btn: 'Tower'
+  });
   let idioma = 'es';
   try {
     const ql = new URLSearchParams(location.search).get('lang');
@@ -1548,7 +1588,7 @@ body.panel-plegado #escena{right:0}
   const sol = new THREE.DirectionalLight(0xfff1d6, 1.15);
   sol.position.set(20, 36, 28);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.mapSize.set(1024, 1024);
   sol.shadow.camera.left = -(ANCHO / 2 + 14); sol.shadow.camera.right = ANCHO / 2 + 14;
   sol.shadow.camera.top = 36; sol.shadow.camera.bottom = -14;
   sol.shadow.camera.near = 1; sol.shadow.camera.far = 200;
@@ -2176,6 +2216,7 @@ body.panel-plegado #escena{right:0}
     planoLuz.position.set(0, YS + 0.025, -1.0);
     g.add(planoLuz);
     const notif = !obra && !!(sala.principal && sala.principal.valor > 0);
+    const nivelSala = sala.nivel || (notif ? 'cola' : 'info');
     const paredLuz = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.2), new THREE.MeshBasicMaterial({ color: 0xffdba8, map: TEX_LUZ, transparent: true, opacity: 0, depthWrite: false }));
     paredLuz.position.set(0, YS + 1.3, -FONDO / 2 + 0.13);
     g.add(paredLuz);
@@ -2188,7 +2229,7 @@ body.panel-plegado #escena{right:0}
     g.add(halo);
     let anillo = null;
     if (notif) {
-      anillo = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.95, 36), new THREE.MeshBasicMaterial({ color: 0xff9d00, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+      anillo = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.95, 36), new THREE.MeshBasicMaterial({ color: nivelSala === 'alerta' ? 0xff5a4d : 0xff9d00, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
       anillo.rotation.x = -Math.PI / 2;
       anillo.position.set(0, YS + 0.04, 0.72);
       g.add(anillo);
@@ -2584,9 +2625,16 @@ body.panel-plegado #escena{right:0}
   }
   function cifraDe(s) {
     if (s.estado !== 'abierta') return t('obras_cifra');
+    if (ESTADO.modo === 'mio' && typeof s.mios === 'number') {
+      return s.mios ? '<b>' + s.mios + '</b>' : t('al_dia_cifra');
+    }
     if (!s.principal) return t('sin_senal_cifra');
     if (s.principal.valor === 0) return t('al_dia_cifra');
-    return '<b>' + s.principal.valor + '</b>';
+    let out = '<b>' + s.principal.valor + '</b>';
+    if (s.delta && typeof s.delta.d === 'number' && s.delta.d !== 0) {
+      out += '<span class="delta' + (s.delta.d < 0 ? ' baja' : '') + '">' + (s.delta.d > 0 ? '▲' : '▼') + Math.abs(s.delta.d) + '</span>';
+    }
+    return out;
   }
   function refrescarAhora() {
     const o = salas3D[agente.oficina];
@@ -2602,6 +2650,52 @@ body.panel-plegado #escena{right:0}
     if (focoId) renderFoco(focoId);
   }
 
+  function firmaEstructura(st) {
+    return (st.plantas || []).map((p) => p.id + ':' + (p.salas || []).map((s) => s.id).join(',')).join('|');
+  }
+  function aplicarEstadoNuevo(st) {
+    if (!st || !st.plantas) return;
+    if (firmaEstructura(st) !== firmaEstructura(ESTADO)) { location.reload(); return; }
+    let cambios = 0;
+    (st.plantas || []).forEach((pl) => {
+      (pl.salas || []).forEach((ns) => {
+        const o = salas3D[ns.id];
+        if (!o) return;
+        const antes = o.data.principal ? o.data.principal.valor : null;
+        const ahora = ns.principal ? ns.principal.valor : null;
+        const nivelAntes = o.data.nivel;
+        o.data = ns;
+        o.nombre = ns.nombre;
+        if (antes !== ahora || nivelAntes !== ns.nivel) {
+          cambios += 1;
+          if (o.rotulo) {
+            const obra = ns.estado !== 'abierta';
+            const estadoTxt = obra ? t('estado_obras') : (!ns.principal ? t('estado_sin_senal') : (ns.principal.valor === 0 ? t('estado_al_dia') : String(ns.principal.valor)));
+            const colLinea = obra ? '#e6a93c' : (!ns.principal ? '#8a97a6' : (ns.principal.valor === 0 ? '#48d68e' : (ns.nivel === 'alerta' ? '#ff5a4d' : '#f0b64a')));
+            const tex = texRotulo(ns.nombre, estadoTxt, colLinea, obra);
+            const old = o.rotulo.material && o.rotulo.material.map;
+            o.rotulo.material.map = tex;
+            o.rotulo.material.needsUpdate = true;
+            if (old && old.dispose) old.dispose();
+          }
+          o.pulsoT = 0;
+        }
+      });
+    });
+    ESTADO.plantas = st.plantas;
+    ESTADO.prioridad = st.prioridad;
+    ESTADO.es_admin = st.es_admin;
+    ESTADO.presentes = st.presentes;
+    renderPlantas();
+    if (focoId) { renderHudSala(focoId); renderFoco(focoId); }
+    if (cambios) refrescarAhora();
+  }
+  function refrescarEstado() {
+    if (document.hidden || !CHAT_GATEWAY) return;
+    const url = window.__TOWER_CHAT__ + '/estado' + (ESTADO.modo === 'mio' ? '?modo=mio' : '');
+    fetch(url, { credentials: 'same-origin' }).then((r) => { if (r.ok) return r.json(); return null; }).then((st) => { if (st) aplicarEstadoNuevo(st); }).catch(() => {});
+  }
+
   function renderPlantas() {
     const cont = $('#plantas');
     cont.innerHTML = '';
@@ -2612,10 +2706,10 @@ body.panel-plegado #escena{right:0}
       d.appendChild(h);
       pl.salas.forEach((sala) => {
         const el = document.createElement('div');
-        el.className = 'sala' + (sala.estado !== 'abierta' ? ' obras' : '') + (agente.oficina === sala.id ? ' activa' : '');
+        el.className = 'sala' + (sala.estado !== 'abierta' ? ' obras' : '') + (agente.oficina === sala.id ? ' activa' : '') + (sala.nivel === 'alerta' ? ' nivel-alerta' : '');
         el.dataset.sala = sala.id;
         el.title = sala.principal ? sala.principal.etiqueta : (sala.apps || '');
-        el.innerHTML = '<span class="punto ' + (agente.oficina === sala.id ? '' : (sala.estado !== 'abierta' ? 'ambar' : 'gris')) + '"></span>' +
+        el.innerHTML = '<span class="punto ' + (agente.oficina === sala.id ? '' : (sala.estado !== 'abierta' ? 'ambar' : (sala.nivel === 'alerta' ? 'rojo' : 'gris'))) + '"></span>' +
           '<span class="nom">' + escapar(sala.nombre || '') + '</span>' +
           '<span class="cifra">' + cifraDe(sala) + '</span>';
         el.addEventListener('click', () => enfocarSala(sala.id));
@@ -2661,6 +2755,11 @@ body.panel-plegado #escena{right:0}
     const sel = document.querySelector('#plantas .sala.elegida');
     if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
   }
+  function abrirOdoo(modelo, id, dominio) {
+    const msg = id ? { type: 'tower_open', model: modelo, id: id } : { type: 'tower_open_list', model: modelo, domain: dominio || [] };
+    if (window.parent && window.parent !== window) window.parent.postMessage(msg, window.location.origin);
+    else if (id) window.open('/web#id=' + id + '&model=' + encodeURIComponent(modelo) + '&view_type=form', '_blank');
+  }
   function renderFoco(id) {
     const o = salas3D[id];
     const cont = $('#foco');
@@ -2669,10 +2768,11 @@ body.panel-plegado #escena{right:0}
     let html = '<div class="focoCab"><b>' + escapar(d.nombre || '') + '</b><span>' + escapar(d.apps || '') + '</span></div>';
     if (o.obra) {
       html += '<div class="focoObra">' + t('foco_obra', { m: d.modulo || '' }) + '</div>';
+      if (ESTADO.es_admin && d.modulo) html += '<button class="focoIr" data-modulo="' + escapar(d.modulo) + '">' + t('ver_modulo') + '</button>';
     } else if (id === 'nucleo') {
       html += '<div class="focoDato"><span>' + t('foco_modelo') + '</span><b>' + escapar((ESTADO.nucleo && ESTADO.nucleo.modelo) || 'agente-odoo') + '</b></div>';
       html += '<div class="focoDato"><span>' + t('foco_salas') + '</span><b>' + Object.values(salas3D).filter((x) => !x.obra && x.id !== 'nucleo').length + '</b></div>';
-      html += '<div class="focoDato"><span>' + t('foco_presencias') + '</span><b>' + personasAnim.filter((p) => !p.coral).length + '</b></div>';
+      if (typeof ESTADO.presentes === 'number') html += '<div class="focoDato"><span>' + t('foco_presencias') + '</span><b>' + ESTADO.presentes + '</b></div>';
     } else {
       const lista = [];
       if (d.principal) lista.push(d.principal);
@@ -2681,10 +2781,22 @@ body.panel-plegado #escena{right:0}
       lista.forEach((c) => {
         html += '<div class="focoDato"><span>' + escapar(c.etiqueta || '') + '</span><b class="' + (c.valor > 0 ? 'ambar' : 'verde') + '">' + c.valor + '</b></div>';
       });
+      if (d.detalle && d.detalle.top && d.detalle.top.length) {
+        d.detalle.top.forEach((x) => {
+          html += '<div class="focoTop"><span>' + escapar(x.n || '') + (x.f ? ' · ' + fmtF(x.f) : '') + (x.i != null ? ' · ' + fmtN(x.i) + ' €' : '') + '</span>' +
+            (x.m && x.id ? '<button class="focoAbrir" data-m="' + escapar(x.m) + '" data-id="' + x.id + '">' + t('foco_abrir') + '</button>' : '') + '</div>';
+        });
+      }
+      if (d.modelo) html += '<button class="focoIr" data-modelo="' + escapar(d.modelo) + '">' + t('foco_ver') + '</button>';
       html += '<div class="focoDato"><span>' + t('foco_personas') + '</span><b>' + (agente.oficina === id ? (d.personas || 0) + t('foco_contigo') : (d.personas || 0)) + '</b></div>';
       if (agente.oficina === id) html += '<div class="focoAct"><span class="punto"></span>' + escapar(agente.actividad || t('foco_trabajando')) + '</div>';
     }
     cont.innerHTML = html;
+    cont.querySelectorAll('.focoAbrir').forEach((b) => b.addEventListener('click', () => abrirOdoo(b.dataset.m, Number(b.dataset.id))));
+    cont.querySelectorAll('.focoIr').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.modulo) abrirOdoo('ir.module.module', 0, [['name', '=', b.dataset.modulo]]);
+      else abrirOdoo(b.dataset.modelo, 0, o.data.dominio || []);
+    }));
   }
   function volverTorre() {
     focoId = null;
@@ -2822,6 +2934,7 @@ body.panel-plegado #escena{right:0}
     cont.innerHTML = '';
     const o = salas3D[chat.oficina];
     const sugerencias = o && o.data && o.data.principal ? [t('chip_pend'), t('chip_resumen'), t('chip_ventas')] : [t('chip_resumen'), t('chip_donde'), t('chip_ventas')];
+    if (ESTADO.prioridad && ESTADO.prioridad.sala === chat.oficina) sugerencias.unshift(t('chip_prioridad'));
     sugerencias.forEach((s) => {
       const b = document.createElement('button'); b.textContent = s;
       b.addEventListener('click', () => enviarChat(s));
@@ -2867,6 +2980,10 @@ body.panel-plegado #escena{right:0}
   let gwPendiente = 0;
   function preguntarGateway(texto, id) {
     const o = salas3D[id];
+    const destP = salaMencionada(texto);
+    if (destP && destP.id !== id) {
+      irASala(destP.id, { tool: 'chat', modelo: 'chat', texto: t('chat_consultando', { sala: destP.nombre }) });
+    }
     gwPendiente += 1;
     const typing = document.createElement('div');
     typing.className = 'msg agente'; typing.innerHTML = '<span class="q">' + t('escribiendo') + '</span>';
@@ -2890,7 +3007,11 @@ body.panel-plegado #escena{right:0}
           .then((rep) => {
             if (rep.mensajes && rep.mensajes.length) {
               recibidos += 1;
-              rep.mensajes.forEach((m) => chat.historial[id].push({ de: 'agente', texto: m.texto, hora: hora() }));
+              rep.mensajes.forEach((m) => {
+                chat.historial[id].push({ de: 'agente', texto: m.texto, hora: hora() });
+                const dm = salaMencionada(m.texto || '');
+                if (dm && dm.id !== agente.oficina) irASala(dm.id, { tool: 'chat', modelo: 'chat', texto: t('chat_consultando', { sala: dm.nombre }) });
+              });
               if (rep.ultimo) desde = rep.ultimo;
               if (chat.oficina === id) pintarChat();
               // el bot puede contestar en mas de un mensaje: una pasada extra
@@ -2923,6 +3044,30 @@ body.panel-plegado #escena{right:0}
   $('#plegar').addEventListener('click', alPlegar);
   $('#escena').addEventListener('transitionend', (e) => { if (e.target === $('#escena')) ajustarTam(); });
   $('#tema').addEventListener('click', () => aplicarTema(!noche));
+  $('#urg').addEventListener('click', () => {
+    document.body.classList.toggle('solo-alertas');
+    $('#urg').classList.toggle('on');
+  });
+  function loQueQuema() {
+    const pr = ESTADO.prioridad;
+    if (!pr) return;
+    const o = salas3D[pr.sala];
+    if (!o) return;
+    enfocarSala(pr.sala);
+    if (!chat.historial[pr.sala]) chat.historial[pr.sala] = [];
+    chat.historial[pr.sala].push({ de: 'agente', texto: t('briefing_txt', { texto: pr.texto }), hora: hora() });
+    pintarChat();
+  }
+  $('#briefing').addEventListener('click', loQueQuema);
+  $('#modoMio').addEventListener('click', () => { location.href = location.pathname + (ESTADO.modo === 'mio' ? '' : '?modo=mio'); });
+  function ponerPestana(cual) {
+    document.body.classList.toggle('tab-chat', cual === 'chat');
+    document.body.classList.toggle('tab-oficinas', cual !== 'chat');
+    $('#tabChat').classList.toggle('on', cual === 'chat');
+    $('#tabOficinas').classList.toggle('on', cual !== 'chat');
+  }
+  $('#tabChat').addEventListener('click', () => ponerPestana('chat'));
+  $('#tabOficinas').addEventListener('click', () => ponerPestana('oficinas'));
 
   const raycaster = new THREE.Raycaster();
   let downX = 0, downY = 0;
@@ -2936,6 +3081,31 @@ body.panel-plegado #escena{right:0}
     const hits = raycaster.intersectObjects(clicables, false);
     if (hits.length) { const id = hits[0].object.userData.sala; if (id) enfocarSala(id); }
   });
+  const tipSala = $('#tipSala');
+  let tipT = 0, tipId = null;
+  canvas.addEventListener('pointermove', (e) => {
+    const ahoraMs = performance.now();
+    if (ahoraMs - tipT < 80) return;
+    tipT = ahoraMs;
+    const r = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const ny = -((e.clientY - r.top) / r.height) * 2 + 1;
+    raycaster.setFromCamera({ x: nx, y: ny }, camera);
+    const hits = raycaster.intersectObjects(clicables, false);
+    const id = hits.length ? hits[0].object.userData.sala : null;
+    if (!tipSala) return;
+    if (!id) { tipSala.classList.add('oculto'); tipId = null; return; }
+    if (id !== tipId) {
+      tipId = id;
+      const ot = salas3D[id];
+      const dt = (ot && ot.data) || {};
+      tipSala.innerHTML = '<b>' + escapar(dt.nombre || id) + '</b>' + (dt.principal ? ' · ' + escapar(dt.principal.etiqueta || '') + ': ' + dt.principal.valor : '');
+    }
+    tipSala.style.left = (e.clientX + 14) + 'px';
+    tipSala.style.top = (e.clientY + 12) + 'px';
+    tipSala.classList.remove('oculto');
+  });
+  canvas.addEventListener('pointerleave', () => { if (tipSala) tipSala.classList.add('oculto'); tipId = null; });
   window.addEventListener('keydown', (e) => {
     if (document.activeElement === $('#texto')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2957,6 +3127,7 @@ body.panel-plegado #escena{right:0}
     }
     if (k === ' ' || k === 'p') { e.preventDefault(); pausado = !pausado; }
     if (k === 'n') aplicarTema(!noche);
+    if (k === 'q') loQueQuema();
   });
 
   function aplicarTema(n) {
@@ -2982,9 +3153,39 @@ body.panel-plegado #escena{right:0}
   }
   window.addEventListener('resize', ajustarTam);
 
+  function construirPisos() {
+    const cont = $('#pisos');
+    if (!cont) return;
+    cont.innerHTML = '';
+    const b0 = document.createElement('button');
+    b0.type = 'button'; b0.textContent = t('p_torre_btn'); b0.title = t('p_torre'); b0.addEventListener('click', volverTorre);
+    cont.appendChild(b0);
+    for (let i = NPL - 1; i >= 0; i--) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const pl = ESTADO.plantas[i];
+      let nom = pl ? (pl.nombre || '') : ('P' + (i + 1));
+      nom = nom.replace('Planta baja', 'PB').replace('Ground floor', 'GF').replace('Planta ', 'P').replace('Floor ', 'P');
+      b.textContent = nom; b.title = nom;
+      b.addEventListener('click', () => {
+        focoId = null; vistaManual = true; vuelo = null;
+        volarA(new THREE.Vector3(0.8, pisoDe(i) + 2.0, 30), new THREE.Vector3(0.2, pisoDe(i) + 1.6, 0), 0.9);
+      });
+      cont.appendChild(b);
+    }
+  }
+
   /* ---------- arranque ---------- */
   function iniciar() {
     renderPlantas();
+    construirPisos();
+    ponerPestana('oficinas');
+    $('#urg').textContent = t('urg');
+    $('#briefing').textContent = t('briefing');
+    $('#modoMio').textContent = t('modo_mio');
+    $('#tabOficinas').textContent = t('tab_oficinas');
+    $('#tabChat').textContent = t('tab_chat');
+    if (ESTADO.modo === 'mio') $('#modoMio').classList.add('on');
     cambiarChat(GUION_ACT[0].sala);
     if (!CHAT_GATEWAY) irASala(GUION_ACT[0].sala, GUION_ACT[0]);
     else irASala(GUION_ACT[0].sala, null);
@@ -2994,12 +3195,15 @@ body.panel-plegado #escena{right:0}
     setTimeout(() => { $('#carga').classList.add('off'); }, 350);
     setTimeout(() => { var pi = $('#pista'); if (pi) pi.style.opacity = '0.3'; }, 12000);
     window.__listo = true;
+    setInterval(refrescarEstado, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarEstado(); });
   }
 
   const reloj = new THREE.Clock();
   let acumulado = 0;
   function animar() {
     requestAnimationFrame(animar);
+    if (document.hidden) return;
     const dt = Math.min(reloj.getDelta(), 0.05);
     const t = reloj.elapsedTime;
 
@@ -3062,6 +3266,13 @@ body.panel-plegado #escena{right:0}
       });
     }
     if (!o) pulsos.forEach((q) => { q.visible = false; });
+    for (const kk in salas3D) {
+      const oo = salas3D[kk];
+      if (oo.pulsoT !== undefined && oo.pulsoT < 1) {
+        oo.pulsoT = Math.min(1, oo.pulsoT + dt * 0.9);
+        if (oo.rotulo) oo.rotulo.scale.setScalar(1 + Math.sin(oo.pulsoT * Math.PI) * 0.22);
+      }
+    }
     {
       const cp = chispasNucleo.geometry.attributes.position.array;
       for (let i = 1; i < cp.length; i += 3) { cp[i] += dt * 0.5; if (cp[i] > 5.4) cp[i] = 0; }
