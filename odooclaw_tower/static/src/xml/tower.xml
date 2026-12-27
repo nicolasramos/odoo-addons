@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="odooclaw_tower.Tower">
+        <div class="o_odooclaw_tower">
+            <div class="o_odooclaw_tower_bar">
+                <span class="o_odooclaw_tower_title">Torre OdooClaw</span>
+                <button class="btn btn-sm btn-secondary" t-on-click="reload">Recargar</button>
+                <button class="btn btn-sm btn-secondary" t-on-click="openInTab">Abrir en pestaña</button>
+            </div>
+            <iframe class="o_odooclaw_tower_frame" src="/odooclaw/tower" title="Torre OdooClaw"/>
+        </div>
+    </t>
+
+    <t t-name="odooclaw_tower.TowerDialog">
+        <Dialog size="'xl'" title="'Torre OdooClaw'">
+            <iframe class="o_odooclaw_tower_frame o_odooclaw_tower_dialog" src="/odooclaw/tower" title="Torre OdooClaw"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="props.close">Cerrar</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="odooclaw_tower.Systray">
+        <button class="o_odooclaw_tower_systray" t-on-click="onClick" title="Torre OdooClaw">
+            <i class="fa fa-building"/> Torre
+        </button>
+    </t>
+</templates>
