@@ -133,7 +133,11 @@ class OdooClawTower(http.Controller):
             return request.make_json_response({"mensajes": []})
         ch = request.env["discuss.channel"].browse(cid)
         try:
-            ch.check_access("read")
+            if hasattr(ch, "check_access"):
+                ch.check_access("read")
+            else:  # Odoo 16 has no check_access
+                ch.check_access_rights("read")
+                ch.check_access_rule("read")
         except Exception:  # noqa: BLE001 - a foreign channel is just no answer
             return request.make_json_response({"mensajes": []})
         # Only the caller's own bot chat: rejects foreign channels and internal
