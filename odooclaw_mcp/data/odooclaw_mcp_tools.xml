@@ -149,5 +149,40 @@ action = {'count': len(records), 'records': records}
             <field name="sequence">50</field>
             <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Product name or internal reference. Leave empty to list the most recent ones."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
         </record>
+        <record id="action_mcp_search_crm_opportunities" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search CRM opportunities</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+try:
+    Lead = env['crm.lead']
+except KeyError:
+    Lead = None
+if Lead is None:
+    action = {'count': 0, 'records': [], 'error': 'crm is not installed in this database'}
+else:
+    domain = [('type', '=', 'opportunity')]
+    if query:
+        domain = domain + ['|', ('name', 'ilike', query), ('partner_id.name', 'ilike', query)]
+    records = Lead.search_read(domain, ['name', 'partner_id', 'stage_id', 'expected_revenue', 'probability', 'date_deadline'], limit=limit, order='write_date desc, id desc')
+    action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_crm_opportunities" model="odooclaw.mcp.tool">
+            <field name="name">search_crm_opportunities</field>
+            <field name="description">Find open CRM opportunities by name or customer; with no query lists the most recent ones. Returns name, customer, stage, expected revenue, probability and deadline. Read-only.</field>
+            <field name="model_name">crm.lead</field>
+            <field name="action_id" ref="action_mcp_search_crm_opportunities" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">25</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Opportunity name or customer name. Leave empty to list the most recent opportunities."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
     </data>
 </odoo>
