@@ -66,7 +66,7 @@ class OdooClawTower(http.Controller):
         """Serve the one-file tower. Optional ir.config_parameter odooclaw.tower_url redirects elsewhere."""
         target = request.env["ir.config_parameter"].sudo().get_param("odooclaw.tower_url")
         if target:
-            return request.redirect(target)
+            return request.redirect(target, local=True)
         data = render_estado(TOWER_FILE.read_text(encoding="utf-8"), build_state(request.env))
         if MARKER in data:
             data = data.replace(MARKER, GATEWAY, 1)
@@ -135,7 +135,7 @@ class OdooClawTower(http.Controller):
         try:
             if hasattr(ch, "check_access"):
                 ch.check_access("read")
-            else:  # Odoo 16: no check_access
+            else:  # Odoo 16 has no check_access
                 ch.check_access_rights("read")
                 ch.check_access_rule("read")
         except Exception:  # noqa: BLE001 - a foreign channel is just no answer
