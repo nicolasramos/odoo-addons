@@ -1905,3 +1905,207 @@ msgstr "Quando esta linha teve notícia do gateway pela última vez."
 #: code:addons/mail_bot_odooclaw/models/odooclaw_cron_job.py:0
 msgid "gateway error %s"
 msgstr "erro do gateway %s"
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/call.py:0
+msgid "Voice calls are disabled on this Odoo instance."
+msgstr "As chamadas de voz estão desativadas nesta instância Odoo."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/call.py:0
+msgid "Voice calls are not configured: set odooclaw.voice.public_url."
+msgstr "As chamadas de voz não estão configuradas: defina odooclaw.voice.public_url."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/call.py:0
+msgid "Voice calls are not configured: odooclaw.voice.token_secret must be at least %d bytes."
+msgstr "As chamadas de voz não estão configuradas: odooclaw.voice.token_secret deve ter pelo menos %d bytes."
+
+#. module: mail_bot_odooclaw
+#. odoo-python
+#: code:addons/mail_bot_odooclaw/controllers/call.py:0
+msgid "No chat channel with the OdooClaw bot."
+msgstr "Nenhum canal de chat com o bot OdooClaw."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The call is approaching its duration limit (10 minutes)."
+msgstr "A chamada está se aproximando do seu limite de duração (10 minutos)."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The estimated budget of this call has been reached."
+msgstr "O orçamento estimado desta chamada foi atingido."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The tool-call limit of this call has been reached."
+msgstr "Atingiu-se o limite de chamadas de ferramentas desta chamada."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "Silence detected: the call will end soon if you do not speak."
+msgstr "Silêncio detectado: a chamada terminará em breve se você não falar."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "Speech transcription failed. The call will end."
+msgstr "A transcrição de voz falhou. A chamada vai terminar."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "Voice synthesis failed. The call will end."
+msgstr "A síntese de voz falhou. A chamada vai terminar."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "Call authentication timed out."
+msgstr "Tempo esgotado na autenticação da chamada."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "Call authentication is missing."
+msgstr "Está faltando a autenticação da chamada."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "Unexpected error in the voice call."
+msgstr "Erro inesperado na chamada de voz."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The call ended: too much silence."
+msgstr "A chamada terminou: silêncio excessivo."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The call ended: duration limit reached."
+msgstr "A chamada terminou: limite de duração atingido."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The call ended: tool-call limit reached."
+msgstr "A chamada terminou: limite de chamadas de ferramentas atingido."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The call ended: budget limit reached."
+msgstr "A chamada terminou: limite de orçamento atingido."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The voice gateway is busy: too many calls at the moment."
+msgstr "O gateway de voz está ocupado: muitas chamadas neste momento."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The call token is invalid or expired."
+msgstr "O token da chamada é inválido ou expirou."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The voice gateway stopped during the call."
+msgstr "O gateway de voz parou durante a chamada."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The voice call could not be started."
+msgstr "Não foi possível iniciar a chamada de voz."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "Microphone permission denied: the call was not started."
+msgstr "Permissão do microfone negada: a chamada não foi iniciada."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The voice gateway could not be reached."
+msgstr "Não foi possível contatar o gateway de voz."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call_service.js:0
+msgid "The voice call timed out."
+msgstr "Tempo esgotado na chamada de voz."
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Call OdooClaw by voice"
+msgstr "Chamar OdooClaw"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Call"
+msgstr "Chamar"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Listening"
+msgstr "Ouvindo"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Thinking"
+msgstr "Pensando"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Speaking"
+msgstr "Falando"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Ended"
+msgstr "Encerrada"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "You"
+msgstr "Você"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Interrupt"
+msgstr "Interromper"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Hang up"
+msgstr "Encerrar"
+
+#. module: mail_bot_odooclaw
+#. odoo-javascript
+#: code:addons/mail_bot_odooclaw/static/src/js/voice_call.js:0
+msgid "Close"
+msgstr "Fechar"

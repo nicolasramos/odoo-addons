@@ -1,6 +1,6 @@
 {
     "name": "OdooClaw AI Bot",
-    "version": "18.0.1.12.0",
+    "version": "18.0.1.13.0",
     "category": "Discuss",
     "summary": "Integrate OdooClaw AI agent via webhooks in Odoo Discuss",
     "author": "Nicolás Ramos",
@@ -19,6 +19,15 @@
         "views/odooclaw_cron_job_views.xml",
         "views/res_config_settings_views.xml",
     ],
+    "assets": {
+        # Browser voice calls from the Discuss chat window (NRA-6794 F1).
+        "web.assets_backend": [
+            "mail_bot_odooclaw/static/src/scss/voice_call.scss",
+            "mail_bot_odooclaw/static/src/js/voice_call_service.js",
+            "mail_bot_odooclaw/static/src/js/voice_call.js",
+            "mail_bot_odooclaw/static/src/xml/voice_call.xml",
+        ],
+    },
     "installable": True,
     "application": False,
     "auto_install": False,

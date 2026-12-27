@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Browser voice call UI (NRA-6794 F1).
+
+     Extends `mail.ChatWindow` the same way Odoo core's discuss call
+     patch does: the call panel goes above the thread, the call button
+     above the composer. Both components self-hide unless the voice
+     channel is enabled and the user may call (CA1/CA6). -->
+<templates xml:space="preserve">
+    <t t-inherit="mail.ChatWindow" t-inherit-mode="extension">
+        <xpath expr="//Thread" position="before">
+            <OdooClawCallPanel t-if="thread"/>
+        </xpath>
+        <xpath expr="//Composer" position="before">
+            <OdooClawCallButton t-if="thread"/>
+        </xpath>
+    </t>
+
+    <t t-name="mail_bot_odooclaw.VoiceCallButton">
+        <div t-if="visible" class="o_odooclaw_call_bar d-flex justify-content-end px-2 pt-1">
+            <button type="button" class="btn btn-link o_odooclaw_call_btn"
+                    t-att-title="title" t-on-click="onClick">
+                <i class="fa fa-phone" role="img" aria-label="Call"/>
+                <span class="ms-1" t-esc="label"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="mail_bot_odooclaw.VoiceCallPanel">
+        <div t-if="show" class="o_odooclaw_call_panel card p-2 m-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center flex-wrap">
+                    <strong class="me-2"><i class="fa fa-phone me-1" role="img" aria-label="OdooClaw"/>OdooClaw</strong>
+                    <span t-if="stateLabel" class="badge text-bg-secondary o_odooclaw_call_state" t-esc="stateLabel"/>
+                    <span t-if="elapsedText" class="text-muted ms-2 small o_odooclaw_call_elapsed" t-esc="elapsedText"/>
+                </div>
+                <button t-if="dismissible" type="button" class="btn btn-sm btn-link text-muted"
+                        t-att-title="closeLabel" t-on-click="dismiss">
+                    <i class="fa fa-times" role="img"/>
+                </button>
+            </div>
+            <div t-if="endText" class="small text-muted mt-1" t-esc="endText"/>
+            <div t-if="state.error" class="small text-danger mt-1 o_odooclaw_call_error" t-esc="state.error"/>
+            <div t-if="state.warning" class="small text-warning mt-1 o_odooclaw_call_warning" t-esc="state.warning"/>
+            <div t-if="state.transcript.length" class="o_odooclaw_call_transcript mt-2">
+                <t t-foreach="state.transcript" t-as="line" t-key="line_index">
+                    <div t-att-class="'o_odooclaw_call_line o_odooclaw_call_line_' + line.role">
+                        <span class="o_odooclaw_call_role" t-esc="roleLabel(line)"/>
+                        <span class="o_odooclaw_call_text" t-esc="line.text"/>
+                    </div>
+                </t>
+            </div>
+            <div t-if="isActive" class="d-flex justify-content-end mt-2">
+                <button type="button" class="btn btn-sm btn-secondary me-2 o_odooclaw_call_interrupt"
+                        t-on-click="interrupt">
+                    <i class="fa fa-hand-paper-o me-1" role="img" aria-label="Interrupt"/>
+                    <span t-esc="interruptLabel"/>
+                </button>
+                <button type="button" class="btn btn-sm btn-danger o_odooclaw_call_hangup"
+                        t-on-click="hangup">
+                    <i class="fa fa-phone-slash me-1" role="img" aria-label="Hang up"/>
+                    <span t-esc="hangupLabel"/>
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>
