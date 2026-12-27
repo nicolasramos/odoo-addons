@@ -14,6 +14,7 @@ import tempfile
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.release import series as ODOO_SERIES
 
 _logger = logging.getLogger(__name__)
 
@@ -397,8 +398,12 @@ class OdooClawChange(models.Model):
         if not isinstance(manifest, dict):
             raise ValidationError(_('Manifest must be a dict.'))
         version = str(manifest.get('version') or '')
-        if not version.startswith('19.0.'):
-            raise ValidationError(_('Manifest version must start with 19.0.'))
+        # The accepted series follows the running Odoo (odoo.release.series),
+        # never a literal: the generator and the validator share one source of
+        # truth, so a port cannot leave the guard behind again (NRA-6289 r1 UX
+        # blocker: the guard said 19.0 while forge.py emitted 20.0 manifests).
+        if not version.startswith(ODOO_SERIES + '.'):
+            raise ValidationError(_('Manifest version must start with %s.', ODOO_SERIES))
         if not manifest.get('installable', True):
             raise ValidationError(_('Module must be installable.'))
         depends = manifest.get('depends') or []
@@ -1071,7 +1076,7 @@ class OdooClawChange(models.Model):
             return content
         if not isinstance(manifest, dict):
             return content
-        version = str(manifest.get('version') or '20.0.1.0.0')
+        version = str(manifest.get('version') or '%s.1.0.0' % ODOO_SERIES)
         parts = version.split('.')
         try:
             parts[-1] = str(int(parts[-1]) + 1)

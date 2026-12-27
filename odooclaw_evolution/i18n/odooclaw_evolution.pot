@@ -494,7 +494,7 @@ msgstr ""
 #. module: odooclaw_evolution
 #. odoo-python
 #: code:addons/odooclaw_evolution/models/change.py:0
-msgid "Manifest version must start with 19.0."
+msgid "Manifest version must start with %s."
 msgstr ""
 
 #. module: odooclaw_evolution
