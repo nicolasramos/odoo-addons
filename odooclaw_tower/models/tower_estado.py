@@ -398,12 +398,18 @@ def build_state(env, ahora=None, modo="empresa"):
         pr = s.get("principal")
         if s["estado"] != "abierta" or not pr or pr["valor"] <= 0:
             continue
-        cand = ({"alerta": 0, "cola": 1, "info": 2}.get(s.get("nivel") or "info", 2), -pr["valor"], s["id"])
+        peso = {"alerta": 0, "cola": 1, "info": 2}.get(s.get("nivel") or "info", 2)
+        senal = pr
+        if peso == 0:  # en una sala en alerta, la frase usa la senal en alerta (no el contador mayor)
+            cands = [x for x in ([pr] + list(s.get("extra") or [])) if x.get("nivel") == "alerta" and x.get("valor", 0) > 0]
+            if cands:
+                senal = cands[0]
+        cand = (peso, -senal["valor"], s["id"])
         if mejor is None or cand < mejor[0]:
-            mejor = (cand, s)
+            mejor = (cand, s, senal)
     if mejor:
         s = mejor[1]
-        c = s["principal"]
+        c = mejor[2]
         prioridad = {
             "sala": s["id"], "nombre": s["nombre"], "etiqueta": c["etiqueta"],
             "valor": c["valor"], "texto": "%s: %s %s" % (s["nombre"], c["valor"], (c["etiqueta"] or "").lower()),
