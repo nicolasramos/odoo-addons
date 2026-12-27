@@ -594,3 +594,122 @@ class TestCronJobReviewFixesR2(TransactionCase):
             "nested next must carry its own views or _preprocessAction "
             "throws TypeError and the row stays on screen",
         )
+
+
+@tagged("post_install", "-at_install")
+class TestCronJobOwnershipMigration(TransactionCase):
+    """Legacy ownerless jobs are adopted from the chat they deliver to."""
+
+    def setUp(self):
+        super().setUp()
+        self.bot = self.env.ref("mail_bot_odooclaw.odooclaw_bot")
+        self.user_a = self.env["res.users"].create(
+            {"name": "Migra A", "login": "cron.migra.a@example.com"}
+        )
+        self.user_b = self.env["res.users"].create(
+            {"name": "Migra B", "login": "cron.migra.b@example.com"}
+        )
+
+    def _chat(self, *partners):
+        try:
+            channel_model = self.env["discuss.channel"]
+        except KeyError:
+            channel_model = self.env["mail.channel"]
+        if "channel_member_ids" in channel_model._fields:
+            vals = {
+                "channel_member_ids": [
+                    (0, 0, {"partner_id": p.id}) for p in partners
+                ]
+            }
+        else:
+            vals = {"channel_partner_ids": [(6, 0, [p.id for p in partners])]}
+        vals.update({"name": "OdooClaw test chat", "channel_type": "group"})
+        return channel_model.sudo().create(vals)
+
+    def _orphan(self, to):
+        return {
+            "id": "job-orphan-1",
+            "name": "Vieja tarea",
+            "message": "msg",
+            "enabled": True,
+            "schedule": {"kind": "every", "every_ms": 3600000},
+            "next_run_at": None,
+            "last_run_at": None,
+            "last_status": "",
+            "session_id": "",
+            "owner": "",
+            "channel": "odoo",
+            "to": to,
+        }
+
+    def test_owner_comes_from_private_chat_and_is_adopted(self):
+        chat = self._chat(self.user_a.partner_id, self.bot.partner_id)
+        orphan = self._orphan("discuss.channel_%d" % chat.id)
+        with mock.patch.object(
+            CronGatewayClient, "list_all_jobs", return_value=(200, {"jobs": [orphan]})
+        ), mock.patch.object(
+            CronGatewayClient,
+            "adopt_job",
+            return_value=(200, {"job": dict(orphan, owner=str(self.user_a.id))}),
+        ) as adopt, mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": []})
+        ):
+            adopted = self.env["odooclaw.cron.job"]._adopt_orphan_jobs()
+        self.assertEqual(adopted, self.user_a)
+        adopt.assert_called_once_with("job-orphan-1", self.user_a.id)
+
+    def test_ambiguous_or_foreign_chat_is_not_adopted(self):
+        chat = self._chat(
+            self.user_a.partner_id, self.user_b.partner_id, self.bot.partner_id
+        )
+        orphan = self._orphan("discuss.channel_%d" % chat.id)
+        with mock.patch.object(
+            CronGatewayClient, "list_all_jobs", return_value=(200, {"jobs": [orphan]})
+        ), mock.patch.object(CronGatewayClient, "adopt_job") as adopt, mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": []})
+        ):
+            adopted = self.env["odooclaw.cron.job"]._adopt_orphan_jobs()
+        self.assertFalse(adopted)
+        adopt.assert_not_called()
+
+    def test_owned_jobs_and_non_chat_targets_are_left_alone(self):
+        owned = dict(self._orphan("discuss.channel_1"), owner="9")
+        telegram = self._orphan("telegram:123")
+        with mock.patch.object(
+            CronGatewayClient,
+            "list_all_jobs",
+            return_value=(200, {"jobs": [owned, telegram]}),
+        ), mock.patch.object(CronGatewayClient, "adopt_job") as adopt, mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": []})
+        ):
+            adopted = self.env["odooclaw.cron.job"]._adopt_orphan_jobs()
+        self.assertFalse(adopted)
+        adopt.assert_not_called()
+
+    def test_admin_sync_runs_the_adoption_and_plain_user_does_not(self):
+        admin = self.env.ref("base.user_admin")
+        with mock.patch.object(
+            CronGatewayClient, "list_all_jobs", return_value=(200, {"jobs": []})
+        ) as all_mock, mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": []})
+        ):
+            self.env["odooclaw.cron.job"].with_user(admin)._sync_from_gateway()
+        all_mock.assert_called_once()
+
+        with mock.patch.object(
+            CronGatewayClient, "list_all_jobs", return_value=(200, {"jobs": []})
+        ) as all_mock, mock.patch.object(
+            CronGatewayClient, "list_jobs", return_value=(200, {"jobs": []})
+        ):
+            self.env["odooclaw.cron.job"].with_user(self.user_a)._sync_from_gateway()
+        all_mock.assert_not_called()
+
+    def test_gateway_without_scope_all_is_ignored(self):
+        with mock.patch.object(
+            CronGatewayClient,
+            "list_all_jobs",
+            side_effect=CronGatewayError("gateway error 400", status_code=400),
+        ), mock.patch.object(CronGatewayClient, "adopt_job") as adopt:
+            adopted = self.env["odooclaw.cron.job"]._adopt_orphan_jobs()
+        self.assertFalse(adopted)
+        adopt.assert_not_called()

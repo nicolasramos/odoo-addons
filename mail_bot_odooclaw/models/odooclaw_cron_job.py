@@ -16,6 +16,7 @@ an id coming from the browser.
 
 import calendar
 import logging
+import re
 from datetime import datetime, timezone
 
 import requests
@@ -75,6 +76,16 @@ class CronGatewayClient:
 
     def list_jobs(self, user_id):
         return self._request("GET", params={"user_id": user_id})
+
+    def list_all_jobs(self):
+        """Every job in the gateway, owned or not (ownership migration)."""
+        return self._request("GET", params={"scope": "all"})
+
+    def adopt_job(self, job_id, user_id):
+        """Stamp the owner of a job that has none."""
+        return self._request(
+            "POST", path="/%s/adopt" % job_id, payload={"user_id": user_id}
+        )
 
     def create_job(self, user_id, name, message, schedule):
         return self._request(
@@ -419,6 +430,12 @@ class OdooclawCronJob(models.Model):
         company).
         """
         user = self.env.user
+        if user.has_group("base.group_system") and not self.env.context.get(
+            "odooclaw_skip_adopt"
+        ):
+            # Administrators see every row; before reading, give the legacy
+            # ownerless jobs back their owner so everybody's mirror fills.
+            self._adopt_orphan_jobs()
         client = CronGatewayClient(self.env)
         try:
             _status, data = client.list_jobs(user.id)
@@ -451,6 +468,77 @@ class OdooclawCronJob(models.Model):
                 vals.pop("user_id", None)
                 vals.pop("company_id", None)
                 row.write(vals)
+
+    # -- ownership migration ------------------------------------------------------
+
+    @api.model
+    def _owner_from_chat(self, job_data):
+        """The single internal user of the chat a legacy job delivers to, if any.
+
+        Jobs created before ownership existed carry the destination chat
+        (``payload.to`` = ``discuss.channel_<id>``) but no owner. The private
+        chat of the bot with a person has two members: the bot and that
+        person; that person is the owner. Anything ambiguous (no chat, group
+        chat, bot member missing, several people, non-internal users) yields
+        an empty recordset and the job stays unowned.
+        """
+        match = re.match(r"^(?:discuss|mail)\.channel_(\d+)$", job_data.get("to") or "")
+        if not match:
+            return self.env["res.users"]
+        try:
+            channel_model = self.env["discuss.channel"]
+        except KeyError:  # Odoo 16 names it mail.channel
+            channel_model = self.env["mail.channel"]
+        channel = channel_model.sudo().browse(int(match.group(1))).exists()
+        if not channel:
+            return self.env["res.users"]
+        if "channel_member_ids" in channel._fields:
+            partners = channel.channel_member_ids.partner_id
+        else:
+            partners = channel.channel_partner_ids
+        users = self.env["res.users"].sudo().search(
+            [("partner_id", "in", partners.ids), ("share", "=", False)]
+        )
+        bot = self.env.ref("mail_bot_odooclaw.odooclaw_bot", raise_if_not_found=False)
+        if bot:
+            users -= bot
+        return users if len(users) == 1 else self.env["res.users"]
+
+    @api.model
+    def _adopt_orphan_jobs(self):
+        """Give the legacy ownerless jobs their owner, then sync those users.
+
+        For every job without ``owner`` the chat it delivers to names its
+        person (see ``_owner_from_chat``). The gateway is asked to stamp that
+        owner: the call is idempotent and it never takes a job away from
+        another owner. A gateway too old for ``scope=all`` is ignored
+        silently, so the module never blocks on an incomplete upgrade.
+        """
+        self = self.sudo()
+        client = CronGatewayClient(self.env)
+        try:
+            _status, data = client.list_all_jobs()
+        except CronGatewayError:
+            return self.env["res.users"]
+        adopted = self.env["res.users"]
+        for job in (data or {}).get("jobs") or []:
+            if job.get("owner"):
+                continue
+            job_id = job.get("id")
+            owner = self._owner_from_chat(job)
+            if not job_id or not owner:
+                continue
+            try:
+                client.adopt_job(job_id, owner.id)
+            except CronGatewayError as exc:
+                _logger.info("Could not adopt OdooClaw cron job %s: %s", job_id, exc)
+                continue
+            adopted |= owner
+        for user in adopted:
+            self.with_context(odooclaw_skip_adopt=True).with_user(
+                user.id
+            )._sync_from_gateway()
+        return adopted
 
     @api.model
     def _open_action(self):
