@@ -1,8 +1,37 @@
 /** @odoo-module **/
 import { Component } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useExternalListener, useService } from "@web/core/utils/hooks";
 import { Dialog } from "@web/core/dialog/dialog";
+
+function towerOpenFromMessage(action, ev) {
+    if (ev.origin !== window.location.origin) {
+        return;
+    }
+    const data = ev.data || {};
+    const model = typeof data.model === "string" ? data.model : "";
+    if (!/^[a-z0-9_.]+$/i.test(model)) {
+        return;
+    }
+    if (data.type === "tower_open" && Number.isInteger(data.id)) {
+        action.doAction({
+            type: "ir.actions.act_window",
+            res_model: model,
+            res_id: data.id,
+            views: [
+                [false, "form"],
+            ],
+            target: "current",
+        });
+    } else if (data.type === "tower_open_list") {
+        action.doAction({
+            type: "ir.actions.act_window",
+            res_model: model,
+            domain: Array.isArray(data.domain) ? data.domain : [],
+            target: "current",
+        });
+    }
+}
 
 export class OdooClawTower extends Component {
     static template = "odooclaw_tower.Tower";
@@ -10,6 +39,7 @@ export class OdooClawTower extends Component {
 
     setup() {
         this.action = useService("action");
+        useExternalListener(window, "message", (ev) => towerOpenFromMessage(this.action, ev));
     }
 
     reload() {
@@ -28,6 +58,11 @@ export class OdooClawTowerDialog extends Component {
     static template = "odooclaw_tower.TowerDialog";
     static components = { Dialog };
     static props = { close: Function };
+
+    setup() {
+        this.action = useService("action");
+        useExternalListener(window, "message", (ev) => towerOpenFromMessage(this.action, ev));
+    }
 }
 
 export class OdooClawTowerSystray extends Component {

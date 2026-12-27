@@ -38,16 +38,46 @@ EXTRA = {
 PALETA_EXTRA = ["#875a7b", "#00a09d", "#9c6b8e", "#017e84", "#a77b9b"]
 
 
+# Nivel de una senal: alerta (vencido/negativo/estancado), info (volumen) o cola (resto)
+SENALES_ALERTA = {
+    ("oportunidades", "estancadas"),
+    ("almacen", "negativos"),
+    ("proyectos", "vencidas"),
+    ("proyectos", "urgentes"),
+    ("cobros", "pendientes"),
+}
+SENALES_INFO = {
+    ("recepcion", "contactos"),
+    ("web", "paginas"),
+    ("calendario", "eventos"),
+    ("clientes", "clientes"),
+    ("proveedores", "proveedores"),
+    ("pedidos", "confirmados"),
+    ("facturacion", "emitidas"),
+    ("facturas_prov", "recibidas"),
+    ("oportunidades", "abiertas"),
+}
+
+
+def _nivel_senal(sala_id, clave):
+    if (sala_id, clave) in SENALES_ALERTA:
+        return "alerta"
+    if (sala_id, clave) in SENALES_INFO:
+        return "info"
+    return "cola"
+
+
 def planta_de(mod):
-    if mod.startswith(("sale", "crm", "point_of_sale", "website_sale")):
+    """Planta por prefijo del modulo; None = sin dominio claro (se reparte por carga)."""
+    if mod.startswith(("sale", "crm", "point_of_sale", "pos_", "website_sale", "marketing", "mass_mailing", "social", "event", "sms")):
         return "p1"
-    if mod.startswith(("purchase", "stock", "mrp", "product")):
+    if mod.startswith(("purchase", "stock", "mrp", "product", "repair", "quality", "delivery")):
         return "p2"
-    if mod.startswith("account"):
+    if mod.startswith(("account", "mis_builder")):
         return "p3"
-    if mod.startswith(("hr", "project", "fleet", "maintenance")):
+    if mod.startswith(("hr", "project", "fleet", "maintenance", "planning", "appointment", "lunch")):
         return "p4"
-    return "pb"
+    return None
 
 
 SALAS = [
@@ -151,8 +181,72 @@ def _sustituir(valor, ahora):
     return valor
 
 
-def build_state(env, ahora=None):
-    """Estado de la torre para la compania del usuario actual."""
+def _poner_deltas(env, salas, ahora):
+    """Delta del contador principal frente a la foto de ayer y de hace 7 dias (si existen)."""
+    try:
+        Snap = env["odooclaw.tower.snapshot"].sudo()
+    except Exception:  # noqa: BLE001 - modelo ausente durante instalacion
+        return
+    hoy = ahora.date()
+    try:
+        rows = Snap.search(
+            [("company_id", "=", env.company.id), ("fecha", "<", hoy)],
+            order="fecha desc",
+            limit=4000,
+        )
+    except Exception:  # noqa: BLE001
+        return
+    prev, sem = {}, {}
+    limite_sem = hoy - datetime.timedelta(days=7)
+    for r in rows:
+        prev.setdefault(r.sala, r.valor)
+        if r.fecha <= limite_sem:
+            sem.setdefault(r.sala, r.valor)
+    for s in salas:
+        pr = s.get("principal")
+        if not pr:
+            continue
+        delta = {}
+        if s["id"] in prev:
+            delta["d"] = pr["valor"] - prev[s["id"]]
+        if s["id"] in sem:
+            delta["w"] = pr["valor"] - sem[s["id"]]
+        if delta:
+            s["delta"] = delta
+
+
+def _guardar_snapshot(env, salas, ahora):
+    """Foto diaria (perezosa: la primera lectura del dia la guarda) de los contadores principales."""
+    try:
+        Snap = env["odooclaw.tower.snapshot"].sudo()
+        hoy = ahora.date()
+        if Snap.search_count([("company_id", "=", env.company.id), ("fecha", "=", hoy)]):
+            return
+        vals = []
+        for s in salas:
+            pr = s.get("principal")
+            if not pr:
+                continue
+            vals.append({
+                "company_id": env.company.id,
+                "fecha": hoy,
+                "sala": s["id"],
+                "valor": pr["valor"],
+                "total": sum([pr["valor"]] + [c["valor"] for c in (s.get("extra") or [])]),
+            })
+        if vals:
+            Snap.create(vals)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def build_state(env, ahora=None, modo="empresa"):
+    """Estado de la torre para la compania del usuario actual.
+
+    Los recuentos van con el entorno del usuario (sin sudo) y acotados a su
+    compania: permisos y reglas de registro deciden que se ve. Una senal sin
+    permiso o sin campo se omite en vez de romper la sala.
+    """
     ahora = ahora or fields.Datetime.now()
     Mod = env["ir.module.module"].sudo()
     rows = Mod.search_read(
@@ -161,36 +255,70 @@ def build_state(env, ahora=None):
     mods = {r["name"] for r in rows}
     apps = len([r for r in rows if r.get("application")])
 
+    def _con_compania(modelo, dominio):
+        M = env[modelo]
+        dom = _sustituir(dominio, ahora)
+        if "company_id" in M._fields:
+            dom = list(dom) + [("company_id", "in", [env.company.id, False])]
+        return M, dom
+
     def count(model, domain):
         try:
-            return int(env[model].sudo().search_count(domain))
-        except Exception:  # noqa: BLE001 - model not installed or bad field: signal omitted
+            M, dom = _con_compania(model, domain)
+            return int(M.search_count(dom))
+        except Exception:  # noqa: BLE001 - ausente, sin permiso o campo raro: senal omitida
             return None
 
     def read(model, domain, campos, orden=None, limite=None):
         try:
-            return env[model].sudo().search_read(domain, campos, limit=limite, order=orden)
+            M, dom = _con_compania(model, domain)
+            return M.search_read(dom, campos, limit=limite, order=orden)
         except Exception:  # noqa: BLE001
             return []
+
+    mios = {}
+    if modo == "mio":
+        try:
+            for r in env["mail.activity"].search_read(
+                [("user_id", "=", env.user.id)], ["res_model"], limit=5000
+            ):
+                mios[r["res_model"]] = mios.get(r["res_model"], 0) + 1
+        except Exception:  # noqa: BLE001
+            pass
 
     salas_por_planta = {p[0]: [] for p in PLANTAS}
     for s in SALAS:
         instalado = s["modulo"] in mods or (s["modulo"] == "sale" and "sale_management" in mods)
         contadores = []
         for clave, etiqueta, modelo, dominio in s["senales"]:
-            n = count(modelo, _sustituir(dominio, ahora))
+            n = count(modelo, dominio)
             if isinstance(n, int):
-                contadores.append({"clave": clave, "etiqueta": etiqueta, "valor": n})
+                contadores.append({
+                    "clave": clave,
+                    "etiqueta": etiqueta,
+                    "valor": n,
+                    "nivel": _nivel_senal(s["id"], clave),
+                })
         contadores.sort(key=lambda c: -c["valor"])
         total = sum(c["valor"] for c in contadores)
         personas = 0 if (not instalado or total == 0) else (2 if total >= 20 else 1)
+        nivel = "info"
+        if any(c["nivel"] == "alerta" and c["valor"] > 0 for c in contadores):
+            nivel = "alerta"
+        elif any(c["nivel"] == "cola" and c["valor"] > 0 for c in contadores):
+            nivel = "cola"
         detalle = None
+        modelo_principal = None
+        dominio_principal = None
+        flujo = None
         if instalado and contadores and s["id"] in DETALLE:
             principal = contadores[0]
             sig = next(x for x in s["senales"] if x[0] == principal["clave"])
+            modelo_principal = sig[2]
             orden, campos, imp = DETALLE[s["id"]]
             campo_ord = orden.split()[0]
             dom = _sustituir(sig[3], ahora)
+            dominio_principal = [[str(x[0]), str(x[1]), x[2]] for x in dom]
             rows2 = read(sig[2], dom, campos, orden=orden, limite=3)
             top = []
             for r in rows2:
@@ -208,32 +336,48 @@ def build_state(env, ahora=None):
                     "x": extra,
                     "f": fdate,
                     "i": round(r.get(imp), 2) if (imp and r.get(imp) is not None) else None,
+                    "m": sig[2],
+                    "id": r.get("id"),
                 })
             suma = None
             if imp:
                 rows_t = read(sig[2], dom, [imp], limite=2000)
                 suma = round(sum((r.get(imp) or 0.0) for r in rows_t), 2)
             detalle = {"top": top, "total": suma}
+            ayer = (ahora - datetime.timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
+            flujo = count(sig[2], list(dom) + [("write_date", ">=", ayer)])
+        elif instalado and contadores:
+            sig = next(x for x in s["senales"] if x[0] == contadores[0]["clave"])
+            modelo_principal = sig[2]
+            dom = _sustituir(sig[3], ahora)
+            dominio_principal = [[str(x[0]), str(x[1]), x[2]] for x in dom]
         sala_json = {
             "id": s["id"], "nombre": s["nombre"], "apps": s["apps"], "modulo": s["modulo"],
             "estado": "abierta" if instalado else "obras", "estilo": s["estilo"], "color": s["color"],
             "personas": personas,
             "principal": contadores[0] if contadores else None,
             "extra": contadores[1:],
+            "nivel": nivel,
+            "modelo": modelo_principal,
+            "dominio": dominio_principal,
+            "flujo": flujo,
         }
         if detalle:
             sala_json["detalle"] = detalle
+        if modo == "mio" and s["senales"]:
+            sala_json["mios"] = mios.get(s["senales"][0][2], 0)
         salas_por_planta[s["planta"]].append(sala_json)
 
     usados = {s["modulo"] for s in SALAS} | {"sale_management"}
-    for r in sorted(rows, key=lambda x: x.get("name") or ""):
-        if not r.get("application") or r["name"] in usados:
-            continue
+    extras = [r for r in sorted(rows, key=lambda x: x.get("name") or "") if r.get("application") and r["name"] not in usados]
+    for r in extras:
         mod = r["name"]
         if mod in EXTRA:
             planta, nombre, apps_txt, estilo, color = EXTRA[mod]
         else:
             planta = planta_de(mod)
+            if planta is None:  # sin prefijo claro: a la planta con menos salas
+                planta = min(PLANTAS, key=lambda p: (len(salas_por_planta[p[0]]), p[0]))[0]
             nombre = (r.get("shortdesc") or mod)[:24]
             apps_txt = "Modulo instalado"
             estilo = "escritorio"
@@ -241,8 +385,38 @@ def build_state(env, ahora=None):
         salas_por_planta[planta].append({
             "id": "app_" + mod, "nombre": nombre, "apps": apps_txt, "modulo": mod,
             "estado": "abierta", "estilo": estilo, "color": color, "personas": 0,
-            "principal": None, "extra": [],
+            "principal": None, "extra": [], "nivel": "info",
+            "modelo": None, "dominio": None, "flujo": None,
         })
+
+    todas = [s for pid in salas_por_planta for s in salas_por_planta[pid]]
+
+    # "Lo que quema": la sala con alerta y mayor contador principal; si no hay alertas, la cola mas cargada
+    prioridad = None
+    mejor = None
+    for s in todas:
+        pr = s.get("principal")
+        if s["estado"] != "abierta" or not pr or pr["valor"] <= 0:
+            continue
+        cand = ({"alerta": 0, "cola": 1, "info": 2}.get(s.get("nivel") or "info", 2), -pr["valor"], s["id"])
+        if mejor is None or cand < mejor[0]:
+            mejor = (cand, s)
+    if mejor:
+        s = mejor[1]
+        c = s["principal"]
+        prioridad = {
+            "sala": s["id"], "nombre": s["nombre"], "etiqueta": c["etiqueta"],
+            "valor": c["valor"], "texto": "%s: %s %s" % (s["nombre"], c["valor"], (c["etiqueta"] or "").lower()),
+        }
+
+    presentes = None
+    try:
+        presentes = int(env["hr.attendance"].search_count([("check_out", "=", False)]))
+    except Exception:  # noqa: BLE001
+        presentes = None
+
+    _poner_deltas(env, todas, ahora)
+    _guardar_snapshot(env, todas, ahora)
 
     return {
         "version": 2,
@@ -253,6 +427,10 @@ def build_state(env, ahora=None):
             "modelo": env["ir.config_parameter"].sudo().get_param("odooclaw.tower_nucleo")
             or "agente-odoo",
         },
+        "es_admin": bool(env.user.has_group("base.group_system")),
+        "modo": modo,
+        "presentes": presentes,
+        "prioridad": prioridad,
         "plantas": [
             {"id": pid, "nombre": nom, "subtitulo": sub, "salas": salas_por_planta[pid]}
             for pid, nom, sub in PLANTAS
