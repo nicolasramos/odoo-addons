@@ -14,9 +14,11 @@ sub ``42``, aud ``https://gateway.example.com``, ttl 600 s,
 now 2026-01-01T00:00:00Z, jti ``bhTSImjP7hg``). If this test passes, a
 token minted by Odoo verifies on the gateway.
 
-Pure ``unittest``: no Odoo runtime, no database. Runs standalone
-(``python3 tests/test_voice_token.py``) and under the Odoo test loader.
-The module is loaded by file path so this test never triggers the
+Runs under the Odoo test loader: the class extends ``BaseCase`` and is
+tagged ``post_install`` so the loader discovers it (a bare
+``unittest.TestCase`` has no ``test_tags`` and Odoo's tag selector
+silently skips it — a false green). No database access. The module
+under test is loaded by file path so this test never triggers the
 package ``__init__`` (which imports Odoo).
 """
 
@@ -26,7 +28,8 @@ import hmac
 import importlib.util
 import json
 import pathlib
-import unittest
+
+from odoo.tests import BaseCase, tagged
 
 _MODULE_PATH = (
     pathlib.Path(__file__).resolve().parents[1] / "utils" / "voice_token.py"
@@ -57,7 +60,8 @@ def _decode(token):
     return version, payload_b64, sig_b64, json.loads(_b64url_decode(payload_b64))
 
 
-class TestVoiceTokenParity(unittest.TestCase):
+@tagged("post_install", "-at_install")
+class TestVoiceTokenParity(BaseCase):
     def test_matches_go_vector_byte_for_byte(self):
         """The exact token the Go gateway mints, reproduced from Python."""
         token, expires_at = voice_token.issue_call_token(
@@ -167,7 +171,3 @@ class TestVoiceTokenParity(unittest.TestCase):
         self.assertIn("\\u0026", raw)
         self.assertIn("\\u003c", raw)
         self.assertIn("\\u003e", raw)
-
-
-if __name__ == "__main__":
-    unittest.main()

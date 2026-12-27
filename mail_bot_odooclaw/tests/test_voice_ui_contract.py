@@ -18,7 +18,8 @@
 
 import pathlib
 import re
-import unittest
+
+from odoo.tests import BaseCase, tagged
 
 MODULE_DIR = pathlib.Path(__file__).resolve().parents[1]
 SRC_DIR = MODULE_DIR / "static" / "src"
@@ -40,7 +41,8 @@ def _method_body(source, signature):
     return match.group(1) if match else ""
 
 
-class TestVoiceCallXmlThreadProp(unittest.TestCase):
+@tagged("post_install", "-at_install")
+class TestVoiceCallXmlThreadProp(BaseCase):
     """NRA-6814 blocker: components must receive the thread prop."""
 
     def setUp(self):
@@ -64,7 +66,8 @@ class TestVoiceCallXmlThreadProp(unittest.TestCase):
         )
 
 
-class TestVoiceCallServiceLifecycle(unittest.TestCase):
+@tagged("post_install", "-at_install")
+class TestVoiceCallServiceLifecycle(BaseCase):
     """NRA-6813 B3/B4 blockers: socket and startup lifecycle."""
 
     def setUp(self):
@@ -144,7 +147,3 @@ class TestVoiceCallServiceLifecycle(unittest.TestCase):
             "the ended-call guard must run BEFORE lazily creating the "
             "AudioContext, or a frame in flight replays audio after hangup (B3a)",
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

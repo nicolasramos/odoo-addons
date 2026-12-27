@@ -54,7 +54,13 @@ class TestCallEndpoints(HttpCase):
         # A shares a chat channel with the bot (the way everyone talks to
         # the bot today); B does not. Same membership shape the bot's
         # private replies resolve (mail.thread._resolve_private_reply_channel).
-        cls.env["discuss.channel"].sudo().create(
+        # Created AS user_a, not as superuser: discuss.channel.create always
+        # merges the CURRENT user into the members (set-deduped by partner),
+        # so a superuser creator turns the two-person chat into a three-member
+        # one and _constraint_partners_chat rejects it (Odoo 18
+        # mail/models/discuss/discuss_channel.py). Same pattern and rationale
+        # as mail_odooclaw_area.py's proactive-channel resolution.
+        cls.env["discuss.channel"].with_user(cls.user_a).sudo().create(
             {
                 "name": "Chat with OdooClaw A",
                 "channel_type": "chat",
@@ -80,6 +86,19 @@ class TestCallEndpoints(HttpCase):
         self.assertTrue(match, "csrf_token not found in the backend layout")
         return match.group(1)
 
+    def _post_config(self):
+        """The UI reaches the config route through env.services.rpc, which
+        POSTs a JSON body. odoo's json dispatcher parses the request body
+        BEFORE dispatching (an empty GET body aborts with 400 "Invalid JSON
+        data", odoo/http.py JsonRPCDispatcher.dispatch), so the test must
+        speak the same protocol as the browser: POST + JSON body."""
+        return self.url_open(
+            "/odooclaw/call/config",
+            data=json.dumps({}),
+            headers={"Content-Type": "application/json"},
+            allow_redirects=False,
+        )
+
     def _post_token(self, user, password):
         self.authenticate(user.login, password)
         return self.url_open(
@@ -96,7 +115,7 @@ class TestCallEndpoints(HttpCase):
     def test_config_off_by_default(self):
         """Fail closed: no configuration means the button never shows."""
         self.authenticate(self.user_a.login, "CallA6794")
-        resp = self.url_open("/odooclaw/call/config")
+        resp = self._post_config()
         self.assertEqual(resp.status_code, 200)
         result = resp.json()["result"]
         self.assertFalse(result["enabled"])
@@ -109,11 +128,11 @@ class TestCallEndpoints(HttpCase):
     def test_config_button_visibility_per_user(self):
         self._configure_voice()
         self.authenticate(self.user_a.login, "CallA6794")
-        result_a = self.url_open("/odooclaw/call/config").json()["result"]
+        result_a = self._post_config().json()["result"]
         self.assertTrue(result_a["enabled"])
         self.assertTrue(result_a["has_bot_chat"])
         self.authenticate(self.user_b.login, "CallB6794")
-        result_b = self.url_open("/odooclaw/call/config").json()["result"]
+        result_b = self._post_config().json()["result"]
         self.assertTrue(result_b["enabled"])
         self.assertFalse(result_b["has_bot_chat"])
 
@@ -129,7 +148,7 @@ class TestCallEndpoints(HttpCase):
             self.assertIn(resp.status_code, (302, 401, 403))
 
     def test_config_unauthenticated(self):
-        resp = self.url_open("/odooclaw/call/config", allow_redirects=False)
+        resp = self._post_config()
         self._assert_unauthenticated_denied(resp)
 
     # ------------------------------------------------------------------
