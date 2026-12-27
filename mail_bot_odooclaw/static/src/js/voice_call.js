@@ -1,11 +1,13 @@
 /** @odoo-module **/
 /* Discuss call button and call panel (NRA-6794 F1).
  *
- * Two small components injected into `mail.ChatWindow` through the same
- * mechanism Odoo core uses for its own discuss call UI
- * (`@mail/discuss/call/common/chat_window_patch.js`): the XML template
- * extends `mail.ChatWindow` and the components are registered on
- * `ChatWindow.components`.
+ * Two small components injected into the Discuss chat templates through the
+ * same mechanism Odoo core uses for its own discuss call UI
+ * (`@mail/discuss/call/common/chat_window_patch.js`): the XML extends
+ * `mail.Discuss` (the template the Discuss action renders in this Odoo 18
+ * build) and `mail.ChatWindow` (livechat bubbles), and the components are
+ * registered on both owners' `components` map (`Discuss.components` and
+ * `ChatWindow.components`).
  *
  * - The button sits above the composer and only shows in the 1:1 chat
  *   with the OdooClaw bot, when the voice channel is enabled and the
@@ -18,6 +20,7 @@ import { Component, onMounted, onWillUnmount, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ChatWindow } from "@mail/core/common/chat_window";
+import { Discuss } from "@mail/core/public_web/discuss";
 import {
     CALL_STATE_ENDED,
     CALL_STATE_IDLE,
@@ -175,8 +178,17 @@ export class OdooClawCallPanel extends Component {
 
 // Same registration mechanism as Odoo core's discuss call patch: the
 // components referenced by the inherited template must exist on the
-// target component's `components` map.
+// target component's `components` map. OWL resolves a tag against the
+// RENDERING component, so both owners of an inherited template need the
+// registration: `Discuss` renders `mail.Discuss` (the Discuss action in
+// this Odoo 18 build) and `ChatWindow` renders `mail.ChatWindow` (livechat
+// bubbles). Registering on only one of them makes the other blow up with
+// OwlError "Cannot find the definition of component OdooClawCallPanel".
 Object.assign(ChatWindow.components, {
+    OdooClawCallButton,
+    OdooClawCallPanel,
+});
+Object.assign(Discuss.components, {
     OdooClawCallButton,
     OdooClawCallPanel,
 });

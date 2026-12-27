@@ -180,6 +180,32 @@ class TestVoiceCallServiceLifecycle(BaseCase):
             "backend (verify round 5)",
         )
 
+    def test_service_uses_core_rpc_transport(self):
+        """This Odoo 18 build registers the ORM service under "orm" and has
+        NO "rpc" service (web/static/src/core/orm_service.js:
+        registry.category("services").add("orm", ...)); the raw JSON transport
+        is the `rpc` FUNCTION exported by @web/core/network/rpc. Reading
+        env.services.rpc yields undefined, so loadConfig()/startCall() threw
+        "this.rpc is not a function" the first time the call button actually
+        mounted (verify round 7 browser repro)."""
+        self.assertNotIn(
+            "env.services.rpc",
+            self.js,
+            "env.services.rpc does not exist in this build: the call config "
+            "and token fetches would throw (verify round 7)",
+        )
+        self.assertIn(
+            'from "@web/core/network/rpc"',
+            self.js,
+            "the service must import the core rpc transport",
+        )
+        for endpoint in ("/odooclaw/call/config", "/odooclaw/call/token"):
+            self.assertRegex(
+                self.js,
+                r"\brpc\(\s*\"" + re.escape(endpoint),
+                f"{endpoint} must be fetched through the core rpc() function",
+            )
+
     def test_components_mirror_service_state(self):
         """The components own the reactive state (useState inside setup) and
         keep it in sync with the service's plain state through subscribe() +
@@ -265,4 +291,31 @@ class TestVoiceCallDiscussTemplateInheritance(BaseCase):
             self.blocks,
             "keep the mail.ChatWindow extension: chat_hub (livechat) still "
             "renders that template in this build",
+        )
+
+    def test_components_registered_on_both_owners(self):
+        """OWL resolves a template tag against the RENDERING component's
+        `components` map. mail.Discuss is rendered by the `Discuss` component
+        (mail/static/src/core/public_web/discuss.js), so registering the call
+        components only on ChatWindow.components leaves the inherited tags
+        unresolvable there: OwlError "Cannot find the definition of component
+        OdooClawCallPanel" and the whole Discuss action blows up into the
+        "Something went wrong" dialog (verify round 7 repro)."""
+        vc = _read(SRC_DIR / "js" / "voice_call.js")
+        self.assertIn(
+            'from "@mail/core/public_web/discuss"',
+            vc,
+            "voice_call.js must import the Discuss component: it owns the "
+            "mail.Discuss template this build renders",
+        )
+        self.assertRegex(
+            vc,
+            r"Object\.assign\(Discuss\.components",
+            "the call components must be registered on Discuss.components",
+        )
+        self.assertRegex(
+            vc,
+            r"Object\.assign\(ChatWindow\.components",
+            "the call components must stay registered on ChatWindow.components "
+            "(livechat context)",
         )
