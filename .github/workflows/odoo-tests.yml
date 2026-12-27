@@ -1,19 +1,21 @@
-name: Odoo 20 Tests
+name: Odoo 19 Tests
 
 on:
   pull_request:
     paths:
       - 'mail_bot_odooclaw*/**'
       - 'odooclaw_mcp/**'
+      - 'odooclaw_tower/**'
       - 'odooclaw_evolution/**'
       - 'account_dynamic_rules/**'
       - '.github/workflows/odoo-tests.yml'
   push:
     branches:
-      - '20.0'
+      - '19.0'
     paths:
       - 'mail_bot_odooclaw*/**'
       - 'odooclaw_mcp/**'
+      - 'odooclaw_tower/**'
       - 'odooclaw_evolution/**'
       - 'account_dynamic_rules/**'
       - '.github/workflows/odoo-tests.yml'
@@ -57,18 +59,18 @@ jobs:
             odoo-src
             oca-helpdesk
             oca-knowledge
-          key: odoo-20-${{ runner.os }}-${{ hashFiles('.github/workflows/odoo-tests.yml') }}
+          key: odoo-19-${{ runner.os }}-${{ hashFiles('.github/workflows/odoo-tests.yml') }}
 
       - name: Fetch Odoo 20 and the OCA dependencies
         run: |
           if [ ! -d odoo-src/.git ]; then
-            git clone --depth 1 -b 20.0 https://github.com/odoo/odoo.git odoo-src
+            git clone --depth 1 -b 19.0 https://github.com/odoo/odoo.git odoo-src
           fi
           if [ ! -d oca-helpdesk/.git ]; then
-            git clone --depth 1 -b 20.0 https://github.com/OCA/helpdesk.git oca-helpdesk
+            git clone --depth 1 -b 19.0 https://github.com/OCA/helpdesk.git oca-helpdesk
           fi
           if [ ! -d oca-knowledge/.git ]; then
-            git clone --depth 1 -b 20.0 https://github.com/OCA/knowledge.git oca-knowledge
+            git clone --depth 1 -b 19.0 https://github.com/OCA/knowledge.git oca-knowledge
           fi
 
       - name: Install system dependencies
@@ -92,9 +94,9 @@ jobs:
             --db_user=odoo \
             --db_password=odoo \
             -d odooclaw_ci \
-            -i odooclaw_mcp,odooclaw_evolution,mail_bot_odooclaw,mail_bot_odooclaw_account,mail_bot_odooclaw_crm,mail_bot_odooclaw_expense,mail_bot_odooclaw_fleet,mail_bot_odooclaw_helpdesk,mail_bot_odooclaw_hr,mail_bot_odooclaw_knowledge,mail_bot_odooclaw_project,mail_bot_odooclaw_purchase,mail_bot_odooclaw_sale,mail_bot_odooclaw_stock \
+            -i odooclaw_mcp,odooclaw_evolution,mail_bot_odooclaw,mail_bot_odooclaw_account,mail_bot_odooclaw_crm,mail_bot_odooclaw_expense,mail_bot_odooclaw_fleet,mail_bot_odooclaw_helpdesk,mail_bot_odooclaw_hr,mail_bot_odooclaw_knowledge,mail_bot_odooclaw_project,mail_bot_odooclaw_purchase,mail_bot_odooclaw_sale,mail_bot_odooclaw_stock,odooclaw_tower \
             --test-enable \
-            --test-tags=/odooclaw_mcp,/odooclaw_evolution,/mail_bot_odooclaw,/mail_bot_odooclaw_account,/mail_bot_odooclaw_crm,/mail_bot_odooclaw_expense,/mail_bot_odooclaw_fleet,/mail_bot_odooclaw_helpdesk,/mail_bot_odooclaw_hr,/mail_bot_odooclaw_knowledge,/mail_bot_odooclaw_project,/mail_bot_odooclaw_purchase,/mail_bot_odooclaw_sale,/mail_bot_odooclaw_stock \
+            --test-tags=/odooclaw_mcp,/odooclaw_evolution,/mail_bot_odooclaw,/mail_bot_odooclaw_account,/mail_bot_odooclaw_crm,/mail_bot_odooclaw_expense,/mail_bot_odooclaw_fleet,/mail_bot_odooclaw_helpdesk,/mail_bot_odooclaw_hr,/mail_bot_odooclaw_knowledge,/mail_bot_odooclaw_project,/mail_bot_odooclaw_purchase,/mail_bot_odooclaw_sale,/mail_bot_odooclaw_stock,/odooclaw_tower \
             --stop-after-init \
             --without-demo \
             --log-level=test
