@@ -359,5 +359,107 @@ else:
             <field name="sequence">100</field>
             <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Request or employee name. Leave empty to list the most recent requests."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
         </record>
+        <record id="action_mcp_set_helpdesk_ticket_priority" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: set_helpdesk_ticket_priority</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+try:
+    tid = int(params.get('ticket_id'))
+except (TypeError, ValueError):
+    tid = 0
+prio = str(params.get('priority') or '').strip()
+try:
+    Ticket = env['helpdesk.ticket']
+except KeyError:
+    Ticket = None
+if Ticket is None:
+    action = {'ok': False, 'error': 'helpdesk is not installed in this database'}
+elif prio not in ('0', '1', '2', '3'):
+    action = {'ok': False, 'error': 'priority must be one of 0 (low), 1 (medium), 2 (high), 3 (very high)'}
+else:
+    ticket = Ticket.browse(tid).exists()
+    if not ticket:
+        action = {'ok': False, 'error': 'ticket not found'}
+    else:
+        try:
+            ticket.write({'priority': prio})
+            action = {'ok': True, 'id': ticket.id, 'name': ticket.name, 'priority': ticket.priority}
+        except Exception as e:
+            action = {'ok': False, 'error': str(e)[:200]}
+]]></field>
+        </record>
+
+        <record id="tool_set_helpdesk_ticket_priority" model="odooclaw.mcp.tool">
+            <field name="name">set_helpdesk_ticket_priority</field>
+            <field name="description">WRITE. Change the priority of an existing helpdesk ticket. Pass ticket_id (from search_helpdesk_tickets) and priority: 0 low, 1 medium, 2 high, 3 very high. Returns the ticket with its new priority.</field>
+            <field name="model_name">helpdesk.ticket</field>
+            <field name="action_id" ref="action_mcp_set_helpdesk_ticket_priority" />
+            <field name="is_write" eval="True" />
+            <field name="sequence">110</field>
+            <field name="input_schema">{"type": "object", "properties": {"ticket_id": {"type": "integer", "minimum": 1, "description": "Ticket id from search_helpdesk_tickets."}, "priority": {"type": "string", "enum": ["0", "1", "2", "3"], "description": "0 low, 1 medium, 2 high, 3 very high."}}, "required": ["ticket_id", "priority"]}</field>
+        </record>
+        <record id="action_mcp_assign_helpdesk_ticket" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: assign_helpdesk_ticket</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+try:
+    tid = int(params.get('ticket_id'))
+except (TypeError, ValueError):
+    tid = 0
+uid_raw = params.get('user_id')
+uname = str(params.get('user_name') or '').strip()
+try:
+    Ticket = env['helpdesk.ticket']
+except KeyError:
+    Ticket = None
+if Ticket is None:
+    action = {'ok': False, 'error': 'helpdesk is not installed in this database'}
+else:
+    ticket = Ticket.browse(tid).exists()
+    user = None
+    err = ''
+    if not ticket:
+        err = 'ticket not found'
+    elif uid_raw not in (None, ''):
+        try:
+            user = env['res.users'].browse(int(uid_raw)).exists()
+        except (TypeError, ValueError):
+            user = None
+        if not user:
+            err = 'user_id not found'
+    elif uname:
+        found = env['res.users'].search(['|', ('name', 'ilike', uname), ('login', 'ilike', uname)], limit=2)
+        if len(found) == 1:
+            user = found
+        elif found:
+            err = 'several users match; pass user_id'
+        else:
+            err = 'user not found'
+    else:
+        err = 'pass user_id or user_name'
+    if err:
+        action = {'ok': False, 'error': err}
+    else:
+        try:
+            ticket.write({'user_id': user.id})
+            action = {'ok': True, 'id': ticket.id, 'name': ticket.name, 'user_id': user.id, 'user': user.name}
+        except Exception as e:
+            action = {'ok': False, 'error': str(e)[:200]}
+]]></field>
+        </record>
+
+        <record id="tool_assign_helpdesk_ticket" model="odooclaw.mcp.tool">
+            <field name="name">assign_helpdesk_ticket</field>
+            <field name="description">WRITE. Assign an existing helpdesk ticket to a user. Pass ticket_id and user_id (or user_name / login). Returns the ticket with its new assignee.</field>
+            <field name="model_name">helpdesk.ticket</field>
+            <field name="action_id" ref="action_mcp_assign_helpdesk_ticket" />
+            <field name="is_write" eval="True" />
+            <field name="sequence">120</field>
+            <field name="input_schema">{"type": "object", "properties": {"ticket_id": {"type": "integer", "minimum": 1, "description": "Ticket id from search_helpdesk_tickets."}, "user_id": {"type": "integer", "description": "Odoo user id."}, "user_name": {"type": "string", "description": "User name or login when the id is unknown."}}, "required": ["ticket_id"]}</field>
+        </record>
     </data>
 </odoo>
