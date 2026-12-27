@@ -18,6 +18,7 @@ import calendar
 import logging
 import re
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 import requests
 
@@ -57,6 +58,29 @@ class CronGatewayError(Exception):
         self.status_code = status_code
 
 
+def _resolve_cron_api_url(icp):
+    """Base URL of the gateway's cron-jobs API (NRA-6832).
+
+    Resolution order: an explicit ``odooclaw.cron_api_url``; else the
+    origin (scheme + host[:port]) of ``odooclaw.webhook_url`` with the
+    cron path appended — Ecosystem runs the gateway as a host systemd
+    unit where the Compose service name does not resolve, and only the
+    webhook URL is configured; else ``DEFAULT_CRON_API_URL``. Empty or
+    blank values count as unset, the same way ``get_param`` treats an
+    empty stored value. The webhook's own path, query and fragment never
+    leak into the derived URL; the port is kept only when declared.
+    """
+    explicit = (icp.get_param("odooclaw.cron_api_url", "") or "").strip()
+    if explicit:
+        return explicit
+    webhook = (icp.get_param("odooclaw.webhook_url", "") or "").strip()
+    if webhook:
+        parsed = urlsplit(webhook)
+        if parsed.scheme and parsed.netloc:
+            return "%s://%s/odooclaw/cron/jobs" % (parsed.scheme, parsed.netloc)
+    return DEFAULT_CRON_API_URL
+
+
 class CronGatewayClient:
     """Thin HTTP client for ``/odooclaw/cron/jobs`` (gateway spec §3).
 
@@ -67,9 +91,7 @@ class CronGatewayClient:
 
     def __init__(self, env):
         icp = env["ir.config_parameter"].sudo()
-        self.base_url = (
-            icp.get_param("odooclaw.cron_api_url", DEFAULT_CRON_API_URL) or ""
-        ).rstrip("/")
+        self.base_url = _resolve_cron_api_url(icp).rstrip("/")
         self.token = icp.get_param("odooclaw.webhook_token", "")
 
     # -- verbs ----------------------------------------------------------------
