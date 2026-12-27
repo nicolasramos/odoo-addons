@@ -7,8 +7,8 @@
     "license": "AGPL-3",
     "depends": ["mail_bot_odooclaw", "account"],
     "data": [
-        "data/odooclaw_pipeline_data.xml",
         "data/odooclaw_proactive_account_data.xml",
+        "data/odooclaw_pipeline_data.xml",
     ],
     "installable": True,
     "application": False,
