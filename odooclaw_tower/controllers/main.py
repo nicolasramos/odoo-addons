@@ -3,6 +3,7 @@
 import json
 import pathlib
 import re
+import time
 
 from urllib.parse import urlparse
 
@@ -19,6 +20,8 @@ MARKER = 'window.__TOWER_CHAT__ = "";'
 GATEWAY = 'window.__TOWER_CHAT__ = "/odooclaw/tower";'
 
 _ESTADO_RE = re.compile(r"window\.__ESTADO = .*?;\s*</script>", re.S)
+_ESTADO_CACHE = {}
+_ESTADO_TTL = 30  # segundos; el frontend refresca cada 60 s
 _SUBTITULO_RE = re.compile(r'(<div id="subtitulo">).*?(</div>)')
 
 
@@ -61,13 +64,32 @@ class OdooClawTower(http.Controller):
             )
         return ch
 
+    @staticmethod
+    def _modo(kwargs):
+        modo = kwargs.get("modo")
+        return modo if modo in ("empresa", "mio") else "empresa"
+
+    @staticmethod
+    def _estado(modo):
+        env = request.env
+        ahora = time.monotonic()
+        key = (env.cr.dbname, env.uid, env.company.id, modo)
+        hit = _ESTADO_CACHE.get(key)
+        if hit and ahora - hit[0] < _ESTADO_TTL:
+            return hit[1]
+        estado = build_state(env, modo=modo)
+        if len(_ESTADO_CACHE) > 200:
+            _ESTADO_CACHE.clear()
+        _ESTADO_CACHE[key] = (ahora, estado)
+        return estado
+
     @http.route("/odooclaw/tower", type="http", auth="user", methods=["GET"], csrf=False)
     def tower(self, **kwargs):
         """Serve the one-file tower. Optional ir.config_parameter odooclaw.tower_url redirects elsewhere."""
         target = request.env["ir.config_parameter"].sudo().get_param("odooclaw.tower_url")
         if target:
             return request.redirect(target, local=True)
-        data = render_estado(TOWER_FILE.read_text(encoding="utf-8"), build_state(request.env))
+        data = render_estado(TOWER_FILE.read_text(encoding="utf-8"), build_state(request.env, modo=self._modo(kwargs)))
         if MARKER in data:
             data = data.replace(MARKER, GATEWAY, 1)
         return request.make_response(
@@ -80,8 +102,41 @@ class OdooClawTower(http.Controller):
 
     @http.route("/odooclaw/tower/estado", type="http", auth="user", methods=["GET"], csrf=False)
     def tower_estado(self, **kwargs):
-        """Live state as JSON: the same payload the page embeds at render time."""
-        return request.make_json_response(build_state(request.env))
+        """Live state as JSON: the same payload the page embeds at render time (cache TTL 30 s)."""
+        return request.make_json_response(self._estado(self._modo(kwargs)))
+
+    @staticmethod
+    def _contexto_sala(sala):
+        """Nota de contexto con los contadores reales de la sala que envia el chat."""
+        base = "Contexto: «aquí» es la sala «" + sala + "»."
+        try:
+            estado = build_state(request.env)
+        except Exception:  # noqa: BLE001
+            return "(" + base + ")"
+        encontrada = None
+        for pl in estado["plantas"]:
+            for sl in pl["salas"]:
+                if sl["nombre"] == sala or sl["id"] == sala:
+                    encontrada = sl
+                    break
+            if encontrada:
+                break
+        if not encontrada:
+            return "(" + base + ")"
+        partes = []
+        pr = encontrada.get("principal")
+        if pr:
+            partes.append("%s: %s" % (pr["etiqueta"], pr["valor"]))
+        for x in (encontrada.get("extra") or [])[:2]:
+            partes.append("%s: %s" % (x["etiqueta"], x["valor"]))
+        det = encontrada.get("detalle") or {}
+        tops = [t.get("n") for t in (det.get("top") or []) if t.get("n")][:3]
+        extra = ""
+        if partes:
+            extra += " Datos: " + "; ".join(partes) + "."
+        if tops:
+            extra += " Primeros registros: " + ", ".join(tops) + "."
+        return "(" + base + extra + ")"
 
     @http.route("/odooclaw/tower/ask", type="http", auth="user", methods=["POST"], csrf=False)
     def tower_ask(self, **kwargs):
@@ -114,7 +169,7 @@ class OdooClawTower(http.Controller):
         sala = payload.get("sala")
         sala = sala.strip()[:60] if isinstance(sala, str) else ""
         if sala:
-            texto = texto + "\n\n(Contexto: «aquí» es la sala «" + sala + "».)"
+            texto = texto + "\n\n" + self._contexto_sala(sala)
         cuerpo = html_escape(texto).replace("\n", "<br>")
         msg = ch.with_user(user).message_post(
             body=cuerpo, message_type="comment", subtype_xmlid="mail.mt_comment"
