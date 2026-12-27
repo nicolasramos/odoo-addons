@@ -147,7 +147,7 @@ def _sustituir(valor, ahora):
             return (ahora - datetime.timedelta(days=30)).strftime("%Y-%m-%d %H:%M:%S")
         return valor
     if isinstance(valor, (list, tuple)):
-        return [sustituir(v, ahora) for v in valor]
+        return [_sustituir(v, ahora) for v in valor]
     return valor
 
 
