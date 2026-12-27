@@ -3,6 +3,10 @@
 import json
 import pathlib
 
+from urllib.parse import urlparse
+
+from markupsafe import escape as html_escape
+
 from odoo import http
 from odoo.http import request
 from odoo.tools import html2plaintext
@@ -59,11 +63,21 @@ class OdooClawTower(http.Controller):
     @http.route("/odooclaw/tower/ask", type="http", auth="user", methods=["POST"], csrf=False)
     def tower_ask(self, **kwargs):
         """Post the question to the OdooClaw bot chat and return the channel to poll."""
+        # Cross-site POSTs cannot send the custom header; an Origin from another
+        # site is refused as well (CSRF guard on a csrf=False JSON route).
+        if request.httprequest.headers.get("X-Tower") != "1":
+            return request.make_json_response({"error": "origen no permitido"}, status=403)
+        origin = request.httprequest.headers.get("Origin") or ""
+        if origin and urlparse(origin).netloc != request.httprequest.host:
+            return request.make_json_response({"error": "origen no permitido"}, status=403)
         try:
             payload = json.loads(request.httprequest.get_data(as_text=True) or "{}")
         except ValueError:
             return request.make_json_response({"error": "json invalido"}, status=400)
-        texto = (payload.get("texto") or "").strip()[:2000]
+        if not isinstance(payload, dict):
+            return request.make_json_response({"error": "json invalido"}, status=400)
+        texto = payload.get("texto")
+        texto = texto.strip()[:2000] if isinstance(texto, str) else ""
         if not texto:
             return request.make_json_response({"error": "texto vacio"}, status=400)
         bot = self._bot()
@@ -71,11 +85,11 @@ class OdooClawTower(http.Controller):
             return request.make_json_response({"error": "OdooClaw no instalado"})
         user = request.env.user
         ch = self._chat_channel(user, bot)
-        # The question goes in as written: an interface prefix such as
-        # "[Torre · sala]" is read by the model as part of the message (it took
-        # "Torre" for a customer name).
+        # The question goes in as written (no interface prefix: the model took
+        # "Torre" for a customer name), escaped for HTML so newlines survive.
+        cuerpo = html_escape(texto).replace("\n", "<br>")
         msg = ch.with_user(user).message_post(
-            body=texto, message_type="comment", subtype_xmlid="mail.mt_comment"
+            body=cuerpo, message_type="comment", subtype_xmlid="mail.mt_comment"
         )
         return request.make_json_response({"canal": ch.id, "desde": msg.id})
 
@@ -94,6 +108,10 @@ class OdooClawTower(http.Controller):
             ch.check_access("read")
         except Exception:  # noqa: BLE001 - a foreign channel is just no answer
             return request.make_json_response({"mensajes": []})
+        # Only the caller's own bot chat: rejects foreign channels and internal
+        # notes (a read grant somewhere else must not leak the bot thread).
+        if ch.id != self._chat_channel(request.env.user, bot).id:
+            return request.make_json_response({"mensajes": []})
         msgs = (
             request.env["mail.message"]
             .sudo()
@@ -104,6 +122,7 @@ class OdooClawTower(http.Controller):
                     ("id", ">", after),
                     ("author_id", "=", bot.partner_id.id),
                     ("message_type", "in", ["comment", "email"]),
+                    ("is_internal", "=", False),
                 ],
                 order="id asc",
                 limit=10,
