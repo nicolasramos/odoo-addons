@@ -33,28 +33,46 @@ This module integrates an external AI agent (OdooClaw) directly into Odoo's mess
 
 Under **Discuss → Sessions** you can inspect the conversations the assistant
 works on: subject, owner, channel, active document, state, last message and
-last update, plus a detail page with the full transcript and the artifacts the
-session produced.
+last update in the list, plus a form with the transcript (last turns), the
+skills it proposed, the changes it applied and the artifacts the session
+produced — each artifact linking to its record in Odoo, and the active
+document linking to its form when it is readable.
 
-The sessions are **not** copied into Odoo: the gateway registry is the source
-of truth and every page load reads it live (5 s timeout, no cron, no sync
-button). A new message in a session shows up on the next reload.
+The sessions are a **read-only mirror** of the gateway registry, which stays
+the source of truth. Opening the menu synchronizes: Odoo pages the gateway
+listing (`GET <webhook_url>/sessions`, 200 rows per page until it runs out)
+and reconciles the mirror — new sessions appear, changed ones update, and
+sessions the gateway no longer lists are removed. The **Synchronize** button
+does the same on demand; there is no cron and, deliberately, no *New* button:
+sessions cannot be created, edited or deleted in Odoo.
+
+Search covers subject, document and last message, plus one filter per channel
+and state value the mirrored rows actually carry (a fixed list would age
+against the gateway's vocabulary), and a *My sessions* shortcut.
 
 Isolation mirrors the artifacts:
 
 - A regular user only ever sees their own sessions — the gateway is asked for
   their `res.users.id`, never for an id coming from the browser.
-- An administrator (`base.group_system`) sees the sessions whose owner shares
-  at least one company with them. The gateway stores no company, so a session
-  belongs to the companies of its owner (D4 of NRA-6602).
-- A session whose `user_id` does not resolve to an Odoo user is shown to
+- An administrator (`base.group_system`) is asked for the whole workspace and
+  sees the sessions whose owner shares at least one company with them. The
+  gateway stores no company, so a session belongs to the companies of its
+  owner.
+- A session whose `user_id` does not resolve to an Odoo user is mirrored to
   nobody, administrators included.
 
-The read goes over the module webhook (`odooclaw.webhook_url` +
+The sync goes over the module webhook (`odooclaw.webhook_url` +
 `odooclaw.webhook_token`, the same pair the chat webhook uses — no new
-settings keys). If the gateway does not answer, the page shows a visible
-error instead of an empty list; an empty result and an error are two
-different messages.
+settings keys; `X-OdooClaw-Token` header, 5 s timeout). A gateway that does
+not answer is a visible error with its reason and leaves the existing rows
+intact; an empty result is an empty state, not an error. Opening a session
+whose transcript cannot be loaded shows a visible warning instead of
+«No transcript», and a session that vanished from the gateway is marked as
+not available and removed on the next sync.
+
+The standalone QWeb page (`/odooclaw/sessions`) is gone: the section lives
+entirely inside the Odoo web client. The artifact HTTP contract used by the
+engine (`GET /odooclaw/session/<id>/artifacts`) is unchanged.
 
 ## Artifacts
 
