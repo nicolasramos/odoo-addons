@@ -1,16 +1,15 @@
 # Copyright 2026 Nicolás Ramos
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-"""The Sessions code strings must stay wired into the i18n catalogs (NRA-6669).
+"""The Sessions code strings must stay wired into the i18n catalogs.
 
 Odoo 16 loads Python-string translations from the ``.po`` files by keeping the
 rows whose reference is of type ``code`` (``odoo/tools/translate.py``), so a
 msgid that only carries ``model:``/``model_terms:`` references never reaches
-``_("User")`` and the pages render in English even with ``es_ES`` installed.
-The Sessions port initially deduplicated the baseline msgids (User, State,
-Document, Session) against the entries the Artifacts port had already put in
-the catalogs and dropped the ``code:`` occurrence they carry in 18.0 — this
-test pins the wiring so a future dedup cannot silently untranslate the
-section again.
+``_("User")`` and the views render in English even with ``es_ES`` installed.
+NRA-6780 moved the Sessions section from the standalone controller into the
+``odooclaw.session`` model: this test pins that every ``_()`` string of the
+model carries a ``code:`` occurrence for it in both catalogs, so the mirror,
+the dynamic search filters and the gateway errors stay translated.
 """
 
 import ast
@@ -18,10 +17,10 @@ import os
 
 from odoo.tests import TransactionCase
 
-CONTROLLER = os.path.join("controllers", "sessions.py")
+MODEL = os.path.join("models", "odooclaw_session.py")
 POT = os.path.join("i18n", "mail_bot_odooclaw.pot")
 ES_PO = os.path.join("i18n", "es.po")
-CODE_REF_PREFIX = "code:addons/mail_bot_odooclaw/controllers/sessions.py"
+CODE_REF_PREFIX = "code:addons/mail_bot_odooclaw/models/odooclaw_session.py"
 
 
 def _addon_root():
@@ -30,8 +29,8 @@ def _addon_root():
 
 
 def _code_strings():
-    """Every msgid passed to ``_()`` in controllers/sessions.py, read via ast."""
-    with open(os.path.join(_addon_root(), CONTROLLER), encoding="utf-8") as fh:
+    """Every msgid passed to ``_()`` in models/odooclaw_session.py, read via ast."""
+    with open(os.path.join(_addon_root(), MODEL), encoding="utf-8") as fh:
         tree = ast.parse(fh.read())
     found = set()
     for node in ast.walk(tree):

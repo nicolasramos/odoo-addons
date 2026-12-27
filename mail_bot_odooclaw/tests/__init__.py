@@ -14,3 +14,4 @@ from . import test_cron_job
 from . import test_cron_job_gateway
 from . import test_sessions
 from . import test_sessions_i18n
+from . import test_sessions_gateway
