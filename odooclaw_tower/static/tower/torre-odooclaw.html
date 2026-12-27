@@ -1440,14 +1440,16 @@ body.panel-plegado #escena{right:0}
     return t;
   }
   function texPlaca() {
-    const c = lienzo(1024, 256), x = c.getContext('2d');
+    const c = lienzo(2048, 256), x = c.getContext('2d');
     x.textBaseline = 'middle'; x.textAlign = 'center';
     x.fillStyle = '#ffffff';
     x.font = '800 150px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-    x.fillText('ODOOCLAW', 512, 112);
+    x.fillText('ODOOCLAW', 1024, 112);
     x.fillStyle = '#38c9c4';
-    x.font = '600 46px ui-sans-serif, system-ui, sans-serif';
-    x.fillText('LA TORRE  ·  ' + (ESTADO.cliente || '').toUpperCase(), 512, 214);
+    const linea = 'LA TORRE  ·  ' + (ESTADO.cliente || '').toUpperCase();
+    const tam = ajustar(x, linea, 1990, 58, 600);
+    x.font = '600 ' + tam + 'px ui-sans-serif, system-ui, sans-serif';
+    x.fillText(linea, 1024, 214);
     const t = new THREE.CanvasTexture(c);
     t.encoding = THREE.sRGBEncoding;
     return t;
@@ -2238,8 +2240,8 @@ body.panel-plegado #escena{right:0}
     caja(g, 0.04, 0.8, FONDO - 0.8, COLOR.cristal, -ANCHO / 2 + 0.3, y + 0.45, 0, { transparent: true, opacity: 0.18 });
     caja(g, 0.04, 0.8, FONDO - 0.8, COLOR.cristal, ANCHO / 2 - 0.3, y + 0.45, 0, { transparent: true, opacity: 0.18 });
     // placa centrada
-    caja(g, 8.8, 2.0, 0.14, 0x241c28, 0, y + 1.05, FONDO / 2 - 0.1);
-    const placa = planoTexto(texPlaca(), 8.5, 2.08, 0, y + 1.05, FONDO / 2 - 0.01, g);
+    caja(g, 16.0, 2.0, 0.14, 0x241c28, 0, y + 1.05, FONDO / 2 - 0.1);
+    const placa = planoTexto(texPlaca(), 15.7, 1.96, 0, y + 1.05, FONDO / 2 - 0.01, g);
     // nucleo (esfera) a la izquierda
     const nx = -ANCHO / 2 + 7.4;
     caja(g, 4.4, 0.3, 3.6, 0xd2cbbe, nx, y + 0.15, -1.6);
