@@ -21,7 +21,7 @@
     </t>
 
     <t t-name="odooclaw_tower.Systray">
-        <button class="o_odooclaw_tower_systray" t-on-click="onClick" title="Torre OdooClaw">
+        <button class="o_nav_entry o_odooclaw_tower_systray" t-on-click="onClick" title="Torre OdooClaw">
             <i class="fa fa-building"/> Torre
         </button>
     </t>
