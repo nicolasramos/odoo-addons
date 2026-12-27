@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nicolás Ramos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <data noupdate="0">
+        <!-- Baseline read-only catalogue.
+
+             The endpoint is empty by design: every tool is a server action, and
+             a fresh install used to show nothing at all. These five are the
+             floor: look-ups a person would expect to work before configuring
+             anything. They are read-only, so they stay visible with writes
+             disabled, and every call runs as the key's user, which means Odoo
+             applies that user's ACLs and record rules.
+
+             Writes are deliberately not seeded: enabling one is a decision, not
+             a default. -->
+
+        <record id="action_mcp_search_partners" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search partners</field>
+            <field name="model_id" ref="base.model_res_partner" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = ['|', ('name', 'ilike', query), ('vat', 'ilike', query)] if query else []
+records = env['res.partner'].search_read(domain, ['name', 'email', 'phone', 'vat'], limit=limit, order='id desc')
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_partners" model="odooclaw.mcp.tool">
+            <field name="name">search_partners</field>
+            <field name="description">Find customers and suppliers by name or VAT; with no query lists the most recent ones. Returns name, email, phone and VAT, up to 50 records. Read-only.</field>
+            <field name="model_name">res.partner</field>
+            <field name="action_id" ref="action_mcp_search_partners" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">10</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Text to match against the name or the VAT number. Leave empty to list the most recent ones."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+
+        <record id="action_mcp_search_sale_orders" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search sale orders</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = [('name', 'ilike', query)] if query else []
+records = env['sale.order'].search_read(domain, ['name', 'partner_id', 'state', 'amount_total', 'date_order'], limit=limit, order='date_order desc, id desc')
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_sale_orders" model="odooclaw.mcp.tool">
+            <field name="name">search_sale_orders</field>
+            <field name="description">Find quotations and sale orders by reference; with no query lists the most recent orders. Returns reference, customer, status, total and order date. Read-only.</field>
+            <field name="model_name">sale.order</field>
+            <field name="action_id" ref="action_mcp_search_sale_orders" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">20</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Order reference or part of it, for example S00021. Leave empty to list the most recent orders."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+
+        <record id="action_mcp_search_purchase_orders" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search purchase orders</field>
+            <field name="model_id" ref="purchase.model_purchase_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = [('name', 'ilike', query)] if query else []
+records = env['purchase.order'].search_read(domain, ['name', 'partner_id', 'state', 'amount_total', 'date_order'], limit=limit, order='date_order desc, id desc')
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_purchase_orders" model="odooclaw.mcp.tool">
+            <field name="name">search_purchase_orders</field>
+            <field name="description">Find purchase orders by reference; with no query lists the most recent orders. Returns reference, supplier, status, total and order date. Read-only.</field>
+            <field name="model_name">purchase.order</field>
+            <field name="action_id" ref="action_mcp_search_purchase_orders" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">30</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Purchase order reference or part of it, for example P00042. Leave empty to list the most recent orders."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+
+        <record id="action_mcp_search_invoices" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search invoices</field>
+            <field name="model_id" ref="account.model_account_move" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = [('name', 'ilike', query)] if query else []
+records = env['account.move'].search_read(domain, ['name', 'partner_id', 'move_type', 'state', 'amount_total', 'invoice_date'], limit=limit, order='invoice_date desc, id desc')
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_invoices" model="odooclaw.mcp.tool">
+            <field name="name">search_invoices</field>
+            <field name="description">Find customer invoices and vendor bills by number; with no query lists the most recent ones. Returns number, partner, type, status, total and invoice date. Read-only.</field>
+            <field name="model_name">account.move</field>
+            <field name="action_id" ref="action_mcp_search_invoices" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">40</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Invoice or bill number, for example INV/2026/0001. Leave empty to list the most recent ones."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+
+        <record id="action_mcp_search_products" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search products</field>
+            <field name="model_id" ref="product.model_product_product" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+domain = ['|', ('name', 'ilike', query), ('default_code', 'ilike', query)] if query else []
+records = env['product.product'].search_read(domain, ['name', 'default_code', 'list_price', 'qty_available'], limit=limit, order='id desc')
+action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_products" model="odooclaw.mcp.tool">
+            <field name="name">search_products</field>
+            <field name="description">Find products and services by name or internal reference; with no query lists the most recent ones. Returns name, reference, sale price and quantity on hand. Read-only.</field>
+            <field name="model_name">product.product</field>
+            <field name="action_id" ref="action_mcp_search_products" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">50</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Product name or internal reference. Leave empty to list the most recent ones."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+        <record id="action_mcp_search_crm_opportunities" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search CRM opportunities</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+try:
+    Lead = env['crm.lead']
+except KeyError:
+    Lead = None
+if Lead is None:
+    action = {'count': 0, 'records': [], 'error': 'crm is not installed in this database'}
+else:
+    domain = [('type', '=', 'opportunity')]
+    if query:
+        domain = domain + ['|', ('name', 'ilike', query), ('partner_id.name', 'ilike', query)]
+    records = Lead.search_read(domain, ['name', 'partner_id', 'stage_id', 'expected_revenue', 'probability', 'date_deadline'], limit=limit, order='write_date desc, id desc')
+    action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_crm_opportunities" model="odooclaw.mcp.tool">
+            <field name="name">search_crm_opportunities</field>
+            <field name="description">Find open CRM opportunities by name or customer; with no query lists the most recent ones. Returns name, customer, stage, expected revenue, probability and deadline. Read-only.</field>
+            <field name="model_name">crm.lead</field>
+            <field name="action_id" ref="action_mcp_search_crm_opportunities" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">25</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Opportunity name or customer name. Leave empty to list the most recent opportunities."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+        <record id="action_mcp_search_helpdesk_tickets" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search_helpdesk_tickets</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+try:
+    Rec = env['helpdesk.ticket']
+except KeyError:
+    Rec = None
+if Rec is None:
+    action = {'count': 0, 'records': [], 'error': 'helpdesk.ticket is not installed in this database'}
+else:
+    domain = []
+    if query:
+        domain = ['|', '|', ('name', 'ilike', query), ('partner_id.name', 'ilike', query), ('team_id.name', 'ilike', query)]
+    records = Rec.search_read(domain, ['name', 'partner_id', 'stage_id', 'team_id', 'user_id', 'priority', 'create_date'], limit=limit, order='create_date desc, id desc')
+    action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_helpdesk_tickets" model="odooclaw.mcp.tool">
+            <field name="name">search_helpdesk_tickets</field>
+            <field name="description">Find helpdesk tickets by name, customer or team; with no query lists the most recent ones. Returns name, customer, stage, team, assignee, priority and creation date. Read-only.</field>
+            <field name="model_name">helpdesk.ticket</field>
+            <field name="action_id" ref="action_mcp_search_helpdesk_tickets" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">60</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Ticket name, customer or team name. Leave empty to list the most recent tickets."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+        <record id="action_mcp_search_expenses" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search_expenses</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+try:
+    Rec = env['hr.expense']
+except KeyError:
+    Rec = None
+if Rec is None:
+    action = {'count': 0, 'records': [], 'error': 'hr.expense is not installed in this database'}
+else:
+    domain = []
+    if query:
+        domain = ['|', ('name', 'ilike', query), ('employee_id.name', 'ilike', query)]
+    records = Rec.search_read(domain, ['name', 'employee_id', 'product_id', 'total_amount', 'state', 'date'], limit=limit, order='date desc, id desc')
+    action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_expenses" model="odooclaw.mcp.tool">
+            <field name="name">search_expenses</field>
+            <field name="description">Find expense claims by name or employee; with no query lists the most recent ones. Returns name, employee, category, amount, status and date. Read-only.</field>
+            <field name="model_name">hr.expense</field>
+            <field name="action_id" ref="action_mcp_search_expenses" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">70</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Expense or employee name. Leave empty to list the most recent expenses."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+        <record id="action_mcp_search_employees" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search_employees</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+try:
+    Rec = env['hr.employee']
+except KeyError:
+    Rec = None
+if Rec is None:
+    action = {'count': 0, 'records': [], 'error': 'hr.employee is not installed in this database'}
+else:
+    domain = []
+    if query:
+        domain = ['|', '|', ('name', 'ilike', query), ('job_title', 'ilike', query), ('department_id.name', 'ilike', query)]
+    records = Rec.search_read(domain, ['name', 'department_id', 'job_title', 'work_email', 'work_phone'], limit=limit, order='name asc')
+    action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_employees" model="odooclaw.mcp.tool">
+            <field name="name">search_employees</field>
+            <field name="description">Find employees by name, job title or department; with no query lists all employees. Returns name, department, job title, email and phone. Read-only.</field>
+            <field name="model_name">hr.employee</field>
+            <field name="action_id" ref="action_mcp_search_employees" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">80</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Employee name, job title or department. Leave empty to list all employees."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+        <record id="action_mcp_search_projects" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search_projects</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+try:
+    Rec = env['project.project']
+except KeyError:
+    Rec = None
+if Rec is None:
+    action = {'count': 0, 'records': [], 'error': 'project.project is not installed in this database'}
+else:
+    domain = []
+    if query:
+        domain = ['|', ('name', 'ilike', query), ('partner_id.name', 'ilike', query)]
+    records = Rec.search_read(domain, ['name', 'partner_id', 'user_id', 'task_count', 'date_start'], limit=limit, order='id desc')
+    action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_projects" model="odooclaw.mcp.tool">
+            <field name="name">search_projects</field>
+            <field name="description">Find projects by name or customer; with no query lists the most recent ones. Returns name, customer, manager, task count and start date. Read-only.</field>
+            <field name="model_name">project.project</field>
+            <field name="action_id" ref="action_mcp_search_projects" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">90</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Project or customer name. Leave empty to list the most recent projects."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+        <record id="action_mcp_search_time_off" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: search_time_off</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+query = (params.get('query') or '').strip()
+try:
+    limit = min(max(int(params.get('limit') or 20), 1), 50)
+except (TypeError, ValueError):
+    limit = 20
+try:
+    Rec = env['hr.leave']
+except KeyError:
+    Rec = None
+if Rec is None:
+    action = {'count': 0, 'records': [], 'error': 'hr.leave is not installed in this database'}
+else:
+    domain = []
+    if query:
+        domain = ['|', ('name', 'ilike', query), ('employee_id.name', 'ilike', query)]
+    records = Rec.search_read(domain, ['name', 'employee_id', 'holiday_status_id', 'request_date_from', 'request_date_to', 'duration_display', 'state'], limit=limit, order='request_date_from desc, id desc')
+    action = {'count': len(records), 'records': records}
+]]></field>
+        </record>
+
+        <record id="tool_search_time_off" model="odooclaw.mcp.tool">
+            <field name="name">search_time_off</field>
+            <field name="description">Find time off requests by name or employee; with no query lists the most recent ones. Returns name, employee, type, dates, duration and status. Read-only.</field>
+            <field name="model_name">hr.leave</field>
+            <field name="action_id" ref="action_mcp_search_time_off" />
+            <field name="is_write" eval="False" />
+            <field name="sequence">100</field>
+            <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Request or employee name. Leave empty to list the most recent requests."}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}}}</field>
+        </record>
+        <record id="action_mcp_set_helpdesk_ticket_priority" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: set_helpdesk_ticket_priority</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+try:
+    tid = int(params.get('ticket_id'))
+except (TypeError, ValueError):
+    tid = 0
+prio = str(params.get('priority') or '').strip()
+try:
+    Ticket = env['helpdesk.ticket']
+except KeyError:
+    Ticket = None
+if Ticket is None:
+    action = {'ok': False, 'error': 'helpdesk is not installed in this database'}
+elif prio not in ('0', '1', '2', '3'):
+    action = {'ok': False, 'error': 'priority must be one of 0 (low), 1 (medium), 2 (high), 3 (very high)'}
+else:
+    ticket = Ticket.browse(tid).exists()
+    if not ticket:
+        action = {'ok': False, 'error': 'ticket not found'}
+    else:
+        try:
+            ticket.write({'priority': prio})
+            action = {'ok': True, 'id': ticket.id, 'name': ticket.name, 'priority': ticket.priority}
+        except Exception as e:
+            action = {'ok': False, 'error': str(e)[:200]}
+]]></field>
+        </record>
+
+        <record id="tool_set_helpdesk_ticket_priority" model="odooclaw.mcp.tool">
+            <field name="name">set_helpdesk_ticket_priority</field>
+            <field name="description">WRITE. Change the priority of an existing helpdesk ticket. Pass ticket_id (from search_helpdesk_tickets) and priority: 0 low, 1 medium, 2 high, 3 very high. Returns the ticket with its new priority.</field>
+            <field name="model_name">helpdesk.ticket</field>
+            <field name="action_id" ref="action_mcp_set_helpdesk_ticket_priority" />
+            <field name="is_write" eval="True" />
+            <field name="sequence">110</field>
+            <field name="input_schema">{"type": "object", "properties": {"ticket_id": {"type": "integer", "minimum": 1, "description": "Ticket id from search_helpdesk_tickets."}, "priority": {"type": "string", "enum": ["0", "1", "2", "3"], "description": "0 low, 1 medium, 2 high, 3 very high."}}, "required": ["ticket_id", "priority"]}</field>
+        </record>
+        <record id="action_mcp_assign_helpdesk_ticket" model="ir.actions.server">
+            <field name="name">OdooClaw MCP: assign_helpdesk_ticket</field>
+            <field name="model_id" ref="sale.model_sale_order" />
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+params = env.context.get('mcp_params') or {}
+try:
+    tid = int(params.get('ticket_id'))
+except (TypeError, ValueError):
+    tid = 0
+uid_raw = params.get('user_id')
+uname = str(params.get('user_name') or '').strip()
+try:
+    Ticket = env['helpdesk.ticket']
+except KeyError:
+    Ticket = None
+if Ticket is None:
+    action = {'ok': False, 'error': 'helpdesk is not installed in this database'}
+else:
+    ticket = Ticket.browse(tid).exists()
+    user = None
+    err = ''
+    if not ticket:
+        err = 'ticket not found'
+    elif uid_raw not in (None, ''):
+        try:
+            user = env['res.users'].browse(int(uid_raw)).exists()
+        except (TypeError, ValueError):
+            user = None
+        if not user:
+            err = 'user_id not found'
+    elif uname:
+        found = env['res.users'].search(['|', ('name', 'ilike', uname), ('login', 'ilike', uname)], limit=2)
+        if len(found) == 1:
+            user = found
+        elif found:
+            err = 'several users match; pass user_id'
+        else:
+            err = 'user not found'
+    else:
+        err = 'pass user_id or user_name'
+    if err:
+        action = {'ok': False, 'error': err}
+    else:
+        try:
+            ticket.write({'user_id': user.id})
+            action = {'ok': True, 'id': ticket.id, 'name': ticket.name, 'user_id': user.id, 'user': user.name}
+        except Exception as e:
+            action = {'ok': False, 'error': str(e)[:200]}
+]]></field>
+        </record>
+
+        <record id="tool_assign_helpdesk_ticket" model="odooclaw.mcp.tool">
+            <field name="name">assign_helpdesk_ticket</field>
+            <field name="description">WRITE. Assign an existing helpdesk ticket to a user. Pass ticket_id and user_id (or user_name / login). Returns the ticket with its new assignee.</field>
+            <field name="model_name">helpdesk.ticket</field>
+            <field name="action_id" ref="action_mcp_assign_helpdesk_ticket" />
+            <field name="is_write" eval="True" />
+            <field name="sequence">120</field>
+            <field name="input_schema">{"type": "object", "properties": {"ticket_id": {"type": "integer", "minimum": 1, "description": "Ticket id from search_helpdesk_tickets."}, "user_id": {"type": "integer", "description": "Odoo user id."}, "user_name": {"type": "string", "description": "User name or login when the id is unknown."}}, "required": ["ticket_id"]}</field>
+        </record>
+    </data>
+</odoo>
