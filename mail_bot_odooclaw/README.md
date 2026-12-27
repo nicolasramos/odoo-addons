@@ -218,6 +218,25 @@ To change the destination URL:
 2. Go to **Settings > Technical > System Parameters**.
 3. Locate or create the `odooclaw.webhook_url` key and assign the desired value.
 
+### Scheduled Tasks API URL (`odooclaw.cron_api_url`)
+
+The **Scheduled Tasks** mirror (Sessions → Scheduled Tasks) talks to the
+gateway's `/odooclaw/cron/jobs` API. Its base URL is resolved in this order:
+
+1. **`odooclaw.cron_api_url`** — when set (non-empty), it is used as-is.
+2. **Derived from `odooclaw.webhook_url`** — when there is no explicit
+   parameter, the origin (scheme + host[:port]) of `webhook_url` is reused
+   with the `/odooclaw/cron/jobs` path appended. The webhook's own path,
+   query and fragment are discarded, and the port is kept only when
+   declared. This covers installations where the gateway does not run as a
+   Docker Compose service (for example a systemd unit on the host) and only
+   `webhook_url` is configured.
+3. **Default** — `http://odooclaw:18790/odooclaw/cron/jobs` when neither
+   parameter yields a usable URL (the Compose service name).
+
+Empty or blank values count as "not defined", the same way Odoo treats an
+empty system parameter value.
+
 ---
 
 ## Docker / Doodba Integration
