@@ -22,4 +22,12 @@
          access_odooclaw_cron_job_system (unrestricted) and
          access_odooclaw_cron_job_comp_rule (global company restriction,
          AND-ed against every permission, like the artifact one). -->
+    <!-- Same migration for the sessions mirror (NRA-6780): the 18.0 ir.rule
+         trio (own only / all for administrators / company isolation) becomes
+         three ir.access rows in security/ir.access.csv —
+         access_odooclaw_session_user (domain-restricted to the owner),
+         access_odooclaw_session_system (unrestricted) and
+         access_odooclaw_session_comp_rule (global company restriction). All
+         three are read-only ("r"): the mirror is never written from Odoo,
+         the gateway registry stays the source of truth. -->
 </odoo>
