@@ -14,7 +14,7 @@
  *   (listening/thinking/speaking/ended), the line-by-line transcript,
  *   the interrupt and hangup buttons, and the call duration (CA2-CA5).
  */
-import { Component, onMounted, onUnmounted, useState } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ChatWindow } from "@mail/core/common/chat_window";
@@ -46,7 +46,7 @@ export class OdooClawCallButton extends Component {
         onMounted(() => {
             this.callService.loadConfig();
         });
-        onUnmounted(() => {
+        onWillUnmount(() => {
             if (this._unsub) {
                 this._unsub();
             }
@@ -88,7 +88,7 @@ export class OdooClawCallPanel extends Component {
         this._unsub = this.callService.subscribe(
             (snapshot) => Object.assign(this._callState, snapshot)
         );
-        onUnmounted(() => {
+        onWillUnmount(() => {
             if (this._unsub) {
                 this._unsub();
             }

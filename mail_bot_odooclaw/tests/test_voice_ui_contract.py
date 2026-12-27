@@ -169,7 +169,8 @@ class TestVoiceCallServiceLifecycle(BaseCase):
         )
         # No OWL hook call anywhere in the service body.
         hook_calls = re.findall(
-            r"\b(?:useState|useMounted|onMounted|onUnmounted|useObservable)\s*\(",
+            r"\b(?:useState|useMounted|onMounted|onWillUnmount|onUnmounted"
+            r"|useObservable)\s*\(",
             self.js,
         )
         self.assertEqual(
@@ -182,10 +183,23 @@ class TestVoiceCallServiceLifecycle(BaseCase):
     def test_components_mirror_service_state(self):
         """The components own the reactive state (useState inside setup) and
         keep it in sync with the service's plain state through subscribe() +
-        Object.assign of snapshots, unsubscribing on unmount."""
+        Object.assign of snapshots, releasing the subscription on unmount.
+
+        The cleanup hook is `onWillUnmount`: the OWL build shipped with Odoo
+        18 does NOT export `onUnmounted` (verified against the bundled
+        owl.js: 8 `onWillUnmount` / 0 `onUnmounted`), so importing it made
+        every component setup() throw a TypeError and the voice UI never
+        mounted (review round 5, UX blocker NRA-6826)."""
         vc = _read(SRC_DIR / "js" / "voice_call.js")
-        for needle in ("useState(", "subscribe(", "Object.assign(", "onUnmounted("):
+        for needle in ("useState(", "subscribe(", "Object.assign(", "onWillUnmount("):
             self.assertTrue(
                 needle in vc,
                 f"voice_call.js must use {needle} to mirror the service state",
             )
+        self.assertNotIn(
+            "onUnmounted",
+            vc,
+            "OWL 2 (Odoo 18 bundle) does not export onUnmounted: importing it "
+            "throws a TypeError in setup() and the voice UI never mounts "
+            "(review round 5, UX blocker). Use onWillUnmount.",
+        )
