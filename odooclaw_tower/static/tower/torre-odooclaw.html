@@ -2703,7 +2703,11 @@ body.panel-plegado #escena{right:0}
       });
       const dir = i % 2 ? 1 : -1;
       g.position.set(-MITAD * 0.8 + i * MITAD * 0.53, 0, dir > 0 ? 9.3 : 7.6);
-      g.userData = { dir: dir, vel: 6 + Math.random() * 3 };
+      const matsCoche = [];
+      g.traverse((o) => {
+        if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; matsCoche.push(o.material); }
+      });
+      g.userData = { dir: dir, vel: 6 + Math.random() * 3, mats: matsCoche };
       if (dir < 0) g.rotation.y = Math.PI;
       mundo.add(g); coches.push(g);
     }
@@ -3977,12 +3981,18 @@ body.panel-plegado #escena{right:0}
       q.m.rotation.y += dt * 2.6; q.m.rotation.x += dt * 1.4;
     }
     for (let i = 0; i < olas.length; i++) { const o = olas[i]; o.position.x += o.userData.v * dt; if (o.position.x > ISLA / 2 + 70) o.position.x = -ISLA / 2 - 70; }
-    // coches
+    // coches: recorren la carretera y se difuminan al llegar a su final (sin salir al aire)
     for (let i = 0; i < coches.length; i++) {
       const c = coches[i];
       c.position.x += c.userData.dir * c.userData.vel * dt;
-      if (c.position.x > MITAD + 10) c.position.x = -MITAD - 10;
-      if (c.position.x < -MITAD - 10) c.position.x = MITAD + 10;
+      const borde = MITAD - 0.6;
+      if (c.position.x > borde) c.position.x = -borde;
+      if (c.position.x < -borde) c.position.x = borde;
+      const u = Math.min(1, (borde - Math.abs(c.position.x)) / 8);
+      const a = u * u * (3 - 2 * u);
+      c.visible = a > 0.02;
+      const ms = c.userData.mats;
+      for (let k = 0; k < ms.length; k++) ms[k].opacity = a;
     }
     // luces de oficina: leve en todas, mas fuerte + anillo en las que tienen notificacion
     {
