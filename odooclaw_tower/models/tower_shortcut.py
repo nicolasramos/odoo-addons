@@ -50,12 +50,16 @@ class TowerShortcut(models.Model):
         """One shortcut per curated room, from its main historic signal (idempotent)."""
         S = self.sudo()
         existentes = {r.sala for r in S.search([])}
+        ir_model = self.env["ir.model"].sudo()
         vals = []
         for s in SALAS:
             if s["id"] in existentes or not s["senales"]:
                 continue
             clave, etiqueta, modelo, dominio = s["senales"][0]
-            if modelo not in self.env:
+            # ir.model (DB) y no ``modelo in self.env``: al actualizar solo este
+            # modulo, los modelos de modulos que no son dependencia (crm, sale,
+            # stock...) todavia no estan en el registro y se perdian sus atajos.
+            if not ir_model.search_count([("model", "=", modelo)]):
                 continue
             vals.append({
                 "sala": s["id"],
