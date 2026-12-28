@@ -40,12 +40,12 @@ Odoo serves its own MCP (Model Context Protocol) endpoint. A tool is a data reco
 
 Menus live under **OdooClaw MCP** (Settings custom apps): **MCP keys** and **MCP tools**.
 
-Depends on `base`, `web`, `sale`, `purchase`, `account`, `product` and `stock`. Install in an addons path:
+Depends on `base` and `web`; branches 17.0 and 18.0 also depend on `sale`, `purchase`, `account`, `product` and `stock` for their default catalog. Install in an addons path:
 
 ```bash
 odoo-bin -d <database> -i odooclaw_mcp --stop-after-init
 ```
 
-Tests: `test_default_catalog` and `test_mcp_endpoint` cover the default tool catalog and the endpoint (authentication, listing, call and write gating).
+Tests: `test_mcp_endpoint` covers the endpoint (authentication, listing, call and write gating); the 18.0 branch also ships `test_default_catalog` for the default tool catalog.
 
 The default catalog is loaded from `data/odooclaw_mcp_tools.xml`. Add more tools by creating `odooclaw.mcp.tool` records with a server action; exposing a tool is data, not a code change.
