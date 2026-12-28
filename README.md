@@ -11,7 +11,7 @@ This is the **20.0** branch. The `mail_bot_odooclaw` family, `odooclaw_mcp` and 
 | Addon | Odoo versions | Summary | Documentation |
 | --- | --- | --- | --- |
 | `mail_bot_odooclaw` | 20.0 | OdooClaw AI bot integration with Odoo Discuss via webhooks. Requires `odooclaw_mcp`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
-| `odooclaw_mcp` | 20.0 | MCP endpoint served by Odoo, whose tools are declared as server actions. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
+| `odooclaw_mcp` | 20.0 | MCP endpoint served by Odoo, whose tools are declared as server actions. | [`odooclaw_mcp/README.md`](odooclaw_mcp/README.md) |
 | `mail_bot_odooclaw_account` | 20.0 | Proactive assistance: Accounting areas. Requires `mail_bot_odooclaw`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#proactive-assistance--one-module-per-area) |
 | `mail_bot_odooclaw_sale` | 20.0 | Proactive assistance: Sales areas. | ↑ |
 | `mail_bot_odooclaw_crm` | 20.0 | Proactive assistance: CRM areas. | ↑ |
@@ -25,6 +25,7 @@ This is the **20.0** branch. The `mail_bot_odooclaw` family, `odooclaw_mcp` and 
 | `mail_bot_odooclaw_knowledge` | 20.0 | OdooClaw answers from the `document_page` knowledge base, citing the page it used. Requires `mail_bot_odooclaw` and `document_page`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#knowledge-answers-from-the-document-pages) |
 | `account_dynamic_rules` | up to 19.0 (not ported to 20.0: phantom core dependency, see the branch note above) | Dynamic rules for account, product and payment terms mapping. | [`account_dynamic_rules/readme/DESCRIPTION.rst`](account_dynamic_rules/readme/DESCRIPTION.rst) |
 | `odooclaw_evolution` | 20.0 | Ledger and hot application of N0/N1 changes: manual fields, inherited views, server actions, menus and generated modules, with logical snapshot and rollback. | [`odooclaw_evolution/README.md`](odooclaw_evolution/README.md) |
+| `odooclaw_tower` | 20.0 | 3D tower embedded in Discuss, fed live by the database: offices, counters, alerts and shortcuts. | [`odooclaw_tower/README.md`](odooclaw_tower/README.md) |
 
 ## Repository strategy
 
