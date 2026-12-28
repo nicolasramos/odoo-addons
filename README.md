@@ -11,7 +11,7 @@ This is the **16.0** branch. The `mail_bot_odooclaw` family and `odooclaw_mcp` a
 | Addon | Odoo versions | Summary | Documentation |
 | --- | --- | --- | --- |
 | `mail_bot_odooclaw` | 16.0 | OdooClaw AI bot integration with Odoo Discuss via webhooks. Requires `odooclaw_mcp`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
-| `odooclaw_mcp` | 16.0 | MCP endpoint served by Odoo, whose tools are declared as server actions. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
+| `odooclaw_mcp` | 16.0 | MCP endpoint served by Odoo, whose tools are declared as server actions. | [`odooclaw_mcp/README.md`](odooclaw_mcp/README.md) |
 | `mail_bot_odooclaw_account` | 16.0 | Proactive assistance: Accounting areas. Requires `mail_bot_odooclaw`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#proactive-assistance--one-module-per-area) |
 | `mail_bot_odooclaw_sale` | 16.0 | Proactive assistance: Sales areas. | ↑ |
 | `mail_bot_odooclaw_crm` | 16.0 | Proactive assistance: CRM areas. | ↑ |
@@ -25,6 +25,7 @@ This is the **16.0** branch. The `mail_bot_odooclaw` family and `odooclaw_mcp` a
 | `mail_bot_odooclaw_knowledge` | 16.0 | OdooClaw answers from the `document_page` knowledge base, citing the page it used. Requires `mail_bot_odooclaw` and `document_page`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#knowledge-answers-from-the-document-pages) |
 | `account_dynamic_rules` | 16.0 | Dynamic rules for account, product and payment terms mapping. | [`account_dynamic_rules/readme/DESCRIPTION.rst`](account_dynamic_rules/readme/DESCRIPTION.rst) |
 | `odooclaw_evolution` | 16.0 | Ledger of hot changes on fields, views, server actions and menus, with snapshot, apply and rollback, plus the `/api/fields`, `/api/context`, `/api/records` and `/api/change` endpoints the engine uses. | [`odooclaw_evolution/README.md`](odooclaw_evolution/README.md) |
+| `odooclaw_tower` | 16.0 | 3D tower embedded in Discuss, fed live by the database: offices, counters, alerts and shortcuts. | [`odooclaw_tower/README.md`](odooclaw_tower/README.md) |
 
 ## Repository strategy
 
