@@ -4,27 +4,28 @@ Public Odoo addon repository.
 
 This repository contains installable Odoo addons intended to be consumed through a standard Odoo addons path, Git aggregator, submodule, deployment template, or any other Odoo-compatible source management flow.
 
-This is the **20.0** branch. The `mail_bot_odooclaw` family, `odooclaw_mcp` and `odooclaw_evolution` are ported from the 19.0 line; `odoo_agent` is not available on this branch; `account_dynamic_rules` is not ported to 20.0 (it declares a dependency that does not exist in the Odoo core since 19.0, tracked separately).
+This is the **19.0** branch. The `mail_bot_odooclaw` family, `odooclaw_mcp` and `odooclaw_evolution` are ported from the 18.0 line; `odoo_agent` is not available on this branch.
 
 ## Available addons
 
 | Addon | Odoo versions | Summary | Documentation |
 | --- | --- | --- | --- |
-| `mail_bot_odooclaw` | 20.0 | OdooClaw AI bot integration with Odoo Discuss via webhooks. Requires `odooclaw_mcp`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
-| `odooclaw_mcp` | 20.0 | MCP endpoint served by Odoo, whose tools are declared as server actions. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
-| `mail_bot_odooclaw_account` | 20.0 | Proactive assistance: Accounting areas. Requires `mail_bot_odooclaw`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#proactive-assistance--one-module-per-area) |
-| `mail_bot_odooclaw_sale` | 20.0 | Proactive assistance: Sales areas. | ↑ |
-| `mail_bot_odooclaw_crm` | 20.0 | Proactive assistance: CRM areas. | ↑ |
-| `mail_bot_odooclaw_helpdesk` | 20.0 | Proactive assistance: Helpdesk areas. Requires `helpdesk_mgmt`. | ↑ |
-| `mail_bot_odooclaw_purchase` | 20.0 | Proactive assistance: Purchase areas. | ↑ |
-| `mail_bot_odooclaw_stock` | 20.0 | Proactive assistance: Inventory areas. | ↑ |
-| `mail_bot_odooclaw_hr` | 20.0 | Proactive assistance: Human resources areas. | ↑ |
-| `mail_bot_odooclaw_expense` | 20.0 | Proactive assistance: Expenses areas. | ↑ |
-| `mail_bot_odooclaw_project` | 20.0 | Proactive assistance: Projects areas. | ↑ |
-| `mail_bot_odooclaw_fleet` | 20.0 | Proactive assistance: Fleet areas. | ↑ |
-| `mail_bot_odooclaw_knowledge` | 20.0 | OdooClaw answers from the `document_page` knowledge base, citing the page it used. Requires `mail_bot_odooclaw` and `document_page`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#knowledge-answers-from-the-document-pages) |
+| `mail_bot_odooclaw` | 19.0 | OdooClaw AI bot integration with Odoo Discuss via webhooks. Requires `odooclaw_mcp`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
+| `odooclaw_mcp` | 19.0 | MCP endpoint served by Odoo, whose tools are declared as server actions. | [`odooclaw_mcp/README.md`](odooclaw_mcp/README.md) |
+| `mail_bot_odooclaw_account` | 19.0 | Proactive assistance: Accounting areas. Requires `mail_bot_odooclaw`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#proactive-assistance--one-module-per-area) |
+| `mail_bot_odooclaw_sale` | 19.0 | Proactive assistance: Sales areas. | ↑ |
+| `mail_bot_odooclaw_crm` | 19.0 | Proactive assistance: CRM areas. | ↑ |
+| `mail_bot_odooclaw_helpdesk` | 19.0 | Proactive assistance: Helpdesk areas. Requires `helpdesk_mgmt`. | ↑ |
+| `mail_bot_odooclaw_purchase` | 19.0 | Proactive assistance: Purchase areas. | ↑ |
+| `mail_bot_odooclaw_stock` | 19.0 | Proactive assistance: Inventory areas. | ↑ |
+| `mail_bot_odooclaw_hr` | 19.0 | Proactive assistance: Human resources areas. | ↑ |
+| `mail_bot_odooclaw_expense` | 19.0 | Proactive assistance: Expenses areas. | ↑ |
+| `mail_bot_odooclaw_project` | 19.0 | Proactive assistance: Projects areas. | ↑ |
+| `mail_bot_odooclaw_fleet` | 19.0 | Proactive assistance: Fleet areas. | ↑ |
+| `mail_bot_odooclaw_knowledge` | 19.0 | OdooClaw answers from the `document_page` knowledge base, citing the page it used. Requires `mail_bot_odooclaw` and `document_page`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#knowledge-answers-from-the-document-pages) |
 | `account_dynamic_rules` | up to 19.0 (not ported to 20.0: phantom core dependency, see the branch note above) | Dynamic rules for account, product and payment terms mapping. | [`account_dynamic_rules/readme/DESCRIPTION.rst`](account_dynamic_rules/readme/DESCRIPTION.rst) |
-| `odooclaw_evolution` | 20.0 | Ledger and hot application of N0/N1 changes: manual fields, inherited views, server actions, menus and generated modules, with logical snapshot and rollback. | [`odooclaw_evolution/README.md`](odooclaw_evolution/README.md) |
+| `odooclaw_evolution` | 19.0 | Ledger and hot application of N0/N1 changes: manual fields, inherited views, server actions, menus and generated modules, with logical snapshot and rollback. | [`odooclaw_evolution/README.md`](odooclaw_evolution/README.md) |
+| `odooclaw_tower` | 19.0 | 3D tower embedded in Discuss, fed live by the database: offices, counters, alerts and shortcuts. | [`odooclaw_tower/README.md`](odooclaw_tower/README.md) |
 
 ## Repository strategy
 
