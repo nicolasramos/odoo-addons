@@ -423,7 +423,7 @@ def build_state(env, ahora=None, modo="empresa"):
             dominio_principal = [[str(x[0]), str(x[1]), x[2]] for x in dom]
         acceso = None
         sc = accesos.get(s["id"])
-        if sc is not None:
+        if sc is not None and sc.model_name in env:
             dom_sc = dominio_de_texto(sc.domain, ahora)
             if dom_sc is not None:
                 v = sc.view_mode or "list"
