@@ -1,6 +1,6 @@
 {
     "name": "OdooClaw Tower",
-    "version": "17.0.1.0.8",
+    "version": "17.0.1.0.9",
     "category": "Discuss",
     "summary": "Embed the OdooClaw 3D tower inside Discuss",
     "author": "Nicolás Ramos",
@@ -9,6 +9,8 @@
     "data": [
         "security/ir.model.access.csv",
         "views/tower_views.xml",
+        "views/tower_admin_views.xml",
+        "data/tower_config_data.xml",
     ],
     "assets": {
         "web.assets_backend": [

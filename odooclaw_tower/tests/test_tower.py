@@ -87,3 +87,65 @@ class TestTowerRoute(HttpCase):
         self.assertEqual(estado["cliente"], self.env.company.name)
         self.assertIn("prioridad", estado)
         self.assertIn("nivel", json.dumps(estado))
+
+
+@tagged("post_install", "-at_install")
+class TestTowerAlertConfig(TransactionCase):
+    """Alertas configurables y atajos por sala (Ajustes > Torre OdooClaw)."""
+
+    def _sala(self, st, sid):
+        return next(s for p in st["plantas"] for s in p["salas"] if s["id"] == sid)
+
+    def _claves(self, sala):
+        lista = ([sala["principal"]] if sala.get("principal") else []) + list(sala.get("extra") or [])
+        return [c["clave"] for c in lista]
+
+    def test_alerts_are_seeded(self):
+        A = self.env["odooclaw.tower.alert"].sudo()
+        self.assertTrue(A.search_count([("sala", "=", "cobros"), ("clave", "=", "pendientes"), ("level", "=", "alerta")]))
+        self.assertTrue(A.search_count([("sala", "=", "recepcion"), ("clave", "=", "contactos"), ("level", "=", "info")]))
+
+    def test_disabled_alert_leaves_the_state(self):
+        A = self.env["odooclaw.tower.alert"].sudo()
+        al = A.search([("sala", "=", "recepcion"), ("clave", "=", "contactos")], limit=1)
+        self.assertTrue(al)
+        st = build_state(self.env)
+        self.assertIn("contactos", self._claves(self._sala(st, "recepcion")))
+        al.active = False
+        st2 = build_state(self.env)
+        self.assertNotIn("contactos", self._claves(self._sala(st2, "recepcion")))
+
+    def test_custom_alert_level_and_toggle(self):
+        ir_model = self.env["ir.model"].sudo().search([("model", "=", "res.partner")], limit=1)
+        al = self.env["odooclaw.tower.alert"].sudo().create({
+            "sala": "recepcion", "clave": "socios", "name": "Socios (empresas)",
+            "model_id": ir_model.id, "domain": "[('is_company', '=', True)]",
+            "level": "alerta", "sequence": 1,
+        })
+        al.action_test()
+        self.assertFalse(al.last_error)
+        st = build_state(self.env)
+        recep = self._sala(st, "recepcion")
+        self.assertEqual(recep["nivel"], "alerta")
+        self.assertIn("socios", self._claves(recep))
+        al.active = False
+        st2 = build_state(self.env)
+        self.assertNotIn("socios", self._claves(self._sala(st2, "recepcion")))
+
+    def test_shortcut_seeded_and_editable(self):
+        st = build_state(self.env)
+        acc = self._sala(st, "recepcion").get("acceso")
+        self.assertTrue(acc)
+        self.assertEqual(acc["modelo"], "res.partner")
+        self.assertIn("view_mode", acc)
+        S = self.env["odooclaw.tower.shortcut"].sudo()
+        sc = S.search([("sala", "=", "recepcion")], limit=1)
+        self.assertTrue(sc)
+        sc.write({"name": "Empresas", "domain": "[('is_company', '=', True)]"})
+        st2 = build_state(self.env)
+        acc2 = self._sala(st2, "recepcion")["acceso"]
+        self.assertEqual(acc2["nombre"], "Empresas")
+        self.assertEqual(acc2["dominio"], [["is_company", "=", True]])
+        sc.active = False
+        st3 = build_state(self.env)
+        self.assertIsNone(self._sala(st3, "recepcion")["acceso"])

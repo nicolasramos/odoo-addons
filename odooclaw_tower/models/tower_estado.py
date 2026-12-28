@@ -7,6 +7,7 @@ mismas salas del catalogo curado, mismas senales por modelo; lo que cambia es
 que ahora lo calcula el modulo con env, contra la BD del cliente y al servir
 la pagina: el cliente sale de la compania y los contadores de sus datos.
 """
+import ast
 import datetime
 
 from odoo import fields
@@ -165,7 +166,7 @@ DETALLE = {
 }
 
 
-def _sustituir(valor, ahora):
+def _sustituir(valor, ahora, dias=None, umbral=None):
     if isinstance(valor, str):
         if valor == "$today":
             return ahora.strftime("%Y-%m-%d")
@@ -175,10 +176,44 @@ def _sustituir(valor, ahora):
             return (ahora + datetime.timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
         if valor == "$minus30":
             return (ahora - datetime.timedelta(days=30)).strftime("%Y-%m-%d %H:%M:%S")
+        if valor == "$days":
+            return int(dias or 0)
+        if valor == "$threshold":
+            return float(umbral or 0.0)
         return valor
     if isinstance(valor, (list, tuple)):
-        return [_sustituir(v, ahora) for v in valor]
+        return [_sustituir(v, ahora, dias, umbral) for v in valor]
     return valor
+
+
+def sustituir_marcadores(texto, ahora, dias=0, umbral=0.0):
+    """Replace the date/threshold placeholders inside a text domain."""
+    txt = texto or "[]"
+    txt = txt.replace("$now7", (ahora + datetime.timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S"))
+    txt = txt.replace("$minus30", (ahora - datetime.timedelta(days=30)).strftime("%Y-%m-%d %H:%M:%S"))
+    txt = txt.replace("$today", ahora.strftime("%Y-%m-%d"))
+    txt = txt.replace("$now", ahora.strftime("%Y-%m-%d %H:%M:%S"))
+    txt = txt.replace("$days", str(int(dias or 0)))
+    txt = txt.replace("$threshold", repr(float(umbral or 0.0)))
+    return txt
+
+
+def dominio_de_texto(texto, ahora=None, dias=0, umbral=0.0):
+    """Text domain -> list of leaves; None when it is not a literal list."""
+    try:
+        dom = ast.literal_eval(sustituir_marcadores(texto, ahora or fields.Datetime.now(), dias, umbral))
+    except Exception:  # noqa: BLE001 - an unreadable rule is skipped, not fatal
+        return None
+    if not isinstance(dom, (list, tuple)):
+        return None
+    return list(dom)
+
+
+try:  # serie mayor de Odoo para traducir la vista list/tree
+    from odoo import release as _release
+    _ODOO_MAJOR = int(str(_release.version).split(".")[0])
+except Exception:  # noqa: BLE001
+    _ODOO_MAJOR = 18
 
 
 def _poner_deltas(env, salas, ahora):
@@ -255,23 +290,23 @@ def build_state(env, ahora=None, modo="empresa"):
     mods = {r["name"] for r in rows}
     apps = len([r for r in rows if r.get("application")])
 
-    def _con_compania(modelo, dominio):
+    def _con_compania(modelo, dominio, dias=None, umbral=None):
         M = env[modelo]
-        dom = _sustituir(dominio, ahora)
+        dom = _sustituir(dominio, ahora, dias, umbral)
         if "company_id" in M._fields:
             dom = list(dom) + [("company_id", "in", [env.company.id, False])]
         return M, dom
 
-    def count(model, domain):
+    def count(model, domain, dias=None, umbral=None):
         try:
-            M, dom = _con_compania(model, domain)
+            M, dom = _con_compania(model, domain, dias, umbral)
             return int(M.search_count(dom))
         except Exception:  # noqa: BLE001 - ausente, sin permiso o campo raro: senal omitida
             return None
 
-    def read(model, domain, campos, orden=None, limite=None):
+    def read(model, domain, campos, orden=None, limite=None, dias=None, umbral=None):
         try:
-            M, dom = _con_compania(model, domain)
+            M, dom = _con_compania(model, domain, dias, umbral)
             return M.search_read(dom, campos, limit=limite, order=orden)
         except Exception:  # noqa: BLE001
             return []
@@ -286,18 +321,53 @@ def build_state(env, ahora=None, modo="empresa"):
         except Exception:  # noqa: BLE001
             pass
 
+    # Configuracion de alertas y atajos (BD). Una sala con filas en
+    # odooclaw.tower.alert usa solo sus filas activas; sin filas, las senales
+    # historicas de SALAS. Los atajos son una fila por sala (la primera activa).
+    salas_configuradas, reglas_por_sala, accesos = set(), {}, {}
+    try:
+        for r in env["odooclaw.tower.alert"].sudo().with_context(active_test=False).search(
+            ["|", ("company_id", "=", False), ("company_id", "=", env.company.id)],
+            order="sequence, id",
+        ):
+            salas_configuradas.add(r.sala)
+            if r.active:
+                reglas_por_sala.setdefault(r.sala, []).append(r)
+    except Exception:  # noqa: BLE001 - modelo ausente en instalaciones a medias
+        pass
+    try:
+        for r in env["odooclaw.tower.shortcut"].sudo().with_context(active_test=False).search(
+            ["|", ("company_id", "=", False), ("company_id", "=", env.company.id)],
+            order="sequence, id",
+        ):
+            if r.active and r.sala not in accesos:
+                accesos[r.sala] = r
+    except Exception:  # noqa: BLE001
+        pass
+
     salas_por_planta = {p[0]: [] for p in PLANTAS}
     for s in SALAS:
         instalado = s["modulo"] in mods or (s["modulo"] == "sale" and "sale_management" in mods)
+        niveles = {}
+        if s["id"] in salas_configuradas:
+            senales_sala = []
+            for reg in reglas_por_sala.get(s["id"], []):
+                dom = dominio_de_texto(reg.domain, ahora, reg.days, reg.threshold)
+                if dom is None:
+                    continue
+                senales_sala.append((reg.clave, reg.name, reg.model_name, dom))
+                niveles[reg.clave] = reg.level
+        else:
+            senales_sala = list(s["senales"])
         contadores = []
-        for clave, etiqueta, modelo, dominio in s["senales"]:
+        for clave, etiqueta, modelo, dominio in senales_sala:
             n = count(modelo, dominio)
             if isinstance(n, int):
                 contadores.append({
                     "clave": clave,
                     "etiqueta": etiqueta,
                     "valor": n,
-                    "nivel": _nivel_senal(s["id"], clave),
+                    "nivel": niveles.get(clave) or _nivel_senal(s["id"], clave),
                 })
         contadores.sort(key=lambda c: -c["valor"])
         total = sum(c["valor"] for c in contadores)
@@ -313,7 +383,7 @@ def build_state(env, ahora=None, modo="empresa"):
         flujo = None
         if instalado and contadores and s["id"] in DETALLE:
             principal = contadores[0]
-            sig = next(x for x in s["senales"] if x[0] == principal["clave"])
+            sig = next(x for x in senales_sala if x[0] == principal["clave"])
             modelo_principal = sig[2]
             orden, campos, imp = DETALLE[s["id"]]
             campo_ord = orden.split()[0]
@@ -347,10 +417,27 @@ def build_state(env, ahora=None, modo="empresa"):
             ayer = (ahora - datetime.timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
             flujo = count(sig[2], list(dom) + [("write_date", ">=", ayer)])
         elif instalado and contadores:
-            sig = next(x for x in s["senales"] if x[0] == contadores[0]["clave"])
+            sig = next(x for x in senales_sala if x[0] == contadores[0]["clave"])
             modelo_principal = sig[2]
             dom = _sustituir(sig[3], ahora)
             dominio_principal = [[str(x[0]), str(x[1]), x[2]] for x in dom]
+        acceso = None
+        sc = accesos.get(s["id"])
+        if sc is not None:
+            dom_sc = dominio_de_texto(sc.domain, ahora)
+            if dom_sc is not None:
+                v = sc.view_mode or "list"
+                if _ODOO_MAJOR < 18:
+                    view_mode = {"list": "tree,form", "kanban": "kanban,tree,form", "form": "form"}.get(v, "tree,form")
+                else:
+                    view_mode = {"list": "list,form", "kanban": "kanban,list,form", "form": "form"}.get(v, "list,form")
+                acceso = {
+                    "nombre": sc.name,
+                    "modelo": sc.model_name,
+                    "dominio": [[str(x[0]), str(x[1]), x[2]] for x in dom_sc],
+                    "vista": v,
+                    "view_mode": view_mode,
+                }
         sala_json = {
             "id": s["id"], "nombre": s["nombre"], "apps": s["apps"], "modulo": s["modulo"],
             "estado": "abierta" if instalado else "obras", "estilo": s["estilo"], "color": s["color"],
@@ -361,11 +448,12 @@ def build_state(env, ahora=None, modo="empresa"):
             "modelo": modelo_principal,
             "dominio": dominio_principal,
             "flujo": flujo,
+            "acceso": acceso,
         }
         if detalle:
             sala_json["detalle"] = detalle
-        if modo == "mio" and s["senales"]:
-            sala_json["mios"] = mios.get(s["senales"][0][2], 0)
+        if modo == "mio" and senales_sala:
+            sala_json["mios"] = mios.get(senales_sala[0][2], 0)
         salas_por_planta[s["planta"]].append(sala_json)
 
     usados = {s["modulo"] for s in SALAS} | {"sale_management"}
