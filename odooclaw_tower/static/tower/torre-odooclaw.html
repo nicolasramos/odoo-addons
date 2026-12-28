@@ -142,6 +142,10 @@ body.tab-oficinas #chat{display:none}
 .focoAbrir,.focoIr{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--borde);background:rgba(255,255,255,.05);color:#cfe7ff;cursor:pointer;white-space:nowrap}
 .focoIr{margin-top:8px;padding:5px 10px}
 .focoAbrir:hover,.focoIr:hover{background:rgba(0,160,157,.22)}
+.sala .irSala{flex:none;font-size:10px;line-height:1.1;padding:2px 6px;border-radius:6px;border:1px solid var(--borde);background:rgba(255,255,255,.05);color:#cfe7ff;cursor:pointer}
+.sala .irSala:hover{background:rgba(0,160,157,.25);border-color:rgba(56,201,196,.55)}
+.hudIr{margin-top:8px;font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--borde);background:rgba(255,255,255,.06);color:#cfe7ff;cursor:pointer}
+.hudIr:hover{background:rgba(0,160,157,.25)}
 
 #tema{background:rgba(255,255,255,.05);border:1px solid var(--borde);color:var(--tenue);width:28px;height:28px;border-radius:9px;cursor:pointer;font-size:13px;flex:none}
 #tema:hover{background:rgba(255,255,255,.1)}
@@ -1329,13 +1333,13 @@ body.tab-oficinas #chat{display:none}
   const IDIOMAS = window.__IDIOMAS || { es: { ui: {} }, en: { ui: {} } };
   Object.assign(IDIOMAS.es.ui, {
     urg: 'Urgencias', briefing: '▶ Lo que quema', modo_mio: 'Solo mío', tab_oficinas: 'Oficinas', tab_chat: 'Chat',
-    foco_abrir: 'Abrir', foco_ver: 'Ver en Odoo', ver_modulo: 'Ver módulo en Aplicaciones', foco_acceso: 'Ir a {n}',
+    foco_abrir: 'Abrir', foco_ver: 'Ver en Odoo', ver_modulo: 'Ver módulo en Aplicaciones', foco_acceso: 'Ir a {n}', ir_sala: 'Ir a {n}',
     briefing_txt: 'Lo que más quema: {texto}', chip_prioridad: '¿Qué hago primero aquí?',
     chat_consultando: 'Consultando {sala}…', p_torre_btn: 'Torre'
   });
   Object.assign(IDIOMAS.en.ui, {
     urg: 'Urgencies', briefing: '▶ What burns', modo_mio: 'Mine only', tab_oficinas: 'Offices', tab_chat: 'Chat',
-    foco_abrir: 'Open', foco_ver: 'Open in Odoo', ver_modulo: 'Open module in Apps', foco_acceso: 'Go to {n}',
+    foco_abrir: 'Open', foco_ver: 'Open in Odoo', ver_modulo: 'Open module in Apps', foco_acceso: 'Go to {n}', ir_sala: 'Go to {n}',
     briefing_txt: 'Hottest: {texto}', chip_prioridad: 'What should I do first here?',
     chat_consultando: 'Checking {sala}…', p_torre_btn: 'Tower'
   });
@@ -2712,6 +2716,15 @@ body.tab-oficinas #chat{display:none}
         el.innerHTML = '<span class="punto ' + (agente.oficina === sala.id ? '' : (sala.estado !== 'abierta' ? 'ambar' : (sala.nivel === 'alerta' ? 'rojo' : 'gris'))) + '"></span>' +
           '<span class="nom">' + escapar(sala.nombre || '') + '</span>' +
           '<span class="cifra">' + cifraDe(sala) + '</span>';
+        if (sala.acceso && sala.acceso.modelo && sala.estado === 'abierta') {
+          const ir = document.createElement('button');
+          ir.type = 'button';
+          ir.className = 'irSala';
+          ir.textContent = '↗';
+          ir.title = t('ir_sala', { n: sala.acceso.nombre || sala.acceso.modelo });
+          ir.addEventListener('click', (ev) => { ev.stopPropagation(); abrirAcceso(sala.acceso); });
+          el.appendChild(ir);
+        }
         el.addEventListener('click', () => enfocarSala(sala.id));
         d.appendChild(el);
       });
@@ -2920,6 +2933,14 @@ body.tab-oficinas #chat{display:none}
       (d.apps ? '<div class="hudSub">' + escapar(d.apps) + '</div>' : '') +
       '<div class="hudPro">' + pro + '</div>';
     el.classList.toggle('ok', ok);
+    if (!o.obra && d.acceso && d.acceso.modelo) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hudIr';
+      b.textContent = t('foco_acceso', { n: d.acceso.nombre || d.acceso.modelo });
+      b.addEventListener('click', () => abrirAcceso(d.acceso));
+      el.appendChild(b);
+    }
     el.classList.add('on');
   }
   function cambiarChat(id) {
