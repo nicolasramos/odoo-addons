@@ -1,6 +1,6 @@
 {
     "name": "OdooClaw Tower",
-    "version": "17.0.1.0.14",
+    "version": "17.0.1.0.15",
     "category": "Discuss",
     "summary": "Embed the OdooClaw 3D tower inside Discuss",
     "author": "Nicolás Ramos",

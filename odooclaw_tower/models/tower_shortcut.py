@@ -14,13 +14,35 @@ from odoo.exceptions import ValidationError
 from .tower_estado import SALAS, dominio_de_texto
 
 VISTAS = [("list", "List"), ("kanban", "Kanban"), ("form", "Form")]
-# Salas cuya vista natural es el tablero (kanban) y no la lista.
-KANBAN_POR_DEFECTO = {"oportunidades"}
-# Salas cuyo atajo por defecto NO es su primera senal. La sala «Proyectos» es
-# del modulo project, pero su senal son las tareas vencidas (project.task):
-# el boton debe llevar a los proyectos (project.project).
+# Destino por defecto del atajo «Ir a ...» de cada sala: la vista madre de su
+# aplicacion (modelo, dominio, vista), NO el filtro de su senal de alarma. La
+# senal dice cuantas hay; el atajo lleva a la oficina (lista completa).
 ATAJO_POR_DEFECTO = {
+    "recepcion": ("res.partner", "[]", "list"),
+    "web": ("website.page", "[]", "list"),
+    "calendario": ("calendar.event", "[]", "list"),
+    "conocimiento": ("knowledge.article", "[]", "list"),
+    "soporte": ("helpdesk.ticket", "[]", "list"),
+    "oportunidades": ("crm.lead", "[('type', '=', 'opportunity'), ('active', '=', True)]", "kanban"),
+    "presupuestos": ("sale.order", "[('state', '=', 'draft')]", "list"),
+    "enviados": ("sale.order", "[('state', '=', 'sent')]", "list"),
+    "pedidos": ("sale.order", "[('state', '=', 'sale')]", "list"),
+    "clientes": ("res.partner", "[('customer_rank', '>', 0)]", "list"),
+    "proveedores": ("res.partner", "[('supplier_rank', '>', 0)]", "list"),
+    "compras": ("purchase.order", "[]", "list"),
+    "compras_env": ("purchase.order", "[('state', '=', 'sent')]", "list"),
+    "recepciones": ("stock.picking", "[('picking_type_code', '=', 'incoming')]", "list"),
+    "almacen": ("product.product", "[]", "list"),
+    "facturacion": ("account.move", "[('move_type', '=', 'out_invoice')]", "list"),
+    "facturas_prov": ("account.move", "[('move_type', '=', 'in_invoice')]", "list"),
+    "cobros": ("account.move", "[('move_type', '=', 'out_invoice'), ('payment_state', 'in', ['not_paid', 'partial'])]", "list"),
+    "bancos": ("account.bank.statement.line", "[]", "list"),
+    "gastos": ("hr.expense", "[]", "list"),
     "proyectos": ("project.project", "[]", "list"),
+    "rrhh": ("hr.employee", "[]", "list"),
+    "flota": ("fleet.vehicle", "[]", "list"),
+    "mantenimiento": ("maintenance.request", "[]", "list"),
+    "fabricacion": ("mrp.production", "[]", "list"),
 }
 
 
@@ -53,19 +75,21 @@ class TowerShortcut(models.Model):
 
     @api.model
     def _seed_defaults(self):
-        """One shortcut per curated room, from its main historic signal (idempotent)."""
+        """One shortcut per curated room: its application main view (idempotent)."""
         S = self.sudo()
         existentes = {r.sala for r in S.search([])}
         ir_model = self.env["ir.model"].sudo()
         vals = []
         for s in SALAS:
-            if s["id"] in existentes or not s["senales"]:
+            if s["id"] in existentes:
                 continue
             if s["id"] in ATAJO_POR_DEFECTO:
                 modelo, dominio, vista = ATAJO_POR_DEFECTO[s["id"]]
-            else:
+            elif s["senales"]:
                 clave, etiqueta, modelo, dominio = s["senales"][0]
-                vista = "kanban" if s["id"] in KANBAN_POR_DEFECTO else "list"
+                vista = "list"
+            else:
+                continue
             # ir.model (DB) y no ``modelo in self.env``: al actualizar solo este
             # modulo, los modelos de modulos que no son dependencia (crm, sale,
             # stock...) todavia no estan en el registro y se perdian sus atajos.
