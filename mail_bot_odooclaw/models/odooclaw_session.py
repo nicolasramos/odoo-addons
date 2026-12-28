@@ -335,6 +335,44 @@ class OdooclawSession(models.Model):
             )
         return super().unlink()
 
+    @api.model
+    def _drop_legacy_sessions_page(self):
+        """Remove the pre-mirror standalone Sessions page leftovers (NRA-6780).
+
+        A database installed from a build older than the mirror keeps the
+        retired ``ir.actions.act_url`` (the menu used to open
+        ``/odooclaw/sessions`` outside the web client) and its five QWeb
+        templates: the module no longer defines them, so updating leaves them
+        orphaned. The menu is re-pointed to the mirror action by the data
+        files; this drops the leftovers and their external ids. Best effort:
+        a cleanup never blocks the upgrade. Returns how many were removed.
+        """
+        legacy = (
+            "sessions_layout",
+            "sessions_list",
+            "sessions_detail",
+            "sessions_error",
+            "sessions_denied",
+            "action_odooclaw_sessions",
+        )
+        data_model = self.env["ir.model.data"].sudo()
+        removed = 0
+        for data in data_model.search(
+            [("module", "=", "mail_bot_odooclaw"), ("name", "in", list(legacy))]
+        ):
+            record = self.env[data.model].sudo().browse(data.res_id).exists()
+            if record:
+                try:
+                    record.unlink()
+                except Exception:  # noqa: BLE001 - best effort, never block upgrade
+                    _logger.warning(
+                        "odooclaw: could not remove legacy %s", data.name
+                    )
+                    continue
+            data.unlink()
+            removed += 1
+        return removed
+
     # -- presentation ------------------------------------------------------------
 
     @api.depends("document")

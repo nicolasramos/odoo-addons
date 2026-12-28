@@ -26,3 +26,5 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     adopted = env["odooclaw.cron.job"]._adopt_orphan_jobs()
     _logger.info("odooclaw: %d cron jobs adopted (%s)", len(adopted), version)
+    removed = env["odooclaw.session"]._drop_legacy_sessions_page()
+    _logger.info("odooclaw: %d legacy sessions page records removed", removed)
