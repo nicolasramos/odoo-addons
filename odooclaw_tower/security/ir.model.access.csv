@@ -1,2 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_odooclaw_tower_snapshot_user,odooclaw.tower.snapshot.user,model_odooclaw_tower_snapshot,base.group_user,1,0,0,0
+access_odooclaw_tower_alert_user,odooclaw.tower.alert.user,model_odooclaw_tower_alert,base.group_user,1,0,0,0
+access_odooclaw_tower_alert_admin,odooclaw.tower.alert.admin,model_odooclaw_tower_alert,base.group_system,1,1,1,1
+access_odooclaw_tower_shortcut_user,odooclaw.tower.shortcut.user,model_odooclaw_tower_shortcut,base.group_user,1,0,0,0
+access_odooclaw_tower_shortcut_admin,odooclaw.tower.shortcut.admin,model_odooclaw_tower_shortcut,base.group_system,1,1,1,1

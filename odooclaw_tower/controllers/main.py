@@ -25,6 +25,18 @@ _ESTADO_TTL = 30  # segundos; el frontend refresca cada 60 s
 _SUBTITULO_RE = re.compile(r'(<div id="subtitulo">).*?(</div>)')
 
 
+def _config_rev(env):
+    """Fingerprint of the tower configuration (alerts + shortcuts) for the state cache."""
+    try:
+        alerts = env["odooclaw.tower.alert"].sudo()
+        shortcuts = env["odooclaw.tower.shortcut"].sudo()
+        la = alerts.search([], order="write_date desc", limit=1)
+        ls = shortcuts.search([], order="write_date desc", limit=1)
+        return (alerts.search_count([]), la.write_date, shortcuts.search_count([]), ls.write_date)
+    except Exception:  # noqa: BLE001 - modelos ausentes durante una instalacion
+        return None
+
+
 def render_estado(html, estado):
     """Embed the live state (calculated from this database) in the tower page."""
     salas = sum(len(p["salas"]) for p in estado["plantas"])
@@ -73,7 +85,7 @@ class OdooClawTower(http.Controller):
     def _estado(modo):
         env = request.env
         ahora = time.monotonic()
-        key = (env.cr.dbname, env.uid, env.company.id, modo)
+        key = (env.cr.dbname, env.uid, env.company.id, modo, _config_rev(env))
         hit = _ESTADO_CACHE.get(key)
         if hit and ahora - hit[0] < _ESTADO_TTL:
             return hit[1]

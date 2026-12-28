@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nicolás Ramos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="view_odooclaw_tower_alert_list" model="ir.ui.view">
+        <field name="name">odooclaw.tower.alert.list</field>
+        <field name="model">odooclaw.tower.alert</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-danger="last_error" decoration-muted="not active">
+                <field name="sequence" widget="handle"/>
+                <field name="sala"/>
+                <field name="clave"/>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="domain"/>
+                <field name="level"/>
+                <field name="days" optional="hide"/>
+                <field name="threshold" optional="hide"/>
+                <field name="last_value" readonly="1"/>
+                <field name="last_error" readonly="1"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_odooclaw_tower_alert_form" model="ir.ui.view">
+        <field name="name">odooclaw.tower.alert.form</field>
+        <field name="model">odooclaw.tower.alert</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_test" type="object" string="Probar ahora" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sala"/>
+                            <field name="clave"/>
+                            <field name="model_id"/>
+                            <field name="level"/>
+                        </group>
+                        <group>
+                            <field name="days"/>
+                            <field name="threshold"/>
+                            <field name="sequence"/>
+                            <field name="company_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <field name="domain" placeholder="[('state', '=', 'sent')]"/>
+                    <group string="Diagnóstico">
+                        <field name="last_value"/>
+                        <field name="last_error"/>
+                        <field name="last_duration_ms"/>
+                        <field name="last_run"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_odooclaw_tower_alert" model="ir.actions.act_window">
+        <field name="name">Torre: alertas</field>
+        <field name="res_model">odooclaw.tower.alert</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_odooclaw_tower_shortcut_list" model="ir.ui.view">
+        <field name="name">odooclaw.tower.shortcut.list</field>
+        <field name="model">odooclaw.tower.shortcut</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="not active">
+                <field name="sequence" widget="handle"/>
+                <field name="sala"/>
+                <field name="name"/>
+                <field name="model_name"/>
+                <field name="domain"/>
+                <field name="view_mode"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_odooclaw_tower_shortcut_form" model="ir.ui.view">
+        <field name="name">odooclaw.tower.shortcut.form</field>
+        <field name="model">odooclaw.tower.shortcut</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sala"/>
+                            <field name="model_name"/>
+                        </group>
+                        <group>
+                            <field name="view_mode"/>
+                            <field name="sequence"/>
+                            <field name="company_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <field name="domain" placeholder="[('type', '=', 'opportunity'), ('active', '=', True)]"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_odooclaw_tower_shortcut" model="ir.actions.act_window">
+        <field name="name">Torre: accesos directos</field>
+        <field name="res_model">odooclaw.tower.shortcut</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_odooclaw_tower_settings" name="Torre OdooClaw"
+              parent="base.menu_administration" sequence="90"/>
+    <menuitem id="menu_odooclaw_tower_alert" name="Alertas"
+              parent="menu_odooclaw_tower_settings"
+              action="action_odooclaw_tower_alert" sequence="10"/>
+    <menuitem id="menu_odooclaw_tower_shortcut" name="Accesos directos"
+              parent="menu_odooclaw_tower_settings"
+              action="action_odooclaw_tower_shortcut" sequence="20"/>
+</odoo>

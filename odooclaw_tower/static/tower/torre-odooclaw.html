@@ -1329,13 +1329,13 @@ body.tab-oficinas #chat{display:none}
   const IDIOMAS = window.__IDIOMAS || { es: { ui: {} }, en: { ui: {} } };
   Object.assign(IDIOMAS.es.ui, {
     urg: 'Urgencias', briefing: '▶ Lo que quema', modo_mio: 'Solo mío', tab_oficinas: 'Oficinas', tab_chat: 'Chat',
-    foco_abrir: 'Abrir', foco_ver: 'Ver en Odoo', ver_modulo: 'Ver módulo en Aplicaciones',
+    foco_abrir: 'Abrir', foco_ver: 'Ver en Odoo', ver_modulo: 'Ver módulo en Aplicaciones', foco_acceso: 'Ir a {n}',
     briefing_txt: 'Lo que más quema: {texto}', chip_prioridad: '¿Qué hago primero aquí?',
     chat_consultando: 'Consultando {sala}…', p_torre_btn: 'Torre'
   });
   Object.assign(IDIOMAS.en.ui, {
     urg: 'Urgencies', briefing: '▶ What burns', modo_mio: 'Mine only', tab_oficinas: 'Offices', tab_chat: 'Chat',
-    foco_abrir: 'Open', foco_ver: 'Open in Odoo', ver_modulo: 'Open module in Apps',
+    foco_abrir: 'Open', foco_ver: 'Open in Odoo', ver_modulo: 'Open module in Apps', foco_acceso: 'Go to {n}',
     briefing_txt: 'Hottest: {texto}', chip_prioridad: 'What should I do first here?',
     chat_consultando: 'Checking {sala}…', p_torre_btn: 'Tower'
   });
@@ -2760,6 +2760,14 @@ body.tab-oficinas #chat{display:none}
     if (window.parent && window.parent !== window) window.parent.postMessage(msg, window.location.origin);
     else if (id) window.open('/web#id=' + id + '&model=' + encodeURIComponent(modelo) + '&view_type=form', '_blank');
   }
+  function abrirAcceso(acc) {
+    if (!acc || !acc.modelo) return;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'tower_open_list', model: acc.modelo, domain: acc.dominio || [], view_mode: acc.view_mode || 'list,form' }, window.location.origin);
+    } else {
+      window.open('/web#model=' + encodeURIComponent(acc.modelo) + '&view_type=' + encodeURIComponent(acc.vista || 'list'), '_blank');
+    }
+  }
   function renderFoco(id) {
     const o = salas3D[id];
     const cont = $('#foco');
@@ -2787,7 +2795,9 @@ body.tab-oficinas #chat{display:none}
             (x.m && x.id ? '<button class="focoAbrir" data-m="' + escapar(x.m) + '" data-id="' + x.id + '">' + t('foco_abrir') + '</button>' : '') + '</div>';
         });
       }
-      if (d.modelo) html += '<button class="focoIr" data-modelo="' + escapar(d.modelo) + '">' + t('foco_ver') + '</button>';
+      if (d.acceso && d.acceso.modelo) {
+        html += '<button class="focoIr focoAcceso">' + escapar(t('foco_acceso', { n: d.acceso.nombre || d.acceso.modelo })) + '</button>';
+      } else if (d.modelo) html += '<button class="focoIr" data-modelo="' + escapar(d.modelo) + '">' + t('foco_ver') + '</button>';
       html += '<div class="focoDato"><span>' + t('foco_personas') + '</span><b>' + (agente.oficina === id ? (d.personas || 0) + t('foco_contigo') : (d.personas || 0)) + '</b></div>';
       if (agente.oficina === id) html += '<div class="focoAct"><span class="punto"></span>' + escapar(agente.actividad || t('foco_trabajando')) + '</div>';
     }
@@ -2797,6 +2807,8 @@ body.tab-oficinas #chat{display:none}
       if (b.dataset.modulo) abrirOdoo('ir.module.module', 0, [['name', '=', b.dataset.modulo]]);
       else abrirOdoo(b.dataset.modelo, 0, o.data.dominio || []);
     }));
+    const accBtn = cont.querySelector('.focoAcceso');
+    if (accBtn) accBtn.addEventListener('click', () => abrirAcceso(o.data.acceso));
   }
   function volverTorre() {
     focoId = null;
