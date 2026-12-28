@@ -1,7 +1,7 @@
 /** @odoo-module **/
-import { Component } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useExternalListener, useService } from "@web/core/utils/hooks";
+import { useService } from "@web/core/utils/hooks";
 import { Dialog } from "@web/core/dialog/dialog";
 
 function towerOpenFromMessage(action, ev) {
@@ -39,7 +39,9 @@ export class OdooClawTower extends Component {
 
     setup() {
         this.action = useService("action");
-        useExternalListener(window, "message", (ev) => towerOpenFromMessage(this.action, ev));
+        const onMessage = (ev) => towerOpenFromMessage(this.action, ev);
+        onMounted(() => window.addEventListener("message", onMessage));
+        onWillUnmount(() => window.removeEventListener("message", onMessage));
     }
 
     reload() {
@@ -61,7 +63,9 @@ export class OdooClawTowerDialog extends Component {
 
     setup() {
         this.action = useService("action");
-        useExternalListener(window, "message", (ev) => towerOpenFromMessage(this.action, ev));
+        const onMessage = (ev) => towerOpenFromMessage(this.action, ev);
+        onMounted(() => window.addEventListener("message", onMessage));
+        onWillUnmount(() => window.removeEventListener("message", onMessage));
     }
 }
 
