@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Nicolás Ramos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Idempotent: creates the missing default alerts / shortcuts only. -->
+    <function model="odooclaw.tower.alert" name="_seed_defaults"/>
+    <function model="odooclaw.tower.shortcut" name="_seed_defaults"/>
+</odoo>

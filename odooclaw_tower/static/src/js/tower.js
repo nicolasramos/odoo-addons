@@ -24,12 +24,16 @@ function towerOpenFromMessage(action, ev) {
             target: "current",
         });
     } else if (data.type === "tower_open_list") {
-        action.doAction({
+        const payload = {
             type: "ir.actions.act_window",
             res_model: model,
             domain: Array.isArray(data.domain) ? data.domain : [],
             target: "current",
-        });
+        };
+        if (typeof data.view_mode === "string" && /^[a-z,]+$/.test(data.view_mode)) {
+            payload.view_mode = data.view_mode;
+        }
+        action.doAction(payload);
     }
 }
 
