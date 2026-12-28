@@ -483,6 +483,43 @@ class TestSessionsDetail(SessionsFixture):
         self.assertIn("&lt;b&gt;hola&lt;/b&gt;", display)
         self.assertIn("&lt;script&gt;", display)
 
+    def test_transcript_formats_markdown_and_legacy_breaks(self):
+        self._sync_as(self.user_a, [session_json(user_id=self.user_a.id)])
+        session = session_json(user_id=self.user_a.id)
+        transcript = [
+            {"role": "user", "content": "Sí<br><br>(Contexto: «aquí» es la sala «Soporte».)"},
+            {
+                "role": "assistant",
+                "content": "Asignado [No puedo acceder](/odoo/helpdesk.ticket/3) "
+                "→ **Tower Admin**, prioridad **Alta**.",
+            },
+        ]
+        rows, _ = self._open_detail(
+            self.user_a, gateway_return=detail_json(session, transcript)
+        )
+        display = rows.transcript_display
+        self.assertNotIn("&lt;br", display)
+        self.assertNotIn("<br><br>", display)
+        self.assertIn("Contexto", display)
+        self.assertIn('<a href="/odoo/helpdesk.ticket/3"', display)
+        self.assertIn("<strong>Tower Admin</strong>", display)
+        self.assertNotIn("**Tower Admin**", display)
+
+    def test_last_message_display_formats_gateway_text(self):
+        self._sync_as(
+            self.user_a,
+            [
+                session_json(
+                    user_id=self.user_a.id,
+                    last_message="Hola<br><br>**Con** [enlace](/odoo/x)",
+                )
+            ],
+        )
+        row = self._mirror_rows(self.user_a)
+        display = row.last_message_display
+        self.assertNotIn("&lt;br", display)
+        self.assertIn("<strong>Con</strong>", display)
+
     def test_session_without_turns_says_no_transcript(self):
         # C7: an actually empty answer is the empty state, never an error.
         self._sync_as(self.user_a, [session_json(sid="s-empty", user_id=self.user_a.id)])
