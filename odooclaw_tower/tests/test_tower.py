@@ -116,10 +116,10 @@ class TestTowerAlertConfig(TransactionCase):
         self.assertNotIn("contactos", self._claves(self._sala(st2, "recepcion")))
 
     def test_custom_alert_level_and_toggle(self):
-        ir_model = self.env["ir.model"].sudo().search([("model", "=", "res.partner")], limit=1)
+        ir_model = self.env["ir.model"].sudo().search([("model", "=", "res.company")], limit=1)
         al = self.env["odooclaw.tower.alert"].sudo().create({
             "sala": "recepcion", "clave": "socios", "name": "Socios (empresas)",
-            "model_id": ir_model.id, "domain": "[('is_company', '=', True)]",
+            "model_id": ir_model.id, "domain": "[]",
             "level": "alerta", "sequence": 1,
         })
         al.action_test()
