@@ -28,7 +28,7 @@
                 <field name="channel" />
                 <field name="document" />
                 <field name="state" />
-                <field name="last_message" />
+                <field name="last_message_display" />
                 <field name="updated" />
                 <field name="company_id" groups="base.group_multi_company" optional="hide" />
             </tree>
@@ -55,7 +55,7 @@
                         </group>
                     </group>
                     <group string="Last message">
-                        <field name="last_message" nolabel="1" colspan="2" />
+                        <field name="last_message_display" nolabel="1" colspan="2" />
                     </group>
                     <group string="Document">
                         <!-- The link or the plain text, decided by what the
@@ -72,7 +72,7 @@
                     </group>
                     <group string="Transcript">
                         <!-- Read live from the gateway when the record opens
-                             (D5); escaped as text (C6). -->
+                             (D5); formatted safely, markup escaped (C6). -->
                         <field name="transcript_display" nolabel="1" colspan="2" />
                     </group>
                     <group string="Artifacts of this session">
