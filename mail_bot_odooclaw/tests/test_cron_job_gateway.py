@@ -13,6 +13,10 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+from odoo.addons.mail_bot_odooclaw.models.odooclaw_cron_job import (
+    DEFAULT_CRON_API_URL,
+    CronGatewayClient,
+)
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -383,3 +387,204 @@ class TestCronJobGateway(TransactionCase):
             if entry["method"] == "GET"
         ]
         self.assertEqual(len(gets), 1)
+
+
+@tagged("post_install", "-at_install")
+class TestCronApiUrlResolution(TransactionCase):
+    """NRA-6832: the cron API URL resolution order.
+
+    With no explicit ``odooclaw.cron_api_url``, the client derives the URL
+    from ``odooclaw.webhook_url`` — same scheme/host[:port], path
+    ``/odooclaw/cron/jobs`` — and falls back to ``DEFAULT_CRON_API_URL``
+    when neither yields a usable URL. The Ecosystem incident: a systemd
+    gateway on the host with only ``webhook_url`` set to
+    ``http://172.18.0.1:18790/webhook/odoo``; the compose name
+    ``http://odooclaw:18790/...`` does not resolve there.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        _GatewayHandler.store = {}
+        _GatewayHandler.requests_log = []
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), _GatewayHandler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.thread.join(timeout=5)
+        cls.server.server_close()
+        super().tearDownClass()
+
+    def setUp(self):
+        super().setUp()
+        _GatewayHandler.store = {}
+        _GatewayHandler.requests_log = []
+        _GatewayHandler.id_counter = 0
+        self.icp = self.env["ir.config_parameter"].sudo()
+        self.port = self.server.server_address[1]
+        self.icp.set_param("odooclaw.webhook_token", _GatewayHandler.token)
+        # Both URL parameters start ABSENT: a fresh DB only seeds
+        # ``webhook_url`` (data/odooclaw_bot_data.xml), and the fallback
+        # cases need the explicit deletion (spec risk 2).
+        self._drop_param("odooclaw.cron_api_url")
+        self._drop_param("odooclaw.webhook_url")
+        self.user_a = self.env["res.users"].create(
+            {
+                "name": "Cron Url A",
+                "login": "cron.url.a@example.com",
+                "email": "cron.url.a@example.com",
+            }
+        )
+
+    def _drop_param(self, key):
+        self.icp.search([("key", "=", key)]).unlink()
+
+    def _base_url(self):
+        return CronGatewayClient(self.env).base_url
+
+    def _seed_gateway(self, user, count=1):
+        for i in range(count):
+            _GatewayHandler.store.setdefault(str(user.id), []).append(
+                {
+                    "id": f"job-gw{user.id}-{i}",
+                    "name": f"Job {i} of user {user.id}",
+                    "message": "mensaje",
+                    "enabled": True,
+                    "schedule": {"kind": "every", "every_ms": 86400000},
+                    "next_run_at": "2026-12-23T08:00:00Z",
+                    "last_run_at": None,
+                    "last_status": "",
+                    "session_id": "",
+                }
+            )
+
+    def _last_get(self):
+        gets = [
+            entry
+            for entry in _GatewayHandler.requests_log
+            if entry["method"] == "GET"
+        ]
+        self.assertTrue(gets)
+        return gets[-1]
+
+    # -- C1: derivation -------------------------------------------------------
+
+    def test_cron_url_derived_from_webhook_url(self):
+        # The real Ecosystem case: webhook_url points at the gateway's
+        # host:port and cron_api_url is absent. The client must call the
+        # stub's /odooclaw/cron/jobs — never the compose name.
+        self.icp.set_param(
+            "odooclaw.webhook_url", f"http://127.0.0.1:{self.port}/webhook/odoo"
+        )
+        self.assertEqual(
+            self._base_url(), f"http://127.0.0.1:{self.port}/odooclaw/cron/jobs"
+        )
+
+        self._seed_gateway(self.user_a)
+        self.env["odooclaw.cron.job"].with_user(self.user_a).action_sync()
+
+        entry = self._last_get()
+        self.assertEqual(entry["path"], "/odooclaw/cron/jobs")
+        self.assertEqual(entry["query"]["user_id"], [str(self.user_a.id)])
+        self.assertEqual(entry["token"], _GatewayHandler.token)
+        rows = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        self.assertEqual(len(rows), 1)
+
+    # -- C2: origin only --------------------------------------------------------
+
+    def test_derivation_keeps_only_webhook_origin(self):
+        # The webhook's path, query and fragment never leak into the cron
+        # URL, and the port is kept only when declared.
+        cases = [
+            (
+                f"http://127.0.0.1:{self.port}/custom/hook/",
+                f"http://127.0.0.1:{self.port}/odooclaw/cron/jobs",
+            ),
+            (
+                f"http://127.0.0.1:{self.port}/webhook/odoo/",
+                f"http://127.0.0.1:{self.port}/odooclaw/cron/jobs",
+            ),
+            (
+                "https://gw.example.com/webhook/odoo",
+                "https://gw.example.com/odooclaw/cron/jobs",
+            ),
+            (
+                "http://10.0.0.5:18790/custom/hook/?x=1#frag",
+                "http://10.0.0.5:18790/odooclaw/cron/jobs",
+            ),
+        ]
+        for webhook_url, expected in cases:
+            with self.subTest(webhook_url=webhook_url):
+                self.icp.set_param("odooclaw.webhook_url", webhook_url)
+                self.assertEqual(self._base_url(), expected)
+
+    def test_derived_url_reaches_the_stub_despite_webhook_path(self):
+        # End to end: a non-standard webhook path still lands on
+        # /odooclaw/cron/jobs (the stub 404s any other path).
+        self.icp.set_param(
+            "odooclaw.webhook_url", f"http://127.0.0.1:{self.port}/custom/hook/"
+        )
+        self._seed_gateway(self.user_a)
+        self.env["odooclaw.cron.job"].with_user(self.user_a).action_sync()
+        entry = self._last_get()
+        self.assertEqual(entry["path"], "/odooclaw/cron/jobs")
+        rows = self.env["odooclaw.cron.job"].with_user(self.user_a).search([])
+        self.assertEqual(len(rows), 1)
+
+    # -- C3: the explicit parameter wins -----------------------------------------
+
+    def test_explicit_cron_api_url_wins_over_webhook_url(self):
+        self.icp.set_param(
+            "odooclaw.cron_api_url", f"http://127.0.0.1:{self.port}/otra/ruta"
+        )
+        self.icp.set_param("odooclaw.webhook_url", "http://192.0.2.1:9999/webhook/odoo")
+        self.assertEqual(self._base_url(), f"http://127.0.0.1:{self.port}/otra/ruta")
+
+    def test_explicit_cron_api_url_is_used_end_to_end(self):
+        # The stub is reached through cron_api_url even though webhook_url
+        # points at a different host.
+        self.icp.set_param(
+            "odooclaw.cron_api_url", f"http://127.0.0.1:{self.port}/odooclaw/cron/jobs"
+        )
+        self.icp.set_param("odooclaw.webhook_url", "http://192.0.2.1:9999/webhook/odoo")
+        self._seed_gateway(self.user_a)
+        self.env["odooclaw.cron.job"].with_user(self.user_a).action_sync()
+        entry = self._last_get()
+        self.assertEqual(entry["path"], "/odooclaw/cron/jobs")
+        self.assertEqual(entry["query"]["user_id"], [str(self.user_a.id)])
+
+    # -- C4: default and robustness ------------------------------------------------
+
+    def test_default_url_when_nothing_is_configured(self):
+        # Both parameters absent (explicitly dropped in setUp). Building
+        # the client must not raise (spec D3).
+        self.assertEqual(self._base_url(), DEFAULT_CRON_API_URL)
+
+    def test_empty_and_blank_values_count_as_unset(self):
+        # get_param treats an empty stored value as absent; a blank-only
+        # value must behave the same (spec D2).
+        self.icp.set_param("odooclaw.cron_api_url", "")
+        self.icp.set_param("odooclaw.webhook_url", "   ")
+        self.assertEqual(self._base_url(), DEFAULT_CRON_API_URL)
+
+        self.icp.set_param("odooclaw.cron_api_url", "  ")
+        self.icp.set_param(
+            "odooclaw.webhook_url", f"http://127.0.0.1:{self.port}/webhook/odoo"
+        )
+        self.assertEqual(
+            self._base_url(), f"http://127.0.0.1:{self.port}/odooclaw/cron/jobs"
+        )
+
+    def test_webhook_url_without_scheme_or_host_falls_back(self):
+        # "odooclaw" alone is not a derivable URL: default, no new exception.
+        self.icp.set_param("odooclaw.webhook_url", "odooclaw")
+        self.assertEqual(self._base_url(), DEFAULT_CRON_API_URL)
+
+    def test_seeded_webhook_url_derives_the_default(self):
+        # Fresh DB: data/odooclaw_bot_data.xml seeds webhook_url with the
+        # compose name — deriving from it must give exactly the default.
+        self.icp.set_param("odooclaw.webhook_url", "http://odooclaw:18790/webhook/odoo")
+        self.assertEqual(self._base_url(), DEFAULT_CRON_API_URL)
