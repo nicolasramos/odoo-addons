@@ -1,0 +1,338 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* odooclaw_tower
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 16:09+0000\n"
+"PO-Revision-Date: 2026-12-28 16:09+0000\n"
+"Last-Translator: Nicolás Ramos <contacto@nicolasramos.es>\n"
+"Language: es\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: odooclaw_tower
+#. odoo-javascript
+#: code:addons/odooclaw_tower/static/src/xml/tower.xml:0
+msgid "Abrir en pestaña"
+msgstr "Abrir en pestaña"
+
+#. module: odooclaw_tower
+#: model:ir.ui.menu,name:odooclaw_tower.menu_odooclaw_tower_shortcut
+msgid "Accesos directos"
+msgstr "Accesos directos"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__active
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields.selection,name:odooclaw_tower.selection__odooclaw_tower_alert__level__alerta
+msgid "Alerta"
+msgstr "Alerta"
+
+#. module: odooclaw_tower
+#: model:ir.ui.menu,name:odooclaw_tower.menu_odooclaw_tower_alert
+msgid "Alertas"
+msgstr "Alertas"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,help:odooclaw_tower.field_odooclaw_tower_shortcut__name
+msgid "Button text, e.g. Oportunidades"
+msgstr "Texto del botón; p. ej. Oportunidades"
+
+#. module: odooclaw_tower
+#. odoo-javascript
+#: code:addons/odooclaw_tower/static/src/xml/tower.xml:0
+msgid "Cerrar"
+msgstr "Cerrar"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields.selection,name:odooclaw_tower.selection__odooclaw_tower_alert__level__cola
+msgid "Cola"
+msgstr "Cola"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__company_id
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__company_id
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__create_uid
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__create_uid
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__create_date
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__create_date
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__days
+msgid "Days"
+msgstr "Días"
+
+#. module: odooclaw_tower
+#: model_terms:ir.ui.view,arch_db:odooclaw_tower.view_odooclaw_tower_alert_form
+msgid "Diagnóstico"
+msgstr "Diagnóstico"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__display_name
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__display_name
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__domain
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__domain
+msgid "Domain"
+msgstr "Dominio"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__last_duration_ms
+msgid "Duration (ms)"
+msgstr "Duración (ms)"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,help:odooclaw_tower.field_odooclaw_tower_alert__company_id
+#: model:ir.model.fields,help:odooclaw_tower.field_odooclaw_tower_shortcut__company_id
+msgid "Empty = every company."
+msgstr "Vacío = todas las compañías."
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__fecha
+msgid "Fecha"
+msgstr "Fecha"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields.selection,name:odooclaw_tower.selection__odooclaw_tower_shortcut__view_mode__form
+msgid "Form"
+msgstr "Formulario"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__id
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__id
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__id
+msgid "ID"
+msgstr "ID"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields.selection,name:odooclaw_tower.selection__odooclaw_tower_alert__level__info
+msgid "Info"
+msgstr "Info"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields.selection,name:odooclaw_tower.selection__odooclaw_tower_shortcut__view_mode__kanban
+msgid "Kanban"
+msgstr "Kanban"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__clave
+msgid "Key"
+msgstr "Clave"
+
+#. module: odooclaw_tower
+#: model:ir.actions.client,name:odooclaw_tower.action_odooclaw_tower
+#: model:ir.ui.menu,name:odooclaw_tower.menu_odooclaw_tower
+msgid "La Torre"
+msgstr "La Torre"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__name
+msgid "Label"
+msgstr "Etiqueta"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__write_uid
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__write_uid
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__write_uid
+msgid "Last Updated by"
+msgstr "Actualizado por"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__write_date
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__write_date
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__write_date
+msgid "Last Updated on"
+msgstr "Actualizado el"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__last_error
+msgid "Last error"
+msgstr "Último error"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__last_run
+msgid "Last run"
+msgstr "Última ejecución"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__last_value
+msgid "Last value"
+msgstr "Último valor"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__level
+msgid "Level"
+msgstr "Nivel"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields.selection,name:odooclaw_tower.selection__odooclaw_tower_shortcut__view_mode__list
+msgid "List"
+msgstr "Lista"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__model_id
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__model_name
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__model_name
+msgid "Model"
+msgstr "Modelo"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,help:odooclaw_tower.field_odooclaw_tower_shortcut__domain
+msgid "Odoo domain for the target view. Same placeholders as alerts."
+msgstr "Dominio de Odoo para la vista destino. Mismos marcadores que las alertas."
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,help:odooclaw_tower.field_odooclaw_tower_alert__domain
+msgid "Odoo domain. Placeholders: $today, $now, $now7, $minus30, $days, $threshold."
+msgstr "Dominio de Odoo. Marcadores: $today, $now, $now7, $minus30, $days, $threshold."
+
+#. module: odooclaw_tower
+#: model:ir.model,name:odooclaw_tower.model_odooclaw_tower_alert
+msgid "OdooClaw Tower alert"
+msgstr "Alerta de la Torre OdooClaw"
+
+#. module: odooclaw_tower
+#: model:ir.model,name:odooclaw_tower.model_odooclaw_tower_shortcut
+msgid "OdooClaw Tower room shortcut"
+msgstr "Atajo de sala de la Torre OdooClaw"
+
+#. module: odooclaw_tower
+#: model:ir.model,name:odooclaw_tower.model_odooclaw_tower_snapshot
+msgid "OdooClaw Tower: daily counter snapshot"
+msgstr "Torre OdooClaw: foto diaria de contadores"
+
+#. module: odooclaw_tower
+#: model_terms:ir.ui.view,arch_db:odooclaw_tower.view_odooclaw_tower_alert_form
+msgid "Probar ahora"
+msgstr "Probar ahora"
+
+#. module: odooclaw_tower
+#. odoo-javascript
+#: code:addons/odooclaw_tower/static/src/xml/tower.xml:0
+msgid "Recargar"
+msgstr "Recargar"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__sala
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__sala
+msgid "Room"
+msgstr "Sala"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__sala
+msgid "Sala"
+msgstr "Sala"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__sequence
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: odooclaw_tower
+#. odoo-python
+#: code:addons/odooclaw_tower/models/tower_alert.py:0
+#: code:addons/odooclaw_tower/models/tower_shortcut.py:0
+msgid "The domain is not a valid list: %s"
+msgstr "El dominio no es una lista válida: %s"
+
+#. module: odooclaw_tower
+#. odoo-python
+#: code:addons/odooclaw_tower/models/tower_alert.py:0
+msgid "There is already an alert for %(sala)s / %(clave)s."
+msgstr "Ya existe una alerta para %(sala)s / %(clave)s."
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_alert__threshold
+msgid "Threshold"
+msgstr "Umbral"
+
+#. module: odooclaw_tower
+#. odoo-javascript
+#: code:addons/odooclaw_tower/static/src/xml/tower.xml:0
+msgid "Torre"
+msgstr "Torre"
+
+#. module: odooclaw_tower
+#. odoo-javascript
+#: code:addons/odooclaw_tower/static/src/xml/tower.xml:0
+#: model:ir.ui.menu,name:odooclaw_tower.menu_odooclaw_tower_settings
+msgid "Torre OdooClaw"
+msgstr "Torre OdooClaw"
+
+#. module: odooclaw_tower
+#: model:ir.actions.act_window,name:odooclaw_tower.action_odooclaw_tower_shortcut
+msgid "Torre: accesos directos"
+msgstr "Torre: accesos directos"
+
+#. module: odooclaw_tower
+#: model:ir.actions.act_window,name:odooclaw_tower.action_odooclaw_tower_alert
+msgid "Torre: alertas"
+msgstr "Torre: alertas"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__total
+msgid "Total"
+msgstr "Total"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_snapshot__valor
+msgid "Valor"
+msgstr "Valor"
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,help:odooclaw_tower.field_odooclaw_tower_alert__days
+msgid "Value for $days in the domain."
+msgstr "Valor para $days en el dominio."
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,help:odooclaw_tower.field_odooclaw_tower_alert__threshold
+msgid "Value for $threshold in the domain."
+msgstr "Valor para $threshold en el dominio."
+
+#. module: odooclaw_tower
+#: model:ir.model.fields,field_description:odooclaw_tower.field_odooclaw_tower_shortcut__view_mode
+msgid "View"
+msgstr "Vista"
+
+#. module: odooclaw_tower
+#: model_terms:ir.ui.view,arch_db:odooclaw_tower.view_odooclaw_tower_alert_form
+msgid "[('state', '=', 'sent')]"
+msgstr "[('state', '=', 'sent')]"
+
+#. module: odooclaw_tower
+#: model_terms:ir.ui.view,arch_db:odooclaw_tower.view_odooclaw_tower_shortcut_form
+msgid "[('type', '=', 'opportunity'), ('active', '=', True)]"
+msgstr "[('type', '=', 'opportunity'), ('active', '=', True)]"
