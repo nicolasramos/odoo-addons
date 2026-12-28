@@ -943,3 +943,55 @@ class TestSessionsStandaloneRoutes(HttpCase):
         # Unauthenticated the controller answers its own error (401/403),
         # never a 404: the route is there.
         self.assertIn(resp.status_code, (401, 403))
+
+class TestLegacySessionsPageCleanup(SessionsFixture):
+    """Upgrading from the pre-mirror build drops the old standalone page."""
+
+    def _legacy_rows(self):
+        act_url = self.env["ir.actions.act_url"].create(
+            {"name": "Sessions", "url": "/odooclaw/sessions", "target": "self"}
+        )
+        view = self.env["ir.ui.view"].create(
+            {
+                "name": "Legacy sessions layout",
+                "type": "qweb",
+                "key": "mail_bot_odooclaw.sessions_layout",
+            }
+        )
+        data = self.env["ir.model.data"]
+        data.create(
+            {
+                "module": "mail_bot_odooclaw",
+                "name": "action_odooclaw_sessions",
+                "model": "ir.actions.act_url",
+                "res_id": act_url.id,
+            }
+        )
+        data.create(
+            {
+                "module": "mail_bot_odooclaw",
+                "name": "sessions_layout",
+                "model": "ir.ui.view",
+                "res_id": view.id,
+            }
+        )
+        return act_url, view
+
+    def test_legacy_page_leftovers_are_removed(self):
+        act_url, view = self._legacy_rows()
+        removed = self.env["odooclaw.session"]._drop_legacy_sessions_page()
+        self.assertEqual(removed, 2)
+        self.assertFalse(act_url.exists())
+        self.assertFalse(view.exists())
+        leftovers = self.env["ir.model.data"].search_count(
+            [
+                ("module", "=", "mail_bot_odooclaw"),
+                ("name", "in", ["action_odooclaw_sessions", "sessions_layout"]),
+            ]
+        )
+        self.assertEqual(leftovers, 0)
+
+    def test_cleanup_is_a_noop_without_leftovers(self):
+        self.assertEqual(
+            self.env["odooclaw.session"]._drop_legacy_sessions_page(), 0
+        )
