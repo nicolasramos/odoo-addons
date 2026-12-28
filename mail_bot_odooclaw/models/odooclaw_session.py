@@ -22,7 +22,9 @@ tooling). A view-level ``readonly`` would still leave the XML-RPC open; this
 guard is the invariant, and the test tries to salt it.
 """
 
+import html
 import logging
+import re
 from datetime import datetime, timezone
 from urllib.parse import quote
 
@@ -35,7 +37,25 @@ from markupsafe import escape
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from ..utils.markdown_html import markdown_to_safe_html
+
 _logger = logging.getLogger(__name__)
+
+_BR_TAG_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
+
+
+def gateway_text_html(text):
+    """Gateway text as formatted, safe HTML.
+
+    The gateway mirrors what Odoo sent: old turns carry HTML line breaks and
+    the assistant writes Markdown. Escape first (the Markdown renderer does),
+    turn legacy <br> into real line breaks, then style the rest. Markup in a
+    turn is text and never runs (C6).
+    """
+    raw = html.unescape(str(text or ""))
+    raw = _BR_TAG_RE.sub("\n", raw)
+    return markdown_to_safe_html(raw)
+
 
 # Where the gateway's sessions API lives: the webhook URL this module already
 # shares with the gateway (the sessions endpoints hang off it), overridable
@@ -275,7 +295,14 @@ class OdooclawSession(models.Model):
         compute="_compute_gateway_detail",
         sanitize=True,
         help="The turns of the session, read live from the gateway when the "
-        "record is opened and escaped as text (C5, C6).",
+        "record is opened, formatted safely (C5, C6).",
+    )
+    last_message_display = fields.Html(
+        string="Last message",
+        compute="_compute_last_message_display",
+        sanitize=True,
+        help="The last message as formatted, safe HTML: legacy line breaks "
+        "and Markdown from the gateway, with markup escaped.",
     )
     skills_display = fields.Char(
         string="Skills proposed",
@@ -448,8 +475,13 @@ class OdooclawSession(models.Model):
             row.skills_display = self._display_list(session.get("skills_proposed"))
             row.changes_display = self._display_list(session.get("changes_applied"))
 
+    @api.depends("last_message")
+    def _compute_last_message_display(self):
+        for row in self:
+            row.last_message_display = gateway_text_html(row.last_message or "")
+
     def _transcript_html(self, turns):
-        """The turns as escaped plain text (C6): markup in a turn is literal."""
+        """The turns as formatted, safe HTML (C6: markup never runs)."""
         if not turns:
             # C7: an actually empty answer is the empty state, never an error.
             return "<p>%s</p>" % escape(_("No transcript"))
@@ -459,10 +491,10 @@ class OdooclawSession(models.Model):
                 continue
             role = str(turn.get("role") or "")
             label = {"user": _("User"), "assistant": _("Assistant")}.get(role, role)
-            content = turn.get("content") or ""
+            content = gateway_text_html(turn.get("content") or "")
             parts.append(
-                "<div><strong>%s</strong>: %s</div>"
-                % (escape(label), escape(content))
+                '<div class="o_odooclaw_turn"><strong>%s</strong>%s</div>'
+                % (escape(label), content)
             )
         return "".join(parts)
 

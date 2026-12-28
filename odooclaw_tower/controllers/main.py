@@ -7,7 +7,7 @@ import time
 
 from urllib.parse import urlparse
 
-from markupsafe import escape as html_escape
+from markupsafe import Markup, escape as html_escape
 
 from odoo import http
 from odoo.http import request
@@ -35,6 +35,18 @@ def _config_rev(env):
         return (alerts.search_count([]), la.write_date, shortcuts.search_count([]), ls.write_date)
     except Exception:  # noqa: BLE001 - modelos ausentes durante una instalacion
         return None
+
+
+def chat_body_html(texto):
+    """El texto del chat de la torre como HTML seguro, con saltos reales.
+
+    escape() devuelve Markup y Markup.replace() vuelve a escapar un "<br>"
+    plano: el salto acababa como &lt;br&gt; dentro del mensaje. Se unen las
+    lineas con un "<br>" que ya es Markup.
+    """
+    return Markup("<br>").join(
+        html_escape(linea) for linea in (texto or "").split("\n")
+    )
 
 
 def render_estado(html, estado):
@@ -182,7 +194,7 @@ class OdooClawTower(http.Controller):
         sala = sala.strip()[:60] if isinstance(sala, str) else ""
         if sala:
             texto = texto + "\n\n" + self._contexto_sala(sala)
-        cuerpo = html_escape(texto).replace("\n", "<br>")
+        cuerpo = chat_body_html(texto)
         msg = ch.with_user(user).message_post(
             body=cuerpo, message_type="comment", subtype_xmlid="mail.mt_comment"
         )

@@ -60,6 +60,13 @@ class TestTowerMenu(TransactionCase):
         recep2 = next(s for p in st2["plantas"] for s in p["salas"] if s["id"] == "recepcion")
         self.assertEqual(recep2["delta"]["d"], 4)
 
+    def test_chat_body_keeps_line_breaks_and_escapes_html(self):
+        from odoo.addons.odooclaw_tower.controllers.main import chat_body_html
+        html = str(chat_body_html("Hola <b>mundo</b>\n\nContexto: «aquí»"))
+        self.assertIn("<br><br>", html)
+        self.assertNotIn("&lt;br&gt;", html)
+        self.assertIn("&lt;b&gt;", html)
+
     def test_menu_hangs_from_discuss(self):
         menu = self.env.ref("odooclaw_tower.menu_odooclaw_tower")
         self.assertEqual(menu.parent_id, self.env.ref("mail.menu_root_discuss"))
