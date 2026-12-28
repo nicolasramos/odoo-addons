@@ -16,6 +16,12 @@ from .tower_estado import SALAS, dominio_de_texto
 VISTAS = [("list", "List"), ("kanban", "Kanban"), ("form", "Form")]
 # Salas cuya vista natural es el tablero (kanban) y no la lista.
 KANBAN_POR_DEFECTO = {"oportunidades"}
+# Salas cuyo atajo por defecto NO es su primera senal. La sala «Proyectos» es
+# del modulo project, pero su senal son las tareas vencidas (project.task):
+# el boton debe llevar a los proyectos (project.project).
+ATAJO_POR_DEFECTO = {
+    "proyectos": ("project.project", "[]", "list"),
+}
 
 
 class TowerShortcut(models.Model):
@@ -55,7 +61,11 @@ class TowerShortcut(models.Model):
         for s in SALAS:
             if s["id"] in existentes or not s["senales"]:
                 continue
-            clave, etiqueta, modelo, dominio = s["senales"][0]
+            if s["id"] in ATAJO_POR_DEFECTO:
+                modelo, dominio, vista = ATAJO_POR_DEFECTO[s["id"]]
+            else:
+                clave, etiqueta, modelo, dominio = s["senales"][0]
+                vista = "kanban" if s["id"] in KANBAN_POR_DEFECTO else "list"
             # ir.model (DB) y no ``modelo in self.env``: al actualizar solo este
             # modulo, los modelos de modulos que no son dependencia (crm, sale,
             # stock...) todavia no estan en el registro y se perdian sus atajos.
@@ -65,7 +75,7 @@ class TowerShortcut(models.Model):
                 "sala": s["id"],
                 "name": s["nombre"],
                 "model_name": modelo,
-                "domain": repr(list(dominio)),
-                "view_mode": "kanban" if s["id"] in KANBAN_POR_DEFECTO else "list",
+                "domain": dominio if isinstance(dominio, str) else repr(list(dominio)),
+                "view_mode": vista,
             })
         return S.create(vals) if vals else S.browse()
