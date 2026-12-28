@@ -8,6 +8,7 @@
 
 | Version | Odoo | Channel Model | Member Field |
 |---------|------|---------------|--------------|
+| 20.0 | Odoo 20 | `discuss.channel` | `channel_member_ids` |
 | 19.0 | Odoo 19 | `discuss.channel` | `channel_member_ids` |
 | 18.0 | Odoo 18 | `discuss.channel` | `channel_member_ids` |
 | 17.0 | Odoo 17 | `discuss.channel` | `channel_member_ids` |
@@ -73,6 +74,40 @@ not available and removed on the next sync.
 The standalone QWeb page (`/odooclaw/sessions`) is gone: the section lives
 entirely inside the Odoo web client. The artifact HTTP contract used by the
 engine (`GET /odooclaw/session/<id>/artifacts`) is unchanged.
+
+The transcript and the Last message are rendered as formatted safe HTML:
+Markdown is styled (bold, links, lists), legacy `<br>` line breaks are normalized
+and any embedded markup is escaped, so it never runs.
+
+## Scheduled Tasks (Routines)
+
+Under **Discuss > Scheduled Tasks** you can manage the gateway's cron jobs
+without leaving Odoo. The gateway is the source of truth: it computes the
+schedule, the next run, the last run and the status. This screen mirrors the
+user's jobs, refreshed when the menu opens, when **Synchronize** is pressed and
+after every action, and forwards every mutation (create, pause, resume,
+delete) to it. Odoo never recalculates a schedule.
+
+- Fields: `name`, `message`, `enabled`, `schedule_kind` (`at`, `every`, `expr`),
+  `schedule_at`, `schedule_every_ms`, `schedule_expr`, `schedule_tz`,
+  `every_value`, `every_unit`, `cadence`, `next_run_at`, `last_run_at`,
+  `last_status`, `session_id`, `gateway_id`, `user_id`, `company_id`.
+- Creating a task opens a friendly form (once, every N minutes/hours/days or a
+  cron expression with timezone); once the row has a gateway id those fields
+  become read-only, because the gateway owns them.
+- List actions: Pause, Resume and Delete, each forwarded to the gateway.
+- Jobs belong to a user (`user_id`); a regular user sees and touches only their
+  own rows. This is the same isolation model as artifacts and sessions.
+- Gateway URL resolution, in order: `odooclaw.cron_api_url` if set; else the
+  origin (scheme + host + port) of `odooclaw.webhook_url` plus
+  `/odooclaw/cron/jobs`; else `http://odooclaw:18790/odooclaw/cron/jobs`. The
+  shared secret is `odooclaw.webhook_token` (`X-OdooClaw-Token`).
+- Gateway API: `GET /odooclaw/cron/jobs?user_id=`, `POST`, `PATCH` and
+  `DELETE /odooclaw/cron/jobs/<id>`, plus `scope=all` and
+  `POST /<id>/adopt` for jobs created before ownership was recorded.
+
+See `odooclaw/docs/CRON_JOBS.md` in the main repository for the CLI and the
+full API contract.
 
 ## Artifacts
 

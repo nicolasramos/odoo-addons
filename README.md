@@ -9,7 +9,7 @@ This repository contains installable Odoo addons intended to be consumed through
 | Addon | Odoo versions | Summary | Documentation |
 | --- | --- | --- | --- |
 | `odoo_agent` | 18.0 | AI agent execution system for Odoo Project: runtimes, agents, executions, logs, skills, MCP, and `@mentions`. | [`odoo_agent/README.md`](odoo_agent/README.md) |
-| `mail_bot_odooclaw` | 16.0, 17.0, 18.0, 19.0 | OdooClaw AI bot integration with Odoo Discuss via webhooks. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
+| `mail_bot_odooclaw` | 16.0, 17.0, 18.0, 19.0, 20.0 | OdooClaw AI bot integration with Odoo Discuss via webhooks. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md) |
 | `mail_bot_odooclaw_account` | 18.0 | Proactive assistance: Accounting areas. Requires `mail_bot_odooclaw`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#proactive-assistance--one-module-per-area) |
 | `mail_bot_odooclaw_sale` | 18.0 | Proactive assistance: Sales areas. | ↑ |
 | `mail_bot_odooclaw_crm` | 18.0 | Proactive assistance: CRM areas. | ↑ |
@@ -21,8 +21,9 @@ This repository contains installable Odoo addons intended to be consumed through
 | `mail_bot_odooclaw_project` | 18.0 | Proactive assistance: Projects areas. | ↑ |
 | `mail_bot_odooclaw_fleet` | 18.0 | Proactive assistance: Fleet areas. | ↑ |
 | `mail_bot_odooclaw_knowledge` | 18.0 | OdooClaw answers from the `document_page` knowledge base, citing the page it used. Requires `mail_bot_odooclaw` and `document_page`. | [`mail_bot_odooclaw/README.md`](mail_bot_odooclaw/README.md#knowledge-answers-from-the-document-pages) |
-| `odooclaw_mcp` | 18.0 | MCP server inside Odoo: JSON-RPC endpoint, scoped API keys and the business verbs the bot calls. | [`odooclaw_mcp/README.md`](odooclaw_mcp/README.md) |
+| `odooclaw_mcp` | 18.0 | MCP endpoint served by Odoo, whose tools are declared as server actions. | [`odooclaw_mcp/README.md`](odooclaw_mcp/README.md) |
 | `odooclaw_evolution` | 18.0 | Ledger of hot changes on fields, views, server actions and menus, with snapshot, apply and rollback, plus the `/api/fields`, `/api/context`, `/api/records` and `/api/change` endpoints the engine uses. | [`odooclaw_evolution/README.md`](odooclaw_evolution/README.md) |
+| `odooclaw_tower` | 16.0, 17.0, 18.0, 19.0, 20.0 | 3D tower embedded in Discuss, fed live by the database: offices, counters, alerts and shortcuts. | [`odooclaw_tower/README.md`](odooclaw_tower/README.md) |
 
 ## Repository strategy
 
@@ -49,6 +50,7 @@ Each Odoo major version has its own branch:
 | `17.0` | `mail_bot_odooclaw` |
 | `18.0` | `odoo_agent`, `mail_bot_odooclaw`, `odooclaw_mcp`, `odooclaw_evolution` |
 | `19.0` | `odoo_agent`, `mail_bot_odooclaw` |
+| `20.0` | `mail_bot_odooclaw` family, `odooclaw_mcp`, `odooclaw_evolution` (`account_dynamic_rules` present but not ported) |
 
 The default branch (`main`) tracks the latest Odoo version (18.0).
 
