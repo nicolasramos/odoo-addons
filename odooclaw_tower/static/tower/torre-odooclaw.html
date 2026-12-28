@@ -2261,7 +2261,10 @@ body.tab-oficinas #chat{display:none}
     // zocalo y rotulo en el canto delantero de la losa (nada lo tapa)
     if (!obra) caja(g, 3.7, 0.8, 0.07, sala.color, 0, YS + 0.4, -FONDO / 2 + 0.2, { transparent: true, opacity: 0.5 });
     const tex = texRotulo(sala.nombre, estadoTxt, colLinea, obra);
-    const rotulo = planoTexto(tex, 3.9, 0.48, 0, LOSA / 2 + 0.02, FONDO / 2 + 0.26, g);
+    // En planta baja la acera (z 4.0..6.4, alto 0.10) tapa la mitad inferior del
+    // letrero si va a la altura del canto: se sube por encima del bordillo.
+    const yRotulo = LOSA / 2 + 0.02 + (pi === 0 ? 0.36 : 0);
+    const rotulo = planoTexto(tex, 3.9, 0.48, 0, yRotulo, FONDO / 2 + 0.26, g);
 
     salas3D[sala.id] = {
       id: sala.id, nombre: sala.nombre, grupo: g, planta: pi, si, x: x, yb: yb, ySuelo: pisoDe(pi),
