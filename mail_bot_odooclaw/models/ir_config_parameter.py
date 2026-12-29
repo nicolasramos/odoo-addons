@@ -1,6 +1,7 @@
 # Copyright 2026 INVITU (<https://www.invitu.com>)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import logging
+import os
 import threading
 
 import requests
@@ -9,9 +10,28 @@ from odoo import models
 
 _logger = logging.getLogger(__name__)
 
+# A Doodba install writes these secrets into .docker/odoo.env so the gateway
+# and Odoo share them without anyone typing system parameters by hand. An
+# explicit system parameter always wins over the environment.
+ENV_DEFAULTS = {
+    "odooclaw.webhook_token": "ODOOCLAW_WEBHOOK_TOKEN",
+    "odooclaw.reply_token": "ODOOCLAW_REPLY_TOKEN",
+}
+
 
 class IrConfigParameter(models.Model):
     _inherit = "ir.config_parameter"
+
+    def get_param(self, key, default=False):
+        value = super().get_param(key, default)
+        if value:
+            return value
+        env_key = ENV_DEFAULTS.get(key)
+        if env_key:
+            env_value = os.environ.get(env_key, "").strip()
+            if env_value:
+                return env_value
+        return value
 
     def write(self, vals):
         res = super().write(vals)
