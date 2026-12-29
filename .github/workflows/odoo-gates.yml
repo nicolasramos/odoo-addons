@@ -1,0 +1,289 @@
+name: Odoo gates
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: odoo-gates-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: [self-hosted, linux, x64, local]
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Odoo version
+        id: version
+        run: |
+          if [ -f .odoo-version ]; then
+            FULL="$(tr -d ' \n' < .odoo-version)"
+          else
+            FULL="${ODOO_VERSION:-}"
+          fi
+          if [ -z "$FULL" ]; then
+            echo "::error::No .odoo-version file and no ODOO_VERSION repository variable."
+            exit 1
+          fi
+          echo "version=${FULL%%.*}" >> "$GITHUB_OUTPUT"
+          echo "Odoo $FULL"
+        env:
+          ODOO_VERSION: ${{ vars.ODOO_VERSION }}
+
+      - name: Deterministic gate
+        id: gate
+        run: |
+          set -o pipefail
+          python3 ci/gate/odoo_gate.py \
+            --root . \
+            --odoo-version "${{ steps.version.outputs.version }}" \
+            --base-ref "origin/${{ github.base_ref }}" \
+            --json gate.json 2>&1 | tee gate.log
+
+      - name: Upload gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report
+          path: |
+            gate.json
+            gate.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Mark a failed gate
+        if: failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create gates-failed --repo "$REPO" --color B60205 \
+            --description "The deterministic gate has blocking findings" --force >/dev/null 2>&1 || true
+          gh pr edit "$PR" --repo "$REPO" --add-label gates-failed || true
+          MARKER="<!-- odoo-gates:fallo -->"
+          {
+            echo "$MARKER"
+            echo
+            echo "❌ **Odoo gates** - the deterministic gate failed"
+            echo
+            if [ -f gate.log ]; then tail -n 30 gate.log | sed 's/^/> /'; fi
+            echo
+            echo "[Ver el run]($RUN_URL)"
+            echo
+            echo "_Este comentario se actualiza en cada run rojo._"
+          } > body.md
+          CID="$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            --jq "[.[] | select((.body // \"\") | startswith(\"${MARKER}\")) | .id] | .[0] // empty" 2>/dev/null || true)"
+          if [ -n "$CID" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${CID}" -f body="$(cat body.md)" >/dev/null
+          else
+            gh api -X POST "repos/${REPO}/issues/${PR}/comments" -f body="$(cat body.md)" >/dev/null
+          fi
+
+      - name: Clear a previous failure
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          MARKER: "<!-- odoo-gates:fallo -->"
+        run: |
+          gh pr edit "$PR" --repo "$REPO" --remove-label gates-failed 2>/dev/null || true
+          for CID in $(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            --jq ".[] | select((.body // \"\") | startswith(\"${MARKER}\")) | .id" 2>/dev/null); do
+            gh api -X DELETE "repos/${REPO}/issues/comments/${CID}" >/dev/null || true
+          done
+
+  review:
+    name: Review
+    needs: gate
+    if: ${{ vars.GGA_REVIEW == 'on' }}
+    runs-on: [self-hosted, linux, x64, local]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: GGA review
+        env:
+          GGA_BASE_URL: ${{ vars.GGA_BASE_URL }}
+          GGA_API_KEY: ${{ secrets.GGA_API_KEY || secrets.OPENAI_API_KEY }}
+          GGA_MODEL: ${{ vars.GGA_MODEL || 'deepseek-v4.1-flash' }}
+          GGA_REASONING: ${{ vars.GGA_REASONING || 'none' }}
+        run: |
+          set -o pipefail
+          python3 ci/review/gga_review.py \
+            --root . \
+            --base-ref "origin/${{ github.base_ref }}" \
+            --odoo-version "${{ needs.gate.outputs.version }}" \
+            --report gga-report.md 2>&1 | tee gga.log
+
+      - name: Upload review report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gga-report
+          path: |
+            gga-report.md
+            gga.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Mark a failed review
+        if: failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create gates-failed --repo "$REPO" --color B60201 \
+            --description "The review has blocking findings" --force >/dev/null 2>&1 || true
+          gh pr edit "$PR" --repo "$REPO" --add-label gates-failed || true
+          MARKER="<!-- odoo-gates:review -->"
+          {
+            echo "$MARKER"
+            echo
+            echo "❌ **Odoo gates** - the review returned findings"
+            echo
+            if [ -f gga-report.md ]; then sed -n '3,40p' gga-report.md | sed 's/^/> /'; fi
+            echo
+            echo "[Ver el run]($RUN_URL)"
+            echo
+            echo "_Este comentario se actualiza en cada run rojo._"
+          } > body.md
+          CID="$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            --jq "[.[] | select((.body // \"\") | startswith(\"${MARKER}\")) | .id] | .[0] // empty" 2>/dev/null || true)"
+          if [ -n "$CID" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${CID}" -f body="$(cat body.md)" >/dev/null
+          else
+            gh api -X POST "repos/${REPO}/issues/${PR}/comments" -f body="$(cat body.md)" >/dev/null
+          fi
+
+  autofix:
+    name: Autofix
+    needs: [gate, review]
+    if: >-
+      ${{
+        always() &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        (needs.gate.result == 'failure' || needs.review.result == 'failure')
+      }}
+    runs-on: [self-hosted, linux, x64, local]
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          token: ${{ secrets.CI_PUSH_TOKEN }}
+
+      - name: Detect Odoo version
+        id: version
+        run: |
+          if [ -f .odoo-version ]; then
+            FULL="$(tr -d ' \n' < .odoo-version)"
+          else
+            FULL="${ODOO_VERSION:-}"
+          fi
+          if [ -z "$FULL" ]; then
+            echo "::error::No .odoo-version file and no ODOO_VERSION repository variable."
+            exit 1
+          fi
+          echo "version=${FULL%%.*}" >> "$GITHUB_OUTPUT"
+        env:
+          ODOO_VERSION: ${{ vars.ODOO_VERSION }}
+
+      - name: Count consecutive fix commits
+        id: attempts
+        run: |
+          attempts=0
+          while IFS= read -r author; do
+            if [ "$author" != "CI Fixer" ]; then break; fi
+            attempts=$((attempts + 1))
+          done < <(git log --format='%an')
+          echo "count=$attempts" >> "$GITHUB_OUTPUT"
+          if [ "$attempts" -ge 3 ]; then
+            echo "attempts=exhausted" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Give up and ask for a human
+        if: steps.attempts.outputs.attempts == 'exhausted'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh label create needs-human --repo "$REPO" --color 5319E7 \
+            --description "Three automated fix attempts did not pass the gate" --force >/dev/null 2>&1 || true
+          gh pr edit "$PR" --repo "$REPO" --add-label needs-human || true
+          gh pr comment "$PR" --repo "$REPO" --body "🤖 Tres intentos automáticos seguidos sin pasar la puerta. Paro y necesito a una persona: revisar los hallazgos del último run."
+
+      - name: Configure git
+        if: steps.attempts.outputs.attempts != 'exhausted'
+        run: |
+          git config --global --add safe.directory '*'
+          git config user.name "CI Fixer"
+          git config user.email "ci-fixer@nicolasramos.es"
+
+      - name: Apply fixes
+        if: steps.attempts.outputs.attempts != 'exhausted'
+        id: fix
+        continue-on-error: true
+        env:
+          AUTOFIX_BASE_URL: ${{ vars.GGA_BASE_URL }}
+          AUTOFIX_API_KEY: ${{ secrets.GGA_API_KEY || secrets.OPENAI_API_KEY }}
+          AUTOFIX_MODEL: ${{ vars.GGA_MODEL || 'deepseek-v4.1-flash' }}
+        run: |
+          set -o pipefail
+          python3 ci/autofix/autofix.py \
+            --root . \
+            --base-ref "origin/${{ github.base_ref }}" \
+            --odoo-version "${{ steps.version.outputs.version }}" 2>&1 | tee autofix.log
+
+      - name: Commit and push
+        if: steps.attempts.outputs.attempts != 'exhausted'
+        env:
+          PR_HEAD_REF: ${{ github.head_ref }}
+          PUSH_TOKEN: ${{ secrets.CI_PUSH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$PUSH_TOKEN" ]; then
+            echo "::error::CI_PUSH_TOKEN is missing. A commit pushed with GITHUB_TOKEN does not trigger a new run, so the loop cannot close."
+            gh label create needs-human --repo "$REPO" --color 5319E7 \
+              --description "The automated fix needs a token that can re-trigger CI" --force >/dev/null 2>&1 || true
+            gh pr edit "$PR" --repo "$REPO" --add-label needs-human || true
+            gh pr comment "$PR" --repo "$REPO" --body "El arreglo automático se ha aplicado en el runner, pero no puede publicarse: falta el secreto CI_PUSH_TOKEN. Un push con GITHUB_TOKEN no vuelve a disparar la CI." || true
+            exit 1
+          fi
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git add -A
+          git commit -m "fix(ci): apply automated gate fixes"
+          git push origin "HEAD:$PR_HEAD_REF"
