@@ -135,15 +135,20 @@ def _pot_belongs_to_addon(pot_content, addon_name):
 
 
 def check_no_forbidden_branding(addon):
-    """Check that OCA branding is not present in addon files."""
-    forbidden = ''.join(('O', 'C', 'A'))
+    """Check that standalone OCA branding is not present in addon files.
+
+    The match uses word boundaries: letter sequences embedded in legitimate
+    words (e.g. the Spanish "BOCAS" in keyda_perfileria tariff data, NRA-6923)
+    are not branding and must not fail the check.
+    """
+    forbidden = re.compile(r'\b' + ''.join(('O', 'C', 'A')) + r'\b')
     for path in addon.rglob('*'):
         if path.name.startswith('._'):
             continue
         if path.is_file() and path.suffix in {'.py', '.xml', '.csv', '.md', '.txt'}:
             data = _read_bytes(path)
             text = _decode_bytes(data, path)
-            if forbidden in text:
+            if forbidden.search(text):
                 raise AssertionError(
                     f'Forbidden external branding found in {path}'
                 )
